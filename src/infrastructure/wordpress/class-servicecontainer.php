@@ -1,0 +1,459 @@
+<?php
+declare(strict_types=1);
+
+namespace Vifee\Infrastructure\WordPress;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Vifee\Application\AdminFeedbackDetailQuery;
+use Vifee\Application\AdminSettingsService;
+use Vifee\Application\BootstrapService;
+use Vifee\Application\BulkFeedbackPurgeService;
+use Vifee\Application\AttachmentService;
+use Vifee\Application\ExportService;
+use Vifee\Application\ImageNormalizer;
+use Vifee\Application\FeedbackAuthorization;
+use Vifee\Application\FeedbackService;
+use Vifee\Application\FreeFeaturePolicy;
+use Vifee\Application\AdminFeedbackQuery;
+use Vifee\Infrastructure\Local\MaintenanceService;
+use Vifee\Delivery\Admin\AdminPage;
+use Vifee\Delivery\Rest\AdminFeedbackController;
+use Vifee\Delivery\Rest\AdminFeedbackDetailController;
+use Vifee\Delivery\Rest\AdminExportController;
+use Vifee\Delivery\Rest\AdminReviewLinkController;
+use Vifee\Delivery\Rest\AdminSettingsController;
+use Vifee\Delivery\Rest\AdminTourController;
+use Vifee\Application\ReplyService;
+use Vifee\Application\ReviewAccessService;
+use Vifee\Application\TourService;
+use Vifee\Delivery\Rest\BootstrapController;
+use Vifee\Delivery\Rest\AttachmentController;
+use Vifee\Delivery\Rest\AttachmentPresenter;
+use Vifee\Delivery\Rest\FeedbackController;
+use Vifee\Delivery\Rest\FeedbackPresenter;
+use Vifee\Delivery\Rest\GuestAccessGuard;
+use Vifee\Delivery\Rest\ReviewController;
+use Vifee\Delivery\Rest\ReplyController;
+use Vifee\Delivery\Rest\ReplyPresenter;
+use Vifee\Delivery\Rest\RouteSchemas;
+use Vifee\Delivery\Rest\UnsubscribeController;
+use Vifee\Domain\Actor;
+use Vifee\Domain\Repository\WorkflowRepository;
+use Vifee\Domain\Uuid;
+use Vifee\Domain\WorkflowKeys;
+use Vifee\Infrastructure\Local\FixedWorkflowRepository;
+use Vifee\Infrastructure\Local\LocalActivityWriter;
+use Vifee\Infrastructure\Local\LocalAdminActivityQuery;
+use Vifee\Infrastructure\Local\LocalAdminFeedbackQuery;
+use Vifee\Infrastructure\Local\LocalFeedbackRepository;
+use Vifee\Infrastructure\Local\LocalAttachmentRepository;
+use Vifee\Infrastructure\Local\LazyBinaryStorage;
+use Vifee\Infrastructure\Local\LocalStorageCleanupQueue;
+use Vifee\Infrastructure\Local\LocalIdentityResolver;
+use Vifee\Infrastructure\Local\LocalReplyRepository;
+use Vifee\Infrastructure\Local\LocalReviewerRepository;
+use Vifee\Infrastructure\Local\LocalReviewLinkRepository;
+use Vifee\Infrastructure\Local\LocalSessionRepository;
+use Vifee\Infrastructure\Local\PrivateBinaryStorage;
+use Vifee\Infrastructure\Local\PrivateStoragePath;
+use Vifee\Infrastructure\Local\StorageRekeyMigration;
+use Vifee\Infrastructure\Local\TableRegistry;
+use Vifee\Infrastructure\Local\WpdbTransactionManager;
+
+final class ServiceContainer {
+	private ?array $controllers                              = null;
+	private ?ReviewAccessService $review_access              = null;
+	private ?RequestActorResolver $actor_resolver            = null;
+	private ?FrontendLoader $frontend_loader                 = null;
+	private ?AdminPage $admin_page                           = null;
+	private ?WorkflowRepository $workflow                    = null;
+	private ?NotificationDispatcher $notification_dispatcher = null;
+	private ?LazyBinaryStorage $storage                      = null;
+
+	public function register_admin_page(): void {
+		$this->admin_page()->register_menu();
+		$this->admin_page()->register_redirects();
+	}
+
+	public function enqueue_admin( string $hook_suffix ): void {
+		$this->admin_page()->enqueue( $hook_suffix );
+	}
+
+	public function register_rest_routes(): void {
+		foreach ( $this->controllers() as $controller ) {
+			$controller->register(); }
+	}
+
+	public function enqueue_widget(): void {
+		$this->frontend_loader()->enqueue();
+	}
+
+	public function print_widget_runtime(): void {
+		$this->frontend_loader()->print_runtime();
+	}
+
+	public function run_maintenance(): void {
+		global $wpdb;
+		( new MaintenanceService(
+			$wpdb,
+			( new TableRegistry() )->all( $wpdb->prefix ),
+			$this->storage()
+		) )->run();
+		$this->rekey_storage();
+	}
+
+	/**
+	 * Lets an add-on write to a feedback item's activity log as the current
+	 * user. The admin drawer shows `payload.label` and `payload.detail` for
+	 * event types it does not know itself.
+	 *
+	 * @param array<string, mixed> $payload
+	 */
+	public function record_activity( string $feedback_uuid, string $event_type, array $payload = array() ): void {
+		global $wpdb;
+		$user = wp_get_current_user();
+		if ( ! $user->exists() ) {
+			return;
+		}
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock  = new WpClock();
+		$uuids  = new WpUuidGenerator();
+		try {
+			( new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock ), $uuids, $clock ) )->record(
+				Uuid::from_string( $feedback_uuid ),
+				Actor::for_wp_user( (int) $user->ID, (string) $user->display_name, user_can( $user, Capabilities::MANAGE_FEEDBACK ) ),
+				sanitize_key( $event_type ),
+				$payload
+			);
+		} catch ( \Throwable $error ) {
+			error_log( '[vifee] vifee_record_activity failed: ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- an add-on's log entry must never break its caller.
+		}
+	}
+
+	public function rekey_storage(): void {
+		global $wpdb;
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		$done   = ( new StorageRekeyMigration( $wpdb, $tables['attachments'], $this->storage(), new WpUuidGenerator() ) )->run( time() + 20 );
+		if ( ! $done && ! wp_next_scheduled( StorageRekeyMigration::HOOK ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, StorageRekeyMigration::HOOK );
+		}
+	}
+
+	/**
+	 * Bulk-moves every feedback item from one status key to another. `$to` must be
+	 * a status the current workflow allows or this is a no-op; `$from` need not be
+	 * valid (it is usually a status being removed).
+	 */
+	public function reassign_feedback_status( string $from, string $to ): void {
+		if ( '' === $to || ! WorkflowKeys::from( $this->workflow() )->allows_status( $to ) ) {
+			return;
+		}
+		$this->notification_feedback_repository()->reassign_status( $from, $to );
+	}
+
+	/**
+	 * Permanently deletes a caller-selected batch of feedback items. See
+	 * {@see BulkFeedbackPurgeService} for the cascade and race-safety rules.
+	 *
+	 * @param list<string> $uuids Feedback UUIDs to purge.
+	 */
+	public function purge_feedback( array $uuids ): void {
+		global $wpdb;
+		$tables      = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock       = new WpClock();
+		$uuid_gen    = new WpUuidGenerator();
+		$identities  = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuid_gen, $clock );
+		$feedback    = new LocalFeedbackRepository( $wpdb, $tables['feedback'], $identities, $uuid_gen, $clock );
+		$replies     = new LocalReplyRepository( $wpdb, $tables['replies'], $tables['feedback'], $tables['reviewers'], $identities, $uuid_gen, $clock );
+		$attachments = new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock );
+		$purged      = ( new BulkFeedbackPurgeService(
+			$feedback,
+			$replies,
+			$attachments,
+			new WpdbTransactionManager( $wpdb ),
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
+		) )->purge( $uuids );
+		foreach ( $purged as $uuid ) {
+			/** This action is documented in src/delivery/rest/class-feedbackcontroller.php */
+			do_action( 'vifee_feedback_deleted', $uuid );
+		}
+	}
+
+	private function controllers(): array {
+		if ( null !== $this->controllers ) {
+			return $this->controllers; }
+		global $wpdb;
+		$tables       = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock        = new WpClock();
+		$uuids        = new WpUuidGenerator();
+		$secrets      = new WpSecretService();
+		$transactions = new WpdbTransactionManager( $wpdb );
+		$review       = $this->review_access();
+		/**
+		 * Filters the feature policy deciding which capabilities are available.
+		 *
+		 * A paid add-on returns a policy built from its licence so the whole
+		 * plugin — bootstrap payload and every server-side gate — widens at once.
+		 *
+		 * @param FeaturePolicy $policy Default free policy.
+		 */
+		$features              = apply_filters( 'vifee_feature_policy', new FreeFeaturePolicy() );
+		$schemas               = new RouteSchemas( $this->workflow() );
+		$actors                = $this->actor_resolver();
+		$identities            = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock );
+		$attachment_repository = new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock );
+		$attachment_service    = new AttachmentService(
+			$attachment_repository,
+			$this->storage(),
+			new ImageNormalizer(),
+			$uuids,
+			new WpRateLimiter(),
+			$features
+		);
+		$feedback_repository   = new LocalFeedbackRepository( $wpdb, $tables['feedback'], $identities, $uuids, $clock );
+		$reply_repository      = new LocalReplyRepository( $wpdb, $tables['replies'], $tables['feedback'], $tables['reviewers'], $identities, $uuids, $clock );
+		$activity_writer       = new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], $identities, $uuids, $clock );
+		$feedback              = new FeedbackService(
+			$feedback_repository,
+			$transactions,
+			new FeedbackAuthorization(),
+			$secrets,
+			$attachment_repository,
+			$activity_writer,
+			$reply_repository,
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
+		);
+		$replies               = new ReplyService(
+			$reply_repository,
+			$feedback_repository,
+			$transactions,
+			$secrets,
+			$attachment_repository,
+			$activity_writer
+		);
+
+		$guests      = new GuestAccessGuard( $review );
+		$controllers = array(
+			new ReviewController( $review, $schemas ),
+			new AttachmentController( $attachment_service, $actors, new AttachmentPresenter(), $guests, $feedback ),
+			new FeedbackController( $feedback, $actors, new FeedbackPresenter( $attachment_repository, new AttachmentPresenter(), $reply_repository, $guests ), $schemas, $guests ),
+			new ReplyController( $replies, $actors, new ReplyPresenter( $attachment_repository, new AttachmentPresenter() ), $schemas, $feedback, $guests ),
+			new BootstrapController( new BootstrapService( $features, $this->workflow() ), $actors, $review ),
+			new AdminFeedbackController(
+				new AdminFeedbackQuery(
+					new LocalAdminFeedbackQuery(
+						$wpdb,
+						$tables['feedback'],
+						$tables['reviewers'],
+						$tables['replies'],
+						$tables['attachments'],
+						$this->workflow()
+					)
+				),
+				$schemas
+			),
+			new AdminFeedbackDetailController(
+				new AdminFeedbackDetailQuery(
+					$feedback_repository,
+					$reply_repository,
+					$attachment_repository,
+					new LocalAdminActivityQuery( $wpdb, $tables['activity'], $tables['feedback'] )
+				),
+				new FeedbackPresenter( $attachment_repository, new AttachmentPresenter(), $reply_repository ),
+				new ReplyPresenter( $attachment_repository, new AttachmentPresenter() ),
+				new AttachmentPresenter()
+			),
+			new UnsubscribeController(
+				new LocalReviewerRepository( $wpdb, $tables['reviewers'], new WpPrivateDataCipher(), $clock, PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION ) ),
+				$this->notification_dispatcher()->notification_service()
+			),
+			new AdminReviewLinkController(
+				$review,
+				new LocalReviewLinkRepository( $wpdb, $tables['review_links'], $tables['sessions'] ),
+				$clock
+			),
+			new AdminSettingsController(
+				new AdminSettingsService(
+					fn ( string $name, $fallback = false ) => get_option( $name, $fallback ),
+					fn ( string $name, $value ) => update_option( $name, $value, false ),
+					static fn ( string $value ): string => sanitize_textarea_field( $value )
+				)
+			),
+			new AdminExportController( $this->export_service(), $schemas ),
+			new AdminTourController( new TourService( new WpUserTourProgressStore() ) ),
+		);
+
+		/**
+		 * Filters the REST controllers the plugin registers.
+		 *
+		 * Every entry must expose `register(): void`. Add-ons append their own
+		 * controllers here instead of hooking `rest_api_init` separately, so the
+		 * plugin's REST surface stays visible in one place.
+		 *
+		 * @param object[] $controllers Controller instances.
+		 */
+		$this->controllers = apply_filters( 'vifee_rest_controllers', $controllers );
+		return $this->controllers;
+	}
+
+	/**
+	 * The workflow every layer reads statuses and priorities from. Resolved
+	 * once per request so the bootstrap payload and the REST validation
+	 * schemas can never disagree about which values are legal.
+	 */
+	private function workflow(): WorkflowRepository {
+		if ( null === $this->workflow ) {
+			/**
+			 * Filters the workflow supplying statuses and priorities.
+			 *
+			 * Returning a different repository changes the bootstrap payload and
+			 * REST validation together, which is why neither reads a literal list.
+			 *
+			 * @param WorkflowRepository $workflow Default fixed free workflow.
+			 */
+			$workflow = apply_filters( 'vifee_workflow_repository', new FixedWorkflowRepository() );
+
+			if ( ! $workflow instanceof WorkflowRepository || ! self::keeps_reserved_statuses( $workflow ) ) {
+				_doing_it_wrong(
+					__METHOD__,
+					esc_html__( 'vifee_workflow_repository must return a WorkflowRepository that includes every RESERVED_STATUS_KEYS entry.', 'vifee-visual-feedback' ),
+					'1.0.0'
+				);
+				$workflow = new FixedWorkflowRepository();
+			}
+
+			$this->workflow = $workflow;
+		}
+		return $this->workflow;
+	}
+
+	/**
+	 * A custom workflow may relabel or recolour the reserved statuses but must
+	 * keep every RESERVED_STATUS_KEYS entry present, and must be able to list
+	 * its keys without throwing — the admin board wires its Archive action to
+	 * `archived` by literal string. A repo that fails either test is rejected.
+	 */
+	private static function keeps_reserved_statuses( WorkflowRepository $workflow ): bool {
+		try {
+			return array() === array_diff( WorkflowRepository::RESERVED_STATUS_KEYS, $workflow->status_keys() );
+		} catch ( \Throwable ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- a repository that throws while advertising its keys is treated as broken and rejected by the caller.
+			return false;
+		}
+	}
+
+	private function admin_page(): AdminPage {
+		if ( null === $this->admin_page ) {
+			// The same RouteSchemas the REST controllers validate with: the
+			// export screen's filter checkboxes and the API can never disagree
+			// about which workflow keys are legal.
+			$this->admin_page = new AdminPage( new RouteSchemas( $this->workflow() ) );
+		}
+		return $this->admin_page;
+	}
+
+	private function export_service(): ExportService {
+		global $wpdb;
+		$tables     = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock      = new WpClock();
+		$uuids      = new WpUuidGenerator();
+		$identities = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock );
+		return new ExportService(
+			new LocalAdminFeedbackQuery( $wpdb, $tables['feedback'], $tables['reviewers'], $tables['replies'], $tables['attachments'], $this->workflow() ),
+			new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock ),
+			static fn ( string $attachment_uuid ): string => rest_url( 'vifee/v1/attachments/' . $attachment_uuid . '/content' )
+		);
+	}
+
+	private function frontend_loader(): FrontendLoader {
+		if ( null === $this->frontend_loader ) {
+			$this->frontend_loader = new FrontendLoader( $this->review_access(), $this->actor_resolver() );
+		}
+		return $this->frontend_loader;
+	}
+
+	private function actor_resolver(): RequestActorResolver {
+		if ( null === $this->actor_resolver ) {
+			$this->actor_resolver = new RequestActorResolver( $this->review_access() );
+		}
+		return $this->actor_resolver;
+	}
+
+	private function review_access(): ReviewAccessService {
+		if ( null !== $this->review_access ) {
+			return $this->review_access;
+		}
+		global $wpdb;
+		$tables              = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock               = new WpClock();
+		$links               = new LocalReviewLinkRepository( $wpdb, $tables['review_links'], $tables['sessions'] );
+		$reviewers           = new LocalReviewerRepository( $wpdb, $tables['reviewers'], new WpPrivateDataCipher(), $clock, PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION ) );
+		$sessions            = new LocalSessionRepository( $wpdb, $tables['sessions'], $tables['review_links'], $tables['reviewers'], $links, $reviewers, $clock );
+		$this->review_access = new ReviewAccessService(
+			$links,
+			$reviewers,
+			$sessions,
+			new WpdbTransactionManager( $wpdb ),
+			new WpSecretService(),
+			new WpUuidGenerator(),
+			new WpRateLimiter(),
+			$clock
+		);
+		return $this->review_access;
+	}
+
+	/**
+	 * Built here rather than left to construct its own repositories, so the
+	 * feedback/reviewer object graph it needs comes from the same composition
+	 * root as every REST controller instead of a second, independent copy
+	 * that could drift out of sync with a future constructor signature change.
+	 *
+	 * `Plugin::boot()` calls this before WordPress has loaded pluggable.php,
+	 * so the repositories are handed over as factories (evaluated the first
+	 * time an actual notification fires, long after boot) rather than built
+	 * eagerly here — building `LocalReviewerRepository` calls `wp_salt()`,
+	 * which is undefined that early and would fatal the whole site.
+	 */
+	public function notification_dispatcher(): NotificationDispatcher {
+		if ( null === $this->notification_dispatcher ) {
+			$this->notification_dispatcher = new NotificationDispatcher(
+				fn () => $this->notification_feedback_repository(),
+				fn () => $this->notification_reviewer_repository()
+			);
+		}
+		return $this->notification_dispatcher;
+	}
+
+	private function notification_feedback_repository(): LocalFeedbackRepository {
+		global $wpdb;
+		$tables     = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock      = new WpClock();
+		$uuids      = new WpUuidGenerator();
+		$identities = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock );
+		return new LocalFeedbackRepository( $wpdb, $tables['feedback'], $identities, $uuids, $clock );
+	}
+
+	private function notification_reviewer_repository(): LocalReviewerRepository {
+		global $wpdb;
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		return new LocalReviewerRepository( $wpdb, $tables['reviewers'], new WpPrivateDataCipher(), new WpClock(), PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION ) );
+	}
+
+	private function storage(): LazyBinaryStorage {
+		return $this->storage ??= new LazyBinaryStorage(
+			fn (): PrivateBinaryStorage => new PrivateBinaryStorage( $this->filesystem(), PrivateStoragePath::resolve() )
+		);
+	}
+
+	private function filesystem(): \WP_Filesystem_Base {
+		global $wp_filesystem;
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		WP_Filesystem();
+		if ( ! $wp_filesystem instanceof \WP_Filesystem_Base ) {
+			throw new \RuntimeException( 'WordPress filesystem is unavailable.' );
+		}
+		return $wp_filesystem;
+	}
+}

@@ -1,0 +1,143 @@
+<?php
+declare(strict_types=1);
+
+namespace Vifee\Delivery\Rest;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Throwable;
+use Vifee\Application\AttachmentService;
+use Vifee\Application\FeedbackService;
+use Vifee\Domain\AttachmentSource;
+use Vifee\Domain\Feedback;
+use Vifee\Domain\Uuid;
+use Vifee\Infrastructure\WordPress\RequestActorResolver;
+
+final class AttachmentController {
+	use EnvelopeResponse;
+
+	public function __construct(
+		private readonly AttachmentService $service,
+		private readonly RequestActorResolver $actors,
+		private readonly AttachmentPresenter $presenter,
+		private readonly GuestAccessGuard $guests,
+		private readonly FeedbackService $feedbacks
+	) {}
+
+	public function register(): void {
+		register_rest_route(
+			'vifee/v1',
+			'/attachments',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'permission_callback' => array( $this, 'can_mutate' ),
+				'callback'            => array( $this, 'upload' ),
+			)
+		);
+		register_rest_route(
+			'vifee/v1',
+			'/attachments/(?P<uuid>[0-9a-f-]{36})',
+			array(
+				'methods'             => \WP_REST_Server::DELETABLE,
+				'permission_callback' => array( $this, 'can_mutate' ),
+				'callback'            => array( $this, 'delete' ),
+			)
+		);
+		register_rest_route(
+			'vifee/v1',
+			'/attachments/(?P<uuid>[0-9a-f-]{36})/content',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'permission_callback' => array( $this, 'can_read' ),
+				'callback'            => array( $this, 'download' ),
+			)
+		);
+	}
+
+	public function can_read( \WP_REST_Request $request ): bool {
+		return null !== $this->actors->resolve( $request );
+	}
+
+	public function can_mutate( \WP_REST_Request $request ): bool {
+		return null !== $this->actors->resolve( $request, true );
+	}
+
+	public function upload( \WP_REST_Request $request ): \WP_REST_Response {
+		try {
+			// Staging a blob is a WRITE: read-only links get nothing here.
+			$actor        = $this->actors->resolve( $request, true );
+			$write_denial = $this->guests->write_denial( $actor );
+			if ( null !== $write_denial ) {
+				return $write_denial;
+			}
+			$filename   = sanitize_file_name( (string) $request->get_header( 'X-Vifee-Filename' ) );
+			$source     = (string) $request->get_header( 'X-Vifee-Source' );
+			$attachment = $this->service->upload(
+				$actor,
+				$request->get_body(),
+				'' !== $filename ? $filename : 'screenshot',
+				'' !== $source ? AttachmentSource::from_string( $source ) : AttachmentSource::viewport()
+			);
+			return $this->success( $this->presenter->present( $attachment ), 201 );
+		} catch ( Throwable $error ) {
+			return $this->mapped_error( $error );
+		}
+	}
+
+	public function delete( \WP_REST_Request $request ): \WP_REST_Response {
+		try {
+			$actor        = $this->actors->resolve( $request, true );
+			$write_denial = $this->guests->write_denial( $actor );
+			if ( null !== $write_denial ) {
+				return $write_denial;
+			}
+			$this->service->delete_temporary( $actor, Uuid::from_string( $request['uuid'] ) );
+			return $this->success( null );
+		} catch ( Throwable $error ) {
+			return $this->mapped_error( $error );
+		}
+	}
+
+	/**
+	 * Streams the attachment as raw bytes instead of embedding it as a hex
+	 * string inside a JSON envelope, which used to double the transfer size
+	 * and hold three copies of the payload in memory at once (raw bytes, hex
+	 * string, serialized JSON).
+	 */
+	public function download( \WP_REST_Request $request ): \WP_REST_Response {
+		try {
+			$actor = $this->actors->resolve( $request );
+			$uuid  = Uuid::from_string( $request['uuid'] );
+			// Content belongs to its parent thread: guest links may pull it
+			// only with view rights inside their page scope, and both
+			// failures — like a missing parent row — wear the same not-found
+			// shape as a missing attachment, so a uuid can never confirm a
+			// thread on another page.
+			$thread = $this->thread( $uuid );
+			$denial = $this->guests->read_denial_response( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
+			if ( null !== $denial ) {
+				return $denial;
+			}
+			$result     = $this->service->download( $actor, $uuid );
+			$attachment = $result['attachment'];
+			nocache_headers();
+			status_header( 200 );
+			header( 'Content-Type: ' . $attachment->mime_type() );
+			header( 'Content-Length: ' . (string) strlen( $result['bytes'] ) );
+			header( 'X-Content-Type-Options: nosniff' );
+			header( 'Content-Disposition: inline; filename="' . $attachment->uuid()->value() . '"' );
+			echo $result['bytes']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- raw binary attachment payload, not HTML.
+			exit;
+		} catch ( Throwable $error ) {
+			return $this->mapped_error( $error );
+		}
+	}
+
+	/** The feedback thread an attachment hangs on; null while the blob is temporary/unclaimed or missing. */
+	private function thread( Uuid $attachment_uuid ): ?Feedback {
+		$feedback_uuid = $this->service->parent_feedback_uuid( $attachment_uuid );
+		return null === $feedback_uuid ? null : $this->feedbacks->snapshot_of( $feedback_uuid );
+	}
+}

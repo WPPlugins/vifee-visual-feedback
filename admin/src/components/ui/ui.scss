@@ -1,0 +1,581 @@
+// ==========================================================================
+// Vifee Admin UI Kit — shared component primitives.
+// Styled exclusively with design tokens emitted by .vifee-admin
+// (styles/tokens/_tokens.scss + _panel.scss). Badge visuals already live
+// in styles/index.scss (.vifee-badge*) and are reused as-is.
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// Button
+// --------------------------------------------------------------------------
+.vifee-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 36px;
+	margin: 0;
+	padding: 0 16px;
+	color: var(--vifee-ink-800);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-ink-900);
+	border-radius: 6px;
+	box-shadow: none;
+	font-size: var(--vifee-font-12);
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+
+	svg {
+		flex-shrink: 0;
+	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	&:hover:not(:disabled) {
+		color: var(--vifee-ink-900);
+		background: var(--vifee-surface-100);
+	}
+}
+
+.vifee-btn--primary {
+	color: #fff;
+	background: var(--vifee-ink-900);
+	border-color: transparent;
+	box-shadow: none;
+
+	&:hover:not(:disabled) {
+		color: #fff;
+		background: var(--vifee-ink-800);
+	}
+
+	&:active:not(:disabled) {
+		background: var(--vifee-ink-700);
+	}
+}
+
+.vifee-btn--ghost {
+	color: var(--vifee-ink-800);
+	background: transparent;
+	border-color: transparent;
+
+	&:hover:not(:disabled) {
+		color: var(--vifee-ink-900);
+		background: var(--vifee-accent-tint);
+	}
+}
+
+.vifee-btn--danger {
+	color: var(--vifee-danger);
+	border-color: currentColor;
+
+	&:hover:not(:disabled) {
+		color: var(--vifee-surface-0);
+		background: var(--vifee-danger);
+	}
+}
+
+// --------------------------------------------------------------------------
+// Card
+// --------------------------------------------------------------------------
+.vifee-card {
+	padding: 20px;
+	color: var(--vifee-ink-800);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-xl);
+	box-shadow: var(--vifee-shadow-card);
+}
+
+// --------------------------------------------------------------------------
+// Input & Select
+// --------------------------------------------------------------------------
+.vifee-input,
+.vifee-select {
+	box-sizing: border-box;
+	height: 36px;
+	min-height: 36px;
+	margin: 0;
+	padding: 8px 12px;
+	color: var(--vifee-ink-800);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-md);
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+	line-height: normal;
+	transition: all 120ms ease;
+
+	&:focus {
+		background: var(--vifee-surface-0);
+		border-color: var(--vifee-color-focus);
+		box-shadow: 0 0 0 2px var(--vifee-accent-glow);
+		outline: 0;
+	}
+}
+
+// --------------------------------------------------------------------------
+// Toggle (role="switch")
+// --------------------------------------------------------------------------
+.vifee-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	color: var(--vifee-ink-800);
+	background: none;
+	border: 0;
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+}
+
+.vifee-toggle__track {
+	position: relative;
+	flex-shrink: 0;
+	display: inline-block;
+	box-sizing: border-box;
+	width: 30px;
+	height: 17px;
+	background: var(--vifee-line-strong);
+	border-radius: var(--vifee-radius-round);
+	transition: background 150ms ease;
+}
+
+.vifee-toggle__knob {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 13px;
+	height: 13px;
+	background: var(--vifee-surface-0);
+	border-radius: var(--vifee-radius-round);
+	box-shadow: var(--vifee-shadow-sm);
+	transition: transform 150ms ease;
+}
+
+.vifee-toggle[aria-checked="true"] .vifee-toggle__track {
+	background: var(--vifee-accent);
+}
+
+.vifee-toggle[aria-checked="true"] .vifee-toggle__knob {
+	transform: translateX(13px);
+}
+
+.vifee-toggle__text {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.vifee-toggle__description {
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-11);
+	font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vifee-toggle__track,
+	.vifee-toggle__knob {
+		transition: none;
+	}
+}
+
+// --------------------------------------------------------------------------
+// Overlay (Modal / Drawer).
+// The dim scrim reuses --vifee-ink-950 with plain `opacity` so no raw rgba
+// color is introduced; the panel sits above it as a positioned sibling.
+// --------------------------------------------------------------------------
+.vifee-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+}
+
+.vifee-overlay--modal {
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.vifee-overlay--drawer {
+	justify-content: flex-end;
+}
+
+.vifee-overlay__backdrop {
+	position: absolute;
+	inset: 0;
+	background: var(--vifee-ink-950);
+	opacity: 0.45;
+}
+
+.vifee-overlay__panel {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 48px);
+	color: var(--vifee-ink-800);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-xl);
+	box-shadow: var(--vifee-shadow-popover);
+}
+
+.vifee-overlay--modal .vifee-overlay__panel {
+	width: min(560px, 100%);
+}
+
+// Right-side drawer variant: full height, flush edge, 480 px per spec.
+.vifee-overlay--drawer .vifee-overlay__panel {
+	width: 480px;
+	max-width: calc(100vw - 24px);
+	height: 100%;
+	max-height: none;
+	border-top: 0;
+	border-right: 0;
+	border-bottom: 0;
+	border-left: 1px solid var(--vifee-line-medium);
+	border-radius: 0;
+}
+
+.vifee-overlay__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--vifee-line-medium);
+}
+
+.vifee-overlay__title {
+	margin: 0;
+	color: var(--vifee-ink-900);
+	font-size: var(--vifee-font-14);
+	font-weight: 700;
+}
+
+.vifee-overlay__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	margin: 0;
+	padding: 0;
+	color: var(--vifee-ink-600);
+	background: transparent;
+	border: 0;
+	border-radius: var(--vifee-radius-md);
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+
+	&:hover {
+		color: var(--vifee-ink-900);
+		background: var(--vifee-surface-100);
+	}
+}
+
+.vifee-overlay__body {
+	padding: 20px;
+	overflow-y: auto;
+	font-size: var(--vifee-font-12);
+}
+
+.vifee-overlay__footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 16px 20px;
+	border-top: 1px solid var(--vifee-line-medium);
+}
+
+// --------------------------------------------------------------------------
+// Tabs
+// --------------------------------------------------------------------------
+.vifee-tabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid var(--vifee-line-medium);
+}
+
+.vifee-tabs__tab {
+	position: relative;
+	min-height: 36px;
+	margin: 0;
+	padding: 8px 14px;
+	color: var(--vifee-ink-600);
+	background: none;
+	border: 0;
+	font-size: var(--vifee-font-12);
+	font-weight: 600;
+	cursor: pointer;
+	transition: color 120ms ease;
+
+	&::after {
+		content: "";
+		position: absolute;
+		right: 10px;
+		bottom: -1px;
+		left: 10px;
+		height: 2px;
+		border-radius: var(--vifee-radius-round);
+		background: transparent;
+	}
+
+	&:hover {
+		color: var(--vifee-ink-900);
+	}
+}
+
+.vifee-tabs__tab--active {
+	color: var(--vifee-ink-900);
+
+	&::after {
+		background: var(--vifee-accent);
+	}
+}
+
+// --------------------------------------------------------------------------
+// Toasts (bottom-right stack, single polite live region)
+// --------------------------------------------------------------------------
+.vifee-toasts {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 100001;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: min(320px, calc(100vw - 32px));
+}
+
+.vifee-toast {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	color: var(--vifee-ink-800);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-strong);
+	border-left-width: 3px;
+	border-radius: var(--vifee-radius-lg);
+	box-shadow: var(--vifee-shadow-popover);
+	font-size: var(--vifee-font-12);
+}
+
+.vifee-toast--success {
+	color: var(--vifee-status-resolved-text);
+	border-left-color: var(--vifee-status-resolved-text);
+}
+
+.vifee-toast--error {
+	color: var(--vifee-danger);
+	border-left-color: var(--vifee-danger);
+}
+
+.vifee-toast--info {
+	color: var(--vifee-status-progress-text);
+	border-left-color: var(--vifee-status-progress-text);
+}
+
+.vifee-toast__message {
+	flex: 1;
+	color: var(--vifee-ink-800);
+	font-weight: 500;
+}
+
+.vifee-toast__dismiss {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	padding: 0;
+	color: var(--vifee-ink-400);
+	background: transparent;
+	border: 0;
+	border-radius: var(--vifee-radius-md);
+	cursor: pointer;
+	transition: background 120ms ease, color 120ms ease;
+
+	&:hover {
+		color: var(--vifee-ink-900);
+		background: var(--vifee-surface-100);
+	}
+}
+
+// --------------------------------------------------------------------------
+// Skeleton placeholders
+// --------------------------------------------------------------------------
+.vifee-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+}
+
+.vifee-skeleton__line {
+	display: block;
+	width: 100%;
+	height: 14px;
+	border-radius: var(--vifee-radius-sm);
+	background: linear-gradient(
+		90deg,
+		var(--vifee-surface-100) 25%,
+		var(--vifee-surface-200) 50%,
+		var(--vifee-surface-100) 75%
+	);
+	background-size: 200% 100%;
+	animation: vifee-skeleton-shimmer 1400ms ease-in-out infinite;
+}
+
+@keyframes vifee-skeleton-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vifee-skeleton__line {
+		animation: none;
+	}
+}
+
+// --------------------------------------------------------------------------
+// Empty state
+// --------------------------------------------------------------------------
+.vifee-empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 32px 20px;
+	color: var(--vifee-ink-600);
+	text-align: center;
+}
+
+.vifee-empty-state__icon {
+	display: inline-flex;
+	padding: 10px;
+	color: var(--vifee-ink-800);
+	background: var(--vifee-accent-tint);
+	border-radius: var(--vifee-radius-round);
+}
+
+.vifee-empty-state__title {
+	color: var(--vifee-ink-900);
+	font-size: var(--vifee-font-14);
+	font-weight: 700;
+}
+
+.vifee-empty-state__body {
+	max-width: 420px;
+	font-size: var(--vifee-font-12);
+}
+
+// --------------------------------------------------------------------------
+// Tooltip (CSS-only, shown on hover/focus-within above the trigger)
+// --------------------------------------------------------------------------
+.vifee-tooltip-anchor {
+	position: relative;
+	display: inline-flex;
+}
+
+.vifee-tooltip {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	z-index: 1;
+	padding: 5px 8px;
+	color: var(--vifee-surface-0);
+	background: var(--vifee-ink-900);
+	border-radius: var(--vifee-radius-sm);
+	box-shadow: var(--vifee-shadow-md);
+	font-size: var(--vifee-font-11);
+	font-weight: 500;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translateX(-50%);
+	transition: opacity 120ms ease;
+}
+
+.vifee-tooltip-anchor:hover .vifee-tooltip,
+.vifee-tooltip-anchor:focus-within .vifee-tooltip {
+	opacity: 1;
+}
+
+// --------------------------------------------------------------------------
+// Checkbox & Radio — NATIVE inputs (owner request 2026-08-26: no custom
+// control styling, WP admin renders them). The components stay functional
+// wrappers (label click target, description slot, indeterminate via ref);
+// only text typography and layout live here, never the control itself.
+// --------------------------------------------------------------------------
+.vifee-check,
+.vifee-radio {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+}
+
+.vifee-check__text,
+.vifee-radio__text {
+	line-height: 1;
+	display: inline-flex;
+	gap: 4px;
+}
+
+.vifee-checkbox__description,
+.vifee-radio__description {
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-11);
+	font-weight: 400;
+}
+
+// --------------------------------------------------------------------------
+// Avatar (decorative initials chip on the brand amber gradient)
+// --------------------------------------------------------------------------
+.vifee-avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	color: #fff;
+	background: linear-gradient(135deg, var(--vifee-accent) 0%, var(--vifee-accent-hover) 100%);
+	border-radius: var(--vifee-radius-round);
+	font-size: var(--vifee-font-11);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vifee-tooltip {
+		transition: none;
+	}
+
+	.vifee-overlay__close,
+	.vifee-toast__dismiss,
+	.vifee-tabs__tab {
+		transition: none;
+	}
+}

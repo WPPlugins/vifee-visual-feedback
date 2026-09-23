@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "jsx": "react",
+    "jsxFactory": "wp.element.createElement",
+    "jsxFragmentFactory": "wp.element.Fragment",
+    "types": ["vitest/globals", "react", "react-dom"]
+  },
+  "include": ["src", "tests", "vite.config.ts"]
+}

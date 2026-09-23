@@ -1,0 +1,153 @@
+<?php
+declare(strict_types=1);
+
+namespace Vifee\Infrastructure\WordPress;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Vifee\Application\ReviewAccessService;
+
+final class FrontendLoader {
+	private bool $resolved  = false;
+	private ?array $runtime = null;
+
+	public function __construct(
+		private readonly ReviewAccessService $review_access,
+		private readonly RequestActorResolver $actors
+	) {}
+
+	public function enqueue(): void {
+		$runtime = $this->runtime();
+		$asset   = VIFEE_PATH . 'build/widget/vifee-widget.js';
+		if ( null === $runtime || ! is_readable( $asset ) ) {
+			return;
+		}
+		// The widget bundle forwards __()/sprintf() calls to the global `wp.i18n`
+		// (see src/adapters/wordpress/wp-i18n.ts in the vifee-visual-feedback-widget
+		// repository) instead of bundling its own copy of @wordpress/i18n, so that
+		// runtime needs to be on the page before the module executes.
+		wp_enqueue_script( 'wp-i18n' );
+		wp_enqueue_script_module(
+			'vifee-widget',
+			VIFEE_URL . 'build/widget/vifee-widget.js',
+			array(),
+			(string) filemtime( $asset )
+		);
+		// Best-effort: wp_set_script_translations() targets classic script handles;
+		// WordPress core's support for translating script *modules* is still
+		// evolving. Calling it is harmless when unsupported and picks up
+		// translations automatically once core adds module support.
+		wp_set_script_translations( 'vifee-widget', 'vifee-visual-feedback', VIFEE_PATH . 'languages' );
+
+		/**
+		 * Filters extra ES modules loaded alongside the widget.
+		 *
+		 * Each entry is `handle => array( 'src' => string, 'version' => string )`.
+		 * Modules are registered with a dependency on `vifee-widget`, so they run
+		 * after the core module has published `window.vifee.registerExtension`.
+		 *
+		 * @param array<string,array{src:string,version:string}> $modules
+		 */
+		$modules = apply_filters( 'vifee_widget_modules', array() );
+		foreach ( is_array( $modules ) ? $modules : array() as $handle => $module ) {
+			if ( ! is_string( $handle ) || ! is_array( $module ) || ! isset( $module['src'] ) ) {
+				continue;
+			}
+			wp_enqueue_script_module(
+				$handle,
+				(string) $module['src'],
+				array( 'vifee-widget' ),
+				isset( $module['version'] ) ? (string) $module['version'] : VIFEE_VERSION
+			);
+		}
+	}
+
+	public function print_runtime(): void {
+		$runtime = $this->runtime();
+		if ( null === $runtime ) {
+			return;
+		}
+		// The runtime payload embeds a CSRF token or activation token specific to
+		// this one visitor. A full-page cache plugin (WP Rocket, LiteSpeed,
+		// Batcache, ...) that ignored the `vifee_review_session` cookie could
+		// otherwise cache one guest's token into a page served to every visitor.
+		if ( ! isset( $runtime['restNonce'] ) ) {
+			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the fixed, unprefixed name every caching plugin (WP Rocket, W3TC, LiteSpeed, Batcache…) looks for; prefixing it would silently defeat the guard.
+			}
+			nocache_headers();
+		}
+		wp_print_inline_script_tag(
+			wp_json_encode( $runtime, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ),
+			array(
+				'id'   => 'vifee-runtime-config',
+				'type' => 'application/json',
+			)
+		);
+	}
+
+	private function runtime(): ?array {
+		if ( $this->resolved ) {
+			return $this->runtime;
+		}
+		$this->resolved = true;
+		$request        = new \WP_REST_Request( 'GET', '/vifee/v1/bootstrap' );
+		$actor          = $this->actors->resolve( $request );
+		if ( null !== $actor ) {
+			// Keyed off the actor, not the login state: a manager authenticates
+			// with a REST nonce, a review-link guest with their session CSRF
+			// token — and a guest may well be logged in as some unrelated
+			// WordPress user at the same time.
+			if ( ! $actor->is_wp_user() ) {
+				// A guest session resolved against a clean-mode link must never
+				// reach the page: no widget module, no runtime, nothing to hang a
+				// script tag on. View/comment links load normally.
+				$link = $this->review_access->link_for_session_actor( $actor );
+				if ( null !== $link && 'clean' === $link->mode() ) {
+					return null;
+				}
+			}
+			$this->runtime = array(
+				'apiBase' => untrailingslashit( rest_url( 'vifee/v1' ) ),
+			);
+			if ( $actor->is_wp_user() ) {
+				$this->runtime['restNonce'] = wp_create_nonce( 'wp_rest' );
+			} else {
+				$csrf = $this->actors->guest_csrf_token();
+				if ( null === $csrf ) {
+					return null;
+				}
+				$this->runtime['csrfToken'] = $csrf;
+			}
+			return $this->runtime;
+		}
+
+		$token = $this->activation_token();
+		if ( null !== $token ) {
+			// link_for_token() applies exactly can_activate()'s validation and
+			// hands back the link, so the mode check costs no extra query.
+			$link = $this->review_access->link_for_token( $token );
+			if ( null !== $link && 'clean' !== $link->mode() ) {
+				$this->runtime = array(
+					'apiBase'         => untrailingslashit( rest_url( 'vifee/v1' ) ),
+					'activationToken' => $token,
+				);
+			}
+		}
+		return $this->runtime;
+	}
+
+	private function activation_token(): ?string {
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$query       = wp_parse_url( $request_uri, PHP_URL_QUERY );
+		if ( ! is_string( $query ) || '' === $query ) {
+			return null;
+		}
+		$parameters = array();
+		wp_parse_str( $query, $parameters );
+		$token = isset( $parameters['vifee_token'] ) ? sanitize_text_field( $parameters['vifee_token'] ) : '';
+		return 32 <= strlen( $token ) && 200 >= strlen( $token ) ? $token : null;
+	}
+}

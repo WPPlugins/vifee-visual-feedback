@@ -1,0 +1,192 @@
+// Compact header with the original 40 px logo and section navigation.
+// The shell re-declares both token mixins because it wraps the views
+// instead of living inside .vifee-admin. One declaration per line in the
+// token files stays the contrast test's contract — this file only consumes
+// them.
+@use "../styles/tokens/tokens" as *;
+@use "../styles/tokens/panel" as *;
+
+.vifee-shell {
+	@include vifee-tokens;
+	@include vifee-tokens-panel;
+
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100vh - 32px);
+	background: var(--vifee-surface-body);
+	color: var(--vifee-ink-900);
+
+	input[type="radio"],
+	input[type="checkbox"] {
+		margin: 0 !important;
+		display: grid !important;
+		place-content: center !important;
+		background: transparent !important;
+		border-color: var(--vifee-color-accent) !important;
+
+		&:before {
+			content: "";
+			margin: 0 !important;
+			width: 8px !important;
+			height: 8px !important;
+			padding: 0 !important;
+			background: transparent !important;
+		}
+
+		&:checked {
+			&:before {
+				background:var(--vifee-color-accent) !important;
+			}
+		}
+	}
+
+	input[type="radio"] {
+		&:before {
+			border-radius: 8px;
+		}
+	}
+}
+
+// --------------------------------------------------------------------------
+// Top header
+// --------------------------------------------------------------------------
+.vifee-shell__top {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 28px;
+	padding: 16px 24px;
+	background: var(--vifee-surface-0);
+	border-bottom: 1px solid var(--vifee-line-medium);
+}
+
+.vifee-shell__masthead {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.vifee-shell__logo {
+	display: block;
+	height: 40px;
+	width: auto;
+}
+
+.vifee-shell__count-slot {
+	display: inline-flex;
+	min-height: 1px;
+	margin-left: auto;
+}
+
+.vifee-shell__bar {
+	display: flex;
+	flex: 1 1 500px;
+	min-width: 0;
+	align-items: center;
+	gap: 18px;
+}
+
+.vifee-shell__nav {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+// Buttons drive navigation in the React shell (hash-only, no page load); the
+// server-rendered PRO screens (separate admin.php pages) use real anchors for
+// the same nav — both share this styling so the two chromes look identical.
+.vifee-shell__nav button,
+.vifee-shell__nav a {
+	padding: 8px 16px;
+	white-space: nowrap;
+	color: var(--vifee-ink-600);
+	background: transparent;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	text-decoration: none;
+	cursor: pointer;
+	font-size: var(--vifee-font-13);
+	font-weight: 500;
+	transition: all 150ms ease;
+}
+
+.vifee-shell__nav button:hover,
+.vifee-shell__nav a:hover {
+	color: var(--vifee-ink-900);
+	border-color: var(--vifee-ink-400);
+}
+
+.vifee-shell__nav button[aria-current="page"],
+.vifee-shell__nav a[aria-current="page"] {
+	color: var(--vifee-ink-900);
+	font-weight: 600;
+	border-color: var(--vifee-accent);
+}
+
+.vifee-shell__user {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--vifee-ink-600);
+}
+
+.vifee-shell__user .vifee-avatar {
+	width: 22px;
+	height: 22px;
+	font-size: var(--vifee-font-11);
+}
+
+.vifee-shell__user-name {
+	overflow: hidden;
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-11);
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vifee-shell__content {
+	flex: 1;
+	min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vifee-shell__nav button,
+	.vifee-shell__nav a {
+		transition: none;
+	}
+}
+
+// --------------------------------------------------------------------------
+// Responsive: the bar wraps its row once WP's admin menu collapses
+// --------------------------------------------------------------------------
+@media (max-width: 784px) {
+	.vifee-shell {
+		min-height: calc(100vh - 46px);
+	}
+
+	.vifee-shell__top {
+		gap: 8px;
+		padding: 10px 12px 8px;
+	}
+
+	.vifee-shell__bar {
+		flex-basis: 100%;
+		flex-wrap: wrap;
+		gap: 8px 14px;
+	}
+
+	.vifee-shell__nav {
+		flex-wrap: wrap;
+	}
+
+	.vifee-shell__nav button,
+	.vifee-shell__nav a {
+		min-height: 44px;
+	}
+
+	.vifee-shell__user-name {
+		display: none;
+	}
+}
