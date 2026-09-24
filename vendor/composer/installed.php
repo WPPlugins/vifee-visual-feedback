@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
         'name' => 'vifee/visual-feedback',
-        'pretty_version' => '1.0.4',
-        'version' => '1.0.4.0',
+        'pretty_version' => '1.0.5',
+        'version' => '1.0.5.0',
         'reference' => null,
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
@@ -11,8 +11,8 @@
     ),
     'versions' => array(
         'vifee/visual-feedback' => array(
-            'pretty_version' => '1.0.4',
-            'version' => '1.0.4.0',
+            'pretty_version' => '1.0.5',
+            'version' => '1.0.5.0',
             'reference' => null,
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',

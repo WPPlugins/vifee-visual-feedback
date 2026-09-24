@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+namespace Vifee\Infrastructure\WordPress;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Closure;
+use InvalidArgumentException;
+use Vifee\Application\FeedbackService;
+use Vifee\Application\ReplyService;
+use Vifee\Delivery\Rest\DomainEvent;
+use Vifee\Domain\Actor;
+use Vifee\Domain\BinaryStorage;
+use Vifee\Domain\Feedback;
+use Vifee\Domain\FeedbackChanges;
+use Vifee\Domain\Reply;
+use Vifee\Domain\ReplyDraft;
+use Vifee\Domain\Repository\AttachmentRepository;
+use Vifee\Domain\Repository\WorkflowRepository;
+use Vifee\Domain\Reviewer;
+use Vifee\Domain\Uuid;
+use Vifee\Domain\UuidGenerator;
+use Vifee\Domain\WorkflowKeys;
+use Vifee\Infrastructure\Local\LocalReviewerRepository;
+
+/**
+ * PHP API for add-ons that act for a named guest outside the widget, e.g. a
+ * client portal. Reached through the `vifee_guest_actions` filter; nothing
+ * here is exposed over HTTP, so the add-on is responsible for deciding who
+ * may call it.
+ */
+final class GuestActions {
+
+	use DomainEvent;
+
+	/** @param Closure(string, string, list<string>): int $mailer Sends a guest message by reviewer identity. */
+	public function __construct(
+		private readonly FeedbackService $feedback,
+		private readonly ReplyService $replies,
+		private readonly LocalReviewerRepository $reviewers,
+		private readonly AttachmentRepository $attachments,
+		private readonly BinaryStorage $storage,
+		private readonly UuidGenerator $uuids,
+		private readonly WorkflowKeys $workflow,
+		private readonly Closure $mailer
+	) {}
+
+	/** The guest who left this address before, or a new one. */
+	public function actor( string $name, string $email ): Actor {
+		$email = sanitize_email( $email );
+		if ( ! is_email( $email ) ) {
+			throw new InvalidArgumentException( 'A valid email address is required.' );
+		}
+		$reviewer = $this->reviewers->find_guest_by_email( $email );
+		if ( null === $reviewer ) {
+			$reviewer = new Reviewer( $this->uuids->generate(), $name, $email );
+			$this->reviewers->save( $reviewer );
+		}
+		return $reviewer->public_actor();
+	}
+
+	public function reply( Actor $actor, string $feedback_uuid, string $content ): Reply {
+		$reply = $this->replies->create( $actor, Uuid::from_string( $feedback_uuid ), new ReplyDraft( $content ), wp_generate_uuid4() );
+		$this->emit( 'vifee_reply_created', $reply, $actor );
+		return $reply;
+	}
+
+	public function change_status( Actor $actor, string $feedback_uuid, string $status, int $expected_version ): Feedback {
+		if ( WorkflowRepository::ARCHIVED_STATUS === $status ) {
+			throw new InvalidArgumentException( 'Guests cannot archive feedback.' );
+		}
+		$uuid     = Uuid::from_string( $feedback_uuid );
+		$previous = $this->feedback->snapshot_of( $uuid );
+		$changes  = new FeedbackChanges( null, $status, null, null, null, null, false, false, $this->workflow );
+		$item     = $this->feedback->change_status_on_behalf( $actor, $uuid, $expected_version, $changes );
+		$this->emit( 'vifee_feedback_updated', $item, $changes, $actor, $previous );
+		return $item;
+	}
+
+	/** @return array{mime:string,bytes:string}|null A file attached to a feedback item that is not archived. */
+	public function attachment( string $attachment_uuid ): ?array {
+		$uuid   = Uuid::from_string( $attachment_uuid );
+		$parent = $this->attachments->parent_feedback_uuid( $uuid );
+		$thread = null === $parent ? null : $this->feedback->snapshot_of( $parent );
+		$file   = $this->attachments->find( $uuid );
+		if ( null === $thread || null === $file || WorkflowRepository::ARCHIVED_STATUS === $thread->status() ) {
+			return null;
+		}
+		return array(
+			'mime'  => $file->mime_type(),
+			'bytes' => $this->storage->read( $file->storage_key() ),
+		);
+	}
+
+	/**
+	 * @param list<string> $lines
+	 * @return int Messages sent: 0 when notifications are off or the guest unsubscribed.
+	 */
+	public function mail( Actor $actor, string $title, array $lines ): int {
+		return ( $this->mailer )( $actor->identity(), $title, $lines );
+	}
+}

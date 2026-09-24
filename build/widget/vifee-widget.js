@@ -1,6 +1,6 @@
 import { a as e, d as t, f as n, i as r, l as i, m as a, n as o, o as s, p as c, r as l, s as u, t as d, u as f } from "./icons-DaDMbNWK.js";
 import { i as p, n as m, r as h, t as g } from "./i18n-BqCdTz5j.js";
-import { r as _, t as v } from "./uuid-CW__fbmB.js";
+import { r as _, t as v } from "./uuid-CwDeamvb.js";
 import { c as ee, s as te, t as y } from "./workflow-D4munZ2O.js";
 import { i as b, n as x, r as S, t as C } from "./position-observer-DgDoGB8o.js";
 //#region node_modules/preact/compat/dist/compat.module.js
@@ -1147,7 +1147,7 @@ function Dt({ label: e, count: t = 0, onClick: n, icon: r, iconSize: i = 20, cla
 }
 //#endregion
 //#region src/app.tsx
-var Ot = "vifee:pins-hidden", kt = ue(() => import("./comment-popover-D05Gju_4.js").then((e) => ({ default: e.CommentPopover }))), At = ue(() => import("./sidebar-BKLcPgfY.js").then((e) => ({ default: e.Sidebar })));
+var Ot = "vifee:pins-hidden", kt = ue(() => import("./comment-popover-D05Gju_4.js").then((e) => ({ default: e.CommentPopover }))), At = ue(() => import("./sidebar-TT8G2uiP.js").then((e) => ({ default: e.Sidebar })));
 function jt({ bootstrap: e, gateway: t }) {
 	let i = r(() => new vt(t), [t]), [a, c] = s(i.snapshot()), [l, d] = s(!1), [f, m] = s(!1), [h, _] = s(null), [v, te] = s(() => wt(Ot) !== "1");
 	u(() => i.subscribe(() => c(i.snapshot())), [i]), u(() => {

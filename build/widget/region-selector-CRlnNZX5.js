@@ -32,8 +32,8 @@ function l({ image: e, signal: c, finish: l }) {
 	async function y() {
 		if (!v || v.width < 5 || v.height < 5) return;
 		let t = await createImageBitmap(e), n = s({
-			width: window.innerWidth,
-			height: window.innerHeight
+			width: document.documentElement.clientWidth,
+			height: document.documentElement.clientHeight
 		}, t), r = document.createElement("canvas");
 		r.width = Math.max(1, Math.round(v.width * n.x)), r.height = Math.max(1, Math.round(v.height * n.y));
 		let i = r.getContext("2d");

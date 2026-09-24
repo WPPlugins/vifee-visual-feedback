@@ -3,7 +3,7 @@
  * Plugin Name:       Vifee Visual Feedback – Client Website Review & Bug Reporting
  * Plugin URI:        https://vifee.app/
  * Description:       Private, local visual feedback for WordPress websites.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Grzegorz Puszka
@@ -17,7 +17,7 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'VIFEE_VERSION', '1.0.4' );
+define( 'VIFEE_VERSION', '1.0.5' );
 define( 'VIFEE_DB_VERSION', '13' );
 define( 'VIFEE_SLUG', 'vifee-visual-feedback' );
 define( 'VIFEE_FILE', __FILE__ );

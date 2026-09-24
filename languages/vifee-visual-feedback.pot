@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Vifee Visual Feedback – Client Website Review & Bug Reporting 1.0.4\n"
+"Project-Id-Version: Vifee Visual Feedback – Client Website Review & Bug Reporting 1.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vifee-visual-feedback\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-23T17:53:29+00:00\n"
+"POT-Creation-Date: 2026-09-23T22:05:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: vifee-visual-feedback\n"
@@ -37,6 +37,7 @@ msgstr ""
 #: src/application/class-adminfeedbackdetailquery.php:34
 #: src/application/class-feedbackservice.php:68
 #: src/application/class-feedbackservice.php:84
+#: src/application/class-feedbackservice.php:103
 #: src/application/class-replyservice.php:39
 #: src/application/class-replyservice.php:68
 #: src/delivery/rest/class-guestaccessguard.php:101
@@ -86,7 +87,7 @@ msgstr ""
 msgid "Invalid idempotency key."
 msgstr ""
 
-#: src/application/class-feedbackservice.php:74
+#: src/application/class-feedbackservice.php:93
 msgid "Feedback has changed."
 msgstr ""
 
@@ -189,44 +190,48 @@ msgstr ""
 
 #: src/application/class-notificationservice.php:299
 #: src/application/class-notificationservice.php:334
-#: src/application/class-notificationservice.php:532
+#: src/application/class-notificationservice.php:567
 msgid "Open the feedback board"
 msgstr ""
 
 #. translators: 1: site name, 2: summary title, e.g. a review round.
+#. translators: 1: site name, 2: message title.
 #: src/application/class-notificationservice.php:323
-#: src/application/class-notificationservice.php:374
+#: src/application/class-notificationservice.php:355
+#: src/application/class-notificationservice.php:409
 msgid "[%1$s] %2$s"
 msgstr ""
 
-#: src/application/class-notificationservice.php:355
-msgid "Done:"
-msgstr ""
-
-#: src/application/class-notificationservice.php:356
-msgid "Still open:"
-msgstr ""
-
-#: src/application/class-notificationservice.php:386
+#: src/application/class-notificationservice.php:367
+#: src/application/class-notificationservice.php:421
 msgid "You are getting this because you left feedback on this site."
 msgstr ""
 
-#: src/application/class-notificationservice.php:388
-#: src/application/class-notificationservice.php:535
+#: src/application/class-notificationservice.php:369
+#: src/application/class-notificationservice.php:423
+#: src/application/class-notificationservice.php:570
 msgid "Stop receiving these"
 msgstr ""
 
-#: src/application/class-notificationservice.php:543
+#: src/application/class-notificationservice.php:390
+msgid "Done:"
+msgstr ""
+
+#: src/application/class-notificationservice.php:391
+msgid "Still open:"
+msgstr ""
+
+#: src/application/class-notificationservice.php:578
 #: build/admin/vifee-admin.js:4
 msgid "Page"
 msgstr ""
 
-#: src/application/class-notificationservice.php:544
+#: src/application/class-notificationservice.php:579
 #: build/admin/vifee-admin.js:4
 msgid "Priority"
 msgstr ""
 
-#: src/application/class-notificationservice.php:545
+#: src/application/class-notificationservice.php:580
 #: src/infrastructure/wordpress/class-privacyhandler.php:116
 #: build/admin/vifee-admin.js:4
 msgid "Status"
@@ -523,6 +528,17 @@ msgstr ""
 msgid "WordPress user"
 msgstr ""
 
+#. translators: %s: number of open feedback items.
+#: src/infrastructure/wordpress/class-adminbarindicator.php:44
+msgid "%s open feedback item"
+msgid_plural "%s open feedback items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/infrastructure/wordpress/class-adminbarindicator.php:53
+msgid "View feedback board"
+msgstr ""
+
 #: src/infrastructure/wordpress/class-privacyhandler.php:41
 #: src/infrastructure/wordpress/class-privacyhandler.php:49
 msgid "Vifee Visual Feedback"
@@ -615,7 +631,7 @@ msgstr ""
 msgid "Feedback and reply text written by this reviewer was replaced with a removal notice."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-servicecontainer.php:322
+#: src/infrastructure/wordpress/class-servicecontainer.php:378
 msgid "vifee_workflow_repository must return a WorkflowRepository that includes every RESERVED_STATUS_KEYS entry."
 msgstr ""
 

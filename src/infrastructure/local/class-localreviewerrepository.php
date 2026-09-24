@@ -59,6 +59,19 @@ final class LocalReviewerRepository implements ReviewerRepository {
 		return new Reviewer( Uuid::from_string( $row['uuid'] ), $row['display_name'], $email, null === $row['wp_user_id'] ? null : (int) $row['wp_user_id'] );
 	}
 
+	/** The oldest guest (not a WordPress user) who left this address. */
+	public function find_guest_by_email( string $email ): ?Reviewer {
+		$wpdb = $this->wpdb;
+		$uuid = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT uuid FROM %i WHERE email_hash = %s AND wp_user_id IS NULL ORDER BY id ASC LIMIT 1',
+				$this->table,
+				hash_hmac( 'sha256', strtolower( $email ), $this->email_hash_key )
+			)
+		);
+		return null === $uuid ? null : $this->find( Uuid::from_string( (string) $uuid ) );
+	}
+
 	public function local_id( Uuid $uuid ): int {
 		$wpdb = $this->wpdb;
 		$id   = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $this->table, $uuid->value() ) );

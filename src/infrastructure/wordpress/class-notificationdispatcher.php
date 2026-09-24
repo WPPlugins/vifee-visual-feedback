@@ -121,6 +121,20 @@ final class NotificationDispatcher {
 		return (int) $sent + $this->notification_service()->manager_summary( $this->manager_recipients(), $title, array_values( array_map( 'strval', $lines ) ), $action_url, $action_label );
 	}
 
+	/**
+	 * Mails a guest reviewer a message an add-on composed; nothing when
+	 * notifications are off or the guest left no address or unsubscribed.
+	 *
+	 * @param list<string> $lines Body lines.
+	 */
+	public function send_guest_message( string $reviewer_identity, string $title, array $lines ): int {
+		if ( NotificationSettings::MODE_OFF === $this->settings()->mode() || ! str_starts_with( $reviewer_identity, 'reviewer:' ) ) {
+			return 0;
+		}
+		$email = $this->guest_thread_author_email( $reviewer_identity );
+		return null === $email ? 0 : $this->notification_service()->guest_message( $email, $reviewer_identity, $title, $lines );
+	}
+
 	private function guest_thread_author_email( string $identity ): ?string {
 		try {
 			return ( $this->reviewer_repository )()->notifiable_email( \Vifee\Domain\Uuid::from_string( substr( $identity, 9 ) ) );

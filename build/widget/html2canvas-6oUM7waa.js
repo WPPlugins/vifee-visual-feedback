@@ -1,4 +1,4 @@
-import { t as e } from "./capture-viewport-BzgMwND1.js";
+import { t as e } from "./capture-viewport-C4TAdfQs.js";
 //#region node_modules/html2canvas/dist/html2canvas.js
 var t = /* @__PURE__ */ e(((e, t) => {
 	(function(n, r) {

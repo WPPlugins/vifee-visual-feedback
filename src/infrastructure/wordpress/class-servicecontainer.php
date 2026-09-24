@@ -72,6 +72,7 @@ final class ServiceContainer {
 	private ?WorkflowRepository $workflow                    = null;
 	private ?NotificationDispatcher $notification_dispatcher = null;
 	private ?LazyBinaryStorage $storage                      = null;
+	private ?array $domain_services                          = null;
 
 	public function register_admin_page(): void {
 		$this->admin_page()->register_menu();
@@ -186,12 +187,10 @@ final class ServiceContainer {
 		if ( null !== $this->controllers ) {
 			return $this->controllers; }
 		global $wpdb;
-		$tables       = ( new TableRegistry() )->all( $wpdb->prefix );
-		$clock        = new WpClock();
-		$uuids        = new WpUuidGenerator();
-		$secrets      = new WpSecretService();
-		$transactions = new WpdbTransactionManager( $wpdb );
-		$review       = $this->review_access();
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock  = new WpClock();
+		$uuids  = new WpUuidGenerator();
+		$review = $this->review_access();
 		/**
 		 * Filters the feature policy deciding which capabilities are available.
 		 *
@@ -203,8 +202,12 @@ final class ServiceContainer {
 		$features              = apply_filters( 'vifee_feature_policy', new FreeFeaturePolicy() );
 		$schemas               = new RouteSchemas( $this->workflow() );
 		$actors                = $this->actor_resolver();
-		$identities            = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock );
-		$attachment_repository = new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock );
+		$domain                = $this->domain_services();
+		$attachment_repository = $domain['attachment_repository'];
+		$feedback_repository   = $domain['feedback_repository'];
+		$reply_repository      = $domain['reply_repository'];
+		$feedback              = $domain['feedback'];
+		$replies               = $domain['replies'];
 		$attachment_service    = new AttachmentService(
 			$attachment_repository,
 			$this->storage(),
@@ -213,30 +216,8 @@ final class ServiceContainer {
 			new WpRateLimiter(),
 			$features
 		);
-		$feedback_repository   = new LocalFeedbackRepository( $wpdb, $tables['feedback'], $identities, $uuids, $clock );
-		$reply_repository      = new LocalReplyRepository( $wpdb, $tables['replies'], $tables['feedback'], $tables['reviewers'], $identities, $uuids, $clock );
-		$activity_writer       = new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], $identities, $uuids, $clock );
-		$feedback              = new FeedbackService(
-			$feedback_repository,
-			$transactions,
-			new FeedbackAuthorization(),
-			$secrets,
-			$attachment_repository,
-			$activity_writer,
-			$reply_repository,
-			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
-		);
-		$replies               = new ReplyService(
-			$reply_repository,
-			$feedback_repository,
-			$transactions,
-			$secrets,
-			$attachment_repository,
-			$activity_writer
-		);
-
-		$guests      = new GuestAccessGuard( $review );
-		$controllers = array(
+		$guests                = new GuestAccessGuard( $review );
+		$controllers           = array(
 			new ReviewController( $review, $schemas ),
 			new AttachmentController( $attachment_service, $actors, new AttachmentPresenter(), $guests, $feedback ),
 			new FeedbackController( $feedback, $actors, new FeedbackPresenter( $attachment_repository, new AttachmentPresenter(), $reply_repository, $guests ), $schemas, $guests ),
@@ -297,6 +278,81 @@ final class ServiceContainer {
 		 */
 		$this->controllers = apply_filters( 'vifee_rest_controllers', $controllers );
 		return $this->controllers;
+	}
+
+	public function add_admin_bar_node( \WP_Admin_Bar $bar ): void {
+		( new AdminBarIndicator(
+			static function (): int {
+				global $wpdb;
+				$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE status <> %s', $tables['feedback'], WorkflowRepository::ARCHIVED_STATUS ) );
+			}
+		) )->add_node( $bar );
+	}
+
+	/** Hooked to `vifee_guest_actions`; see {@see GuestActions}. */
+	public function guest_actions(): GuestActions {
+		$domain = $this->domain_services();
+		return new GuestActions(
+			$domain['feedback'],
+			$domain['replies'],
+			$this->notification_reviewer_repository(),
+			$domain['attachment_repository'],
+			$this->storage(),
+			new WpUuidGenerator(),
+			WorkflowKeys::from( $this->workflow() ),
+			fn ( string $identity, string $title, array $lines ): int => $this->notification_dispatcher()->send_guest_message( $identity, $title, $lines )
+		);
+	}
+
+	/**
+	 * Repositories and use-case services shared by the REST controllers and
+	 * the add-on API ({@see GuestActions}), built once per request.
+	 *
+	 * @return array{attachment_repository:LocalAttachmentRepository,feedback_repository:LocalFeedbackRepository,reply_repository:LocalReplyRepository,feedback:FeedbackService,replies:ReplyService}
+	 */
+	private function domain_services(): array {
+		if ( null !== $this->domain_services ) {
+			return $this->domain_services;
+		}
+		global $wpdb;
+		$tables                = ( new TableRegistry() )->all( $wpdb->prefix );
+		$clock                 = new WpClock();
+		$uuids                 = new WpUuidGenerator();
+		$secrets               = new WpSecretService();
+		$transactions          = new WpdbTransactionManager( $wpdb );
+		$identities            = new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock );
+		$attachment_repository = new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock );
+		$feedback_repository   = new LocalFeedbackRepository( $wpdb, $tables['feedback'], $identities, $uuids, $clock );
+		$reply_repository      = new LocalReplyRepository( $wpdb, $tables['replies'], $tables['feedback'], $tables['reviewers'], $identities, $uuids, $clock );
+		$activity_writer       = new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], $identities, $uuids, $clock );
+		$feedback              = new FeedbackService(
+			$feedback_repository,
+			$transactions,
+			new FeedbackAuthorization(),
+			$secrets,
+			$attachment_repository,
+			$activity_writer,
+			$reply_repository,
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
+		);
+		$replies               = new ReplyService(
+			$reply_repository,
+			$feedback_repository,
+			$transactions,
+			$secrets,
+			$attachment_repository,
+			$activity_writer
+		);
+
+		$this->domain_services = array(
+			'attachment_repository' => $attachment_repository,
+			'feedback_repository'   => $feedback_repository,
+			'reply_repository'      => $reply_repository,
+			'feedback'              => $feedback,
+			'replies'               => $replies,
+		);
+		return $this->domain_services;
 	}
 
 	/**

@@ -67,6 +67,25 @@ final class FeedbackService {
 		if ( null === $current ) {
 			throw new NotFoundException( __( 'Feedback does not exist.', 'vifee-visual-feedback' ) ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		$this->authorization->assert_can_update( $actor, $current, $changes );
+		return $this->apply( $actor, $uuid, $expected_version, $changes, $current );
+	}
+
+	/**
+	 * A status change an add-on makes on a guest's behalf (e.g. a client
+	 * portal). Guests may not change status through the REST API, so the
+	 * caller is the gate; this only refuses anything beyond the status.
+	 */
+	public function change_status_on_behalf( Actor $actor, Uuid $uuid, int $expected_version, FeedbackChanges $changes ): Feedback {
+		if ( ! $changes->changes_status() || null !== $changes->content() || null !== $changes->priority() || null !== $changes->issue_type() || $changes->changes_assignment() ) {
+			throw new InvalidArgumentException( 'Only the status can be changed on behalf of a guest.' );
+		}
+		$current = $this->feedback->find( $uuid );
+		if ( null === $current ) {
+			throw new NotFoundException( __( 'Feedback does not exist.', 'vifee-visual-feedback' ) ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		return $this->apply( $actor, $uuid, $expected_version, $changes, $current );
+	}
+
+	private function apply( Actor $actor, Uuid $uuid, int $expected_version, FeedbackChanges $changes, Feedback $current ): Feedback {
 		return $this->transactions->run(
 			function () use ( $actor, $uuid, $expected_version, $changes, $current ): Feedback {
 				$updated = $this->feedback->update( $uuid, $expected_version, $changes );

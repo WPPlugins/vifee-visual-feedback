@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.0.5 =
+
+* [Fixed] A screenshot of the visible part of the page shows what is on screen, not the top of the page, when the page is scrolled.
+* [Fixed] Screenshots place text exactly where it appears on the page, including on themes that display images as blocks, and centred layouts are no longer shifted sideways by half the scrollbar width.
+* [Feature] The WordPress admin bar shows feedback managers how many feedback items are open, with a link to the board.
+* [Feature] Compatible add-ons, such as the client portal in Vifee PRO, can let your client reply to feedback, move it between statuses and view its screenshots outside the widget, under the client's own name.
 
 = 1.0.4 =
 

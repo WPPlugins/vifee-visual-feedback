@@ -33,7 +33,7 @@ function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabl
 		let t = new AbortController();
 		T.current = t, S(e), w(null);
 		try {
-			let n = p ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: r } = await import("./capture-viewport-BzgMwND1.js"), i = await g(r({
+			let n = p ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: r } = await import("./capture-viewport-C4TAdfQs.js"), i = await g(r({
 				maskSelector: "[data-vifee-mask]",
 				excludeRoot: n,
 				signal: t.signal
@@ -41,7 +41,7 @@ function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabl
 			if (e === "region") {
 				let e = document.getElementById("vifee-widget-root")?.shadowRoot;
 				if (!e) throw Error(o("Unable to start area selection.", "vifee-visual-feedback"));
-				let { selectImageRegion: n } = await import("./region-selector-D5Ol1VaB.js"), r = await n(i, e, t.signal);
+				let { selectImageRegion: n } = await import("./region-selector-CRlnNZX5.js"), r = await n(i, e, t.signal);
 				if (!r) return;
 				i = r.blob;
 				let a = await m(i, t, {

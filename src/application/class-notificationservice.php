@@ -338,6 +338,41 @@ final class NotificationService {
 	}
 
 	/**
+	 * A one-off message to a guest reviewer composed by an add-on, e.g. a
+	 * confirmation of what they accepted. Carries the same unsubscribe footer
+	 * as every other guest mail.
+	 *
+	 * @param list<string> $lines Pre-formatted body lines.
+	 * @return int Number of messages handed to the transport.
+	 */
+	public function guest_message( string $email, string $reviewer_identity, string $title, array $lines ): int {
+		$unsubscribe = $this->unsubscribe_url( $reviewer_identity );
+
+		return $this->deliver(
+			array( $email ),
+			sprintf(
+				/* translators: 1: site name, 2: message title. */
+				__( '[%1$s] %2$s', 'vifee-visual-feedback' ),
+				$this->site_name,
+				$title
+			),
+			new NotificationEmail(
+				$this->site_name,
+				$title,
+				'',
+				array(),
+				$lines,
+				null,
+				'',
+				__( 'You are getting this because you left feedback on this site.', 'vifee-visual-feedback' ),
+				$unsubscribe,
+				null !== $unsubscribe ? __( 'Stop receiving these', 'vifee-visual-feedback' ) : ''
+			),
+			'guest_message'
+		);
+	}
+
+	/**
 	 * Tells one guest reviewer where their feedback stands, e.g. when a review
 	 * round is closed. Not tied to a notification mode: a manager sends it on
 	 * purpose. Carries the unsubscribe link like every other guest mail.
