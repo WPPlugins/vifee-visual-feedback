@@ -16,9 +16,9 @@ export function GeneralTab({ onResetTours }: { onResetTours(): void }): JSX.Elem
         </Button>
       </div>
       <Card className="vifee-settings__about">
-        <img src={window.vifeeAdminConfig.logoUrl} alt="Vifee" />
+        {window.vifeeAdminConfig.logoUrl ? <img src={window.vifeeAdminConfig.logoUrl} alt="" /> : null}
         <div>
-          <strong>Vifee</strong>
+          <strong>{window.vifeeAdminConfig.brandName ?? 'Vifee'}</strong>
           {version ? <span>{sprintf(__('Version %s', 'vifee-visual-feedback'), version)}</span> : null}
         </div>
       </Card>

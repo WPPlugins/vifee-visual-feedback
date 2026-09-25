@@ -37,7 +37,8 @@ interface Window {
   };
   vifeeAdminConfig: {
     apiPath: string;
-    logoUrl: string;
+    logoUrl: string | null;
+    brandName?: string;
     users: Array<{ id: number; name: string; initials: string }>;
     currentUser?: { id: number; name: string; initials: string; role?: string };
     pluginVersion?: string;
@@ -45,9 +46,11 @@ interface Window {
     schemas?: {
       statuses: Array<{ key: string; label: string; color: string; isDefault: boolean }>;
       priorities: string[];
-      issueTypes: string[];
+      issueTypes: Array<{ key: string; label: string; color: string }>;
     };
     /** Add-on pages (e.g. PRO's licence/workflow/Slack screens) contributed via the `vifee_admin_nav_items` PHP filter. */
     navItems?: Array<{ url: string; label: string }>;
+    /** What the current user may open: AdminPage::access(). */
+    access?: { level: 'admin' | 'manager' | 'team' | 'client'; routes: Array<'board' | 'links' | 'export' | 'settings'> };
   };
 }

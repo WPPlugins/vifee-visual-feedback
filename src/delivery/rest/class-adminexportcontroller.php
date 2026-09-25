@@ -30,7 +30,7 @@ final class AdminExportController {
 			'/admin/export',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'permission_callback' => array( $this, 'can_manage' ),
+				'permission_callback' => array( $this, 'can_administer' ),
 				'callback'            => array( $this, 'export' ),
 				'args'                => array(
 					'format'    => array(

@@ -13,7 +13,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
-	min-height: 36px;
+	min-height: 44px;
 	margin: 0;
 	padding: 0 16px;
 	color: var(--vifee-ink-800);
@@ -44,18 +44,18 @@
 }
 
 .vifee-btn--primary {
-	color: #fff;
-	background: var(--vifee-ink-900);
+	color: var(--vifee-on-primary, #fff);
+	background: var(--vifee-primary, var(--vifee-ink-900));
 	border-color: transparent;
 	box-shadow: none;
 
 	&:hover:not(:disabled) {
-		color: #fff;
-		background: var(--vifee-ink-800);
+		color: var(--vifee-on-primary, #fff);
+		background: var(--vifee-primary-hover, var(--vifee-ink-800));
 	}
 
 	&:active:not(:disabled) {
-		background: var(--vifee-ink-700);
+		background: var(--vifee-primary-active, var(--vifee-ink-700));
 	}
 }
 
@@ -98,8 +98,8 @@
 .vifee-input,
 .vifee-select {
 	box-sizing: border-box;
-	height: 36px;
-	min-height: 36px;
+	height: 44px;
+	min-height: 44px;
 	margin: 0;
 	padding: 8px 12px;
 	color: var(--vifee-ink-800);
@@ -268,8 +268,8 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 28px;
-	height: 28px;
+	width: 44px;
+	height: 44px;
 	margin: 0;
 	padding: 0;
 	color: var(--vifee-ink-600);
@@ -560,7 +560,7 @@
 	flex-shrink: 0;
 	width: 28px;
 	height: 28px;
-	color: #fff;
+	color: var(--vifee-on-brand, #fff);
 	background: linear-gradient(135deg, var(--vifee-accent) 0%, var(--vifee-accent-hover) 100%);
 	border-radius: var(--vifee-radius-round);
 	font-size: var(--vifee-font-11);

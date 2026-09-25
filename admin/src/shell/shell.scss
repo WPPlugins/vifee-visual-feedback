@@ -45,6 +45,26 @@
 			border-radius: 8px;
 		}
 	}
+
+	// Every button and single-line field is 44px: WordPress core sizes its own
+	// to 40px with selectors that outrank ours.
+	.button:not(.button-link),
+	input:is([type="text"], [type="search"], [type="email"], [type="url"], [type="number"], [type="date"], [type="datetime-local"], [type="password"]),
+	select:not([multiple]) {
+		box-sizing: border-box;
+		height: 44px;
+		min-height: 44px;
+	}
+
+	.button:not(.button-link) {
+		padding-top: 0;
+		padding-bottom: 0;
+		line-height: 42px;
+	}
+
+	select:not([multiple]) {
+		line-height: normal;
+	}
 }
 
 // --------------------------------------------------------------------------
@@ -70,6 +90,14 @@
 	display: block;
 	height: 40px;
 	width: auto;
+}
+
+.vifee-shell__brand {
+	display: block;
+	color: var(--vifee-ink-900);
+	font-size: var(--vifee-font-20);
+	font-weight: 700;
+	line-height: 40px;
 }
 
 .vifee-shell__count-slot {

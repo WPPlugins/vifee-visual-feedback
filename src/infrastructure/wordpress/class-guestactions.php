@@ -62,6 +62,27 @@ final class GuestActions {
 		return $reviewer->public_actor();
 	}
 
+	/** A person in an external tool (e.g. a Trello board member) acting with the team's rights. */
+	public function integration_actor( string $source, string $external_id, string $name ): Actor {
+		$reviewer = Reviewer::for_integration( $source, $external_id, $name );
+		if ( null === $this->reviewers->find( $reviewer->uuid() ) ) {
+			$this->reviewers->save( $reviewer );
+		}
+		return $reviewer->integration_actor();
+	}
+
+	public function feedback( string $feedback_uuid ): ?Feedback {
+		return $this->feedback->snapshot_of( Uuid::from_string( $feedback_uuid ) );
+	}
+
+	/** @return list<string> Attachments of a feedback item, or of one of its replies. */
+	public function attachment_uuids( string $feedback_uuid, ?string $reply_uuid = null ): array {
+		$files = null === $reply_uuid
+			? $this->attachments->list_for_feedback( Uuid::from_string( $feedback_uuid ) )
+			: $this->attachments->list_for_reply( Uuid::from_string( $reply_uuid ) );
+		return array_values( array_map( static fn ( $file ): string => $file->uuid()->value(), $files ) );
+	}
+
 	public function reply( Actor $actor, string $feedback_uuid, string $content ): Reply {
 		$reply = $this->replies->create( $actor, Uuid::from_string( $feedback_uuid ), new ReplyDraft( $content ), wp_generate_uuid4() );
 		$this->emit( 'vifee_reply_created', $reply, $actor );
@@ -69,7 +90,7 @@ final class GuestActions {
 	}
 
 	public function change_status( Actor $actor, string $feedback_uuid, string $status, int $expected_version ): Feedback {
-		if ( WorkflowRepository::ARCHIVED_STATUS === $status ) {
+		if ( WorkflowRepository::ARCHIVED_STATUS === $status && ! $actor->is_integration() ) {
 			throw new InvalidArgumentException( 'Guests cannot archive feedback.' );
 		}
 		$uuid     = Uuid::from_string( $feedback_uuid );

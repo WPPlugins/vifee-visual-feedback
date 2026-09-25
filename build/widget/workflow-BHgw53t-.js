@@ -108,19 +108,24 @@ var h = [
 ], _ = [
 	{
 		key: "bug",
-		label: n("Bug", "vifee-visual-feedback")
+		label: n("Bug", "vifee-visual-feedback"),
+		color: "#dc2626"
 	},
 	{
 		key: "task",
-		label: n("Task", "vifee-visual-feedback")
+		label: n("Task", "vifee-visual-feedback"),
+		color: "#0284c7",
+		isDefault: !0
 	},
 	{
 		key: "question",
-		label: n("Question", "vifee-visual-feedback")
+		label: n("Question", "vifee-visual-feedback"),
+		color: "#7c3aed"
 	},
 	{
 		key: "idea",
-		label: n("Idea", "vifee-visual-feedback")
+		label: n("Idea", "vifee-visual-feedback"),
+		color: "#a16207"
 	}
 ], v = h, y = g, b = _;
 function x(e) {
@@ -135,11 +140,21 @@ function C() {
 function w() {
 	return b;
 }
-function T(e) {
-	return y.find((t) => t.key === e)?.label ?? e;
+function T() {
+	return (b.find((e) => e.isDefault) ?? b[0])?.key ?? "task";
 }
 function E(e) {
+	let t = b.find((t) => t.key === e);
+	if (!(!t?.color || _.some((n) => n.key === e && n.color === t.color))) return {
+		color: t.color,
+		background: `color-mix(in srgb, ${t.color} 10%, #ffffff)`
+	};
+}
+function D(e) {
+	return y.find((t) => t.key === e)?.label ?? e;
+}
+function O(e) {
 	return b.find((t) => t.key === e)?.label ?? e;
 }
 //#endregion
-export { C as a, r as c, w as i, E as n, S as o, T as r, m as s, x as t };
+export { D as a, S as c, E as i, m as l, x as n, w as o, O as r, C as s, T as t, r as u };

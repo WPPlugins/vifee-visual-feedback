@@ -4,7 +4,7 @@ import type { ChangeEvent, DragEvent as ReactDragEvent } from 'react';
 import { Badge } from '../../components/ui/badge';
 import { Avatar } from '../../components/ui/avatar';
 import { Icon } from '../../components/ui/icon';
-import { ISSUE_TYPE_LABELS, formatDue, isOverdue, pageLabel, PRIORITY_LABELS, statusLabel, userInitials, userName, WORKFLOW_STATUSES } from '../../lib/labels';
+import { formatDue, issueTypeLabel, issueTypeStyle, isOverdue, pageLabel, PRIORITY_LABELS, statusLabel, userInitials, userName, WORKFLOW_STATUSES } from '../../lib/labels';
 import { renderMarkdown } from '../../lib/markdown/render';
 import { getCardBadges } from './card-badges';
 
@@ -49,7 +49,7 @@ export function KanbanCard({ item, pending, onMove, onArchive, onOpen }: CardPro
       </div>
       <div className="vifee-kanban-card__meta">
         {item.issueType && (
-          <Badge kind="issueType" value={item.issueType}>{ISSUE_TYPE_LABELS[item.issueType]}</Badge>
+          <Badge kind="issueType" value={item.issueType} style={issueTypeStyle(item.issueType)}>{issueTypeLabel(item.issueType)}</Badge>
         )}
         {item.assigneeId !== null && (
           <button type="button" className="vifee-kanban-card__assignee" title={userName(item.assigneeId)} onClick={() => onOpen(item)}>

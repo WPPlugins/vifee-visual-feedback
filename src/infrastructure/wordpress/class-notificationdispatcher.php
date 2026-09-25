@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Vifee\Application\EmailBrand;
 use Vifee\Application\NotificationService;
 use Vifee\Application\NotificationSettings;
 use Vifee\Domain\Actor;
@@ -328,8 +329,17 @@ final class NotificationDispatcher {
 			(string) get_bloginfo( 'name' ),
 			rest_url( 'vifee/v1/notifications/unsubscribe' ),
 			new WpUserDirectory(),
-			admin_url( 'admin.php?page=vifee' )
+			admin_url( 'admin.php?page=vifee' ),
+			$this->email_brand()
 		);
+	}
+
+	private function email_brand(): ?EmailBrand {
+		$branding = Branding::current();
+		if ( $branding->is_default() ) {
+			return null;
+		}
+		return new EmailBrand( $branding->name(), $branding->logo_url(), $branding->color(), $branding->palette()['on-brand'] );
 	}
 
 	/**

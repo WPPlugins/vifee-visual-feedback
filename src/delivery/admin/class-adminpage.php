@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Vifee\Delivery\Rest\RouteSchemas;
 use Vifee\Domain\Repository\WorkflowRepository;
 use Vifee\Infrastructure\Local\FixedWorkflowRepository;
+use Vifee\Infrastructure\WordPress\Branding;
 use Vifee\Infrastructure\WordPress\Capabilities;
 
 final class AdminPage {
@@ -51,16 +52,18 @@ final class AdminPage {
 		return null !== $this->schemas ? $this->schemas->priority_keys() : WorkflowRepository::FIXED_PRIORITY_KEYS;
 	}
 
-	/** @return list<string> */
+	/** @return list<array{key:string,label:string,color:string}> */
 	private function issue_types(): array {
-		return null !== $this->schemas ? $this->schemas->issue_type_keys() : WorkflowRepository::FIXED_ISSUE_TYPE_KEYS;
+		return null !== $this->schemas
+			? $this->schemas->issue_types()
+			: ( new RouteSchemas( new FixedWorkflowRepository() ) )->issue_types();
 	}
 
 	/**
 	 * The workflow sub-config for the admin bundle: statuses as full
-	 * {key,label,color,isDefault} objects, priorities / issue types as bare keys.
+	 * {key,label,color,isDefault} objects, issue types as {key,label,color}, priorities as bare keys.
 	 *
-	 * @return array{statuses:list<array<string,mixed>>,priorities:list<string>,issueTypes:list<string>}
+	 * @return array{statuses:list<array<string,mixed>>,priorities:list<string>,issueTypes:list<array<string,string>>}
 	 */
 	private function schemas(): array {
 		return array(
@@ -71,10 +74,11 @@ final class AdminPage {
 	}
 
 	public function register_menu(): void {
+		$name = esc_html( Branding::current()->name() );
 		add_menu_page(
-			__( 'Vifee', 'vifee-visual-feedback' ),
-			__( 'Vifee', 'vifee-visual-feedback' ),
-			Capabilities::MANAGE_FEEDBACK,
+			$name,
+			$name,
+			Capabilities::READ_FEEDBACK,
 			self::MENU_SLUG,
 			array( $this, 'render' ),
 			$this->menu_icon(),
@@ -109,7 +113,7 @@ final class AdminPage {
 		}
 		$page   = sanitize_text_field( wp_unslash( $_GET['page'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect of a public menu slug, capability enforced below.
 		$target = self::legacy_target( $page );
-		if ( null === $target || ! current_user_can( Capabilities::MANAGE_FEEDBACK ) ) {
+		if ( null === $target || ! current_user_can( Capabilities::READ_FEEDBACK ) ) {
 			return;
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=vifee' ) . $target );
@@ -117,7 +121,7 @@ final class AdminPage {
 	}
 
 	public function enqueue( string $hook_suffix ): void {
-		if ( 'toplevel_page_' . self::MENU_SLUG !== $hook_suffix || ! current_user_can( Capabilities::MANAGE_FEEDBACK ) ) {
+		if ( 'toplevel_page_' . self::MENU_SLUG !== $hook_suffix || ! current_user_can( Capabilities::READ_FEEDBACK ) ) {
 			return;
 		}
 
@@ -161,12 +165,14 @@ final class AdminPage {
 			'window.vifeeAdminConfig = ' . wp_json_encode(
 				array(
 					'apiPath'       => '/vifee/v1/admin/feedback',
-					'logoUrl'       => VIFEE_URL . 'assets/vifee-logo.svg',
+					'logoUrl'       => Branding::current()->logo_url(),
+					'brandName'     => Branding::current()->name(),
 					'users'         => array_values( $users ),
 					'currentUser'   => $this->current_user_payload(),
 					'pluginVersion' => VIFEE_VERSION,
 					'schemas'       => $this->schemas(),
 					'navItems'      => $this->extra_nav_items(),
+					'access'        => self::access(),
 				),
 				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 			) . ';',
@@ -174,17 +180,48 @@ final class AdminPage {
 		);
 		if ( is_readable( $style_path ) ) {
 			wp_enqueue_style( 'vifee-admin', VIFEE_URL . 'build/admin/vifee-admin.css', array(), (string) filemtime( $style_path ) );
+			$css = Branding::current()->admin_css();
+			if ( '' !== $css ) {
+				wp_add_inline_style( 'vifee-admin', $css );
+			}
 		}
 	}
 
 	public function render(): void {
-		if ( ! current_user_can( Capabilities::MANAGE_FEEDBACK ) ) {
+		if ( ! current_user_can( Capabilities::READ_FEEDBACK ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage Vifee feedback.', 'vifee-visual-feedback' ) );
 		}
 
 		echo '<div class="wrap vifee-admin-wrap"><div id="vifee-admin-root">';
-		echo '<p>' . esc_html__( 'Loading Vifee…', 'vifee-visual-feedback' ) . '</p>';
+		/* translators: %s: plugin name. */
+		echo '<p>' . esc_html( sprintf( __( 'Loading %s…', 'vifee-visual-feedback' ), Branding::current()->name() ) ) . '</p>';
 		echo '</div></div>';
+	}
+
+	/** @return array{level:string,routes:list<string>} */
+	private static function access(): array {
+		$admin  = current_user_can( 'manage_options' );
+		$links  = current_user_can( Capabilities::MANAGE_REVIEW_LINKS );
+		$routes = array( 'board' );
+		if ( $links ) {
+			$routes[] = 'links';
+		}
+		if ( $admin ) {
+			array_push( $routes, 'export', 'settings' );
+		}
+		if ( $admin ) {
+			$level = 'admin';
+		} elseif ( $links ) {
+			$level = 'manager';
+		} elseif ( current_user_can( Capabilities::MANAGE_FEEDBACK ) ) {
+			$level = 'team';
+		} else {
+			$level = 'client';
+		}
+		return array(
+			'level'  => $level,
+			'routes' => $routes,
+		);
 	}
 
 	private function current_user_payload(): array {

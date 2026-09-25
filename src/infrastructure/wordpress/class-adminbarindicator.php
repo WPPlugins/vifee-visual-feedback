@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Closure;
 
 /**
- * A `vifee` node in the admin bar with the number of open (not archived)
+ * A brand-named node in the admin bar with the number of open (not archived)
  * feedback items, linking to the board. Feedback managers only.
  */
 final class AdminBarIndicator {
@@ -19,10 +19,10 @@ final class AdminBarIndicator {
 	private const NODE_ID = 'vifee-open-feedback';
 
 	/** @param Closure(): int $open_total */
-	public function __construct( private readonly Closure $open_total ) {}
+	public function __construct( private readonly Closure $open_total, private readonly string $name ) {}
 
 	public function add_node( \WP_Admin_Bar $bar ): void {
-		if ( ! current_user_can( Capabilities::MANAGE_FEEDBACK ) ) {
+		if ( ! current_user_can( Capabilities::READ_FEEDBACK ) ) {
 			return;
 		}
 
@@ -37,7 +37,7 @@ final class AdminBarIndicator {
 		$bar->add_node(
 			array(
 				'id'    => self::NODE_ID,
-				'title' => 'vifee <span class="vifee-ab-count" style="display:inline-block;min-width:18px;height:18px;margin-left:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#fff;color:#1d2327;font-size:11px;font-weight:600;line-height:18px;text-align:center;vertical-align:middle">' . esc_html( number_format_i18n( $count ) ) . '</span>',
+				'title' => esc_html( $this->name ) . ' <span class="vifee-ab-count" style="display:inline-block;min-width:18px;height:18px;margin-left:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#fff;color:#1d2327;font-size:11px;font-weight:600;line-height:18px;text-align:center;vertical-align:middle">' . esc_html( number_format_i18n( $count ) ) . '</span>',
 				'href'  => $board_url,
 				'meta'  => array(
 					/* translators: %s: number of open feedback items. */

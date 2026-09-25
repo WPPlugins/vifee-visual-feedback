@@ -3,6 +3,7 @@ import { Avatar } from '../components/ui/avatar';
 import { EmptyState } from '../components/ui/empty-state';
 import { ToastProvider } from '../components/ui/toast';
 import { useTourAutoStart } from '../features/tour/use-tour';
+import { allowedRoutes } from '../lib/access';
 import type { Route } from './router';
 import { hasRoute, navigate, routeFromHash, routeFromLegacySearch, subscribeToRoute } from './router';
 import './shell.scss';
@@ -58,24 +59,31 @@ export function AppShell({ views }: AppShellProps): JSX.Element {
     return subscribeToRoute(setRoute);
     // Normalization intentionally runs once on mount with the initial route.
   }, []);
-  const tour = useTourAutoStart(route);
+  const allowed = allowedRoutes();
+  const current: Route = allowed.includes(route) ? route : 'board';
+  const tour = useTourAutoStart(current, allowed.includes('settings'));
   const shell: ShellApi = { resetTours: tour.reset, countSlot };
   const user = window.vifeeAdminConfig.currentUser;
-  const View = views[route];
+  const { logoUrl, brandName = 'Vifee' } = window.vifeeAdminConfig;
+  const View = views[current];
   return (
     <div className="vifee-shell">
       <header className="vifee-shell__top">
         <div className="vifee-shell__masthead">
-          <img className="vifee-shell__logo" src={window.vifeeAdminConfig.logoUrl} alt="Vifee" />
+          {logoUrl ? (
+            <img className="vifee-shell__logo" src={logoUrl} alt={brandName} />
+          ) : (
+            <span className="vifee-shell__brand">{brandName}</span>
+          )}
         </div>
         <div className="vifee-shell__bar">
           <nav className="vifee-shell__nav" aria-label={__('Vifee sections', 'vifee-visual-feedback')}>
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.filter((item) => allowed.includes(item.route)).map((item) => (
               <button
                 key={item.route}
                 type="button"
                 data-vifee-tour={item.tourTarget}
-                aria-current={route === item.route ? 'page' : undefined}
+                aria-current={current === item.route ? 'page' : undefined}
                 onClick={() => navigate(item.route)}
               >
                 {item.label}

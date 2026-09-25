@@ -85,10 +85,10 @@ final class FixedWorkflowRepository implements WorkflowRepository {
 	public function issue_types(): array {
 		if ( null === $this->issue_types ) {
 			$this->issue_types = array(
-				new WorkflowIssueType( 'bug', __( 'Bug', 'vifee-visual-feedback' ), true ),
-				new WorkflowIssueType( 'task', __( 'Task', 'vifee-visual-feedback' ) ),
-				new WorkflowIssueType( 'question', __( 'Question', 'vifee-visual-feedback' ) ),
-				new WorkflowIssueType( 'idea', __( 'Idea', 'vifee-visual-feedback' ) ),
+				new WorkflowIssueType( 'bug', __( 'Bug', 'vifee-visual-feedback' ), false, '#dc2626' ),
+				new WorkflowIssueType( 'task', __( 'Task', 'vifee-visual-feedback' ), true, '#0284c7' ),
+				new WorkflowIssueType( 'question', __( 'Question', 'vifee-visual-feedback' ), false, '#7c3aed' ),
+				new WorkflowIssueType( 'idea', __( 'Idea', 'vifee-visual-feedback' ), false, '#a16207' ),
 			);
 			$this->assert_single_default( $this->issue_types, 'issue types' );
 		}

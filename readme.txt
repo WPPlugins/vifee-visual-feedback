@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.5
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* [Feature] **Settings → Access**: choose which WordPress roles get Client access, and give individual people Client, Team or Manager access. Clients see all feedback, reply and change its status; Team members work on feedback like an administrator; Managers also create review links. People with access use the widget on your site without a review link.
+* [Feature] The feedback board refreshes itself while it is open, so new feedback and changes made by others appear without reloading the page.
+* [Changed] Export and settings are now for administrators only, and review links need Manager access. A role you gave the feedback capability to by hand keeps Team access until you choose roles on **Settings → Access**.
+* [Fixed] Buttons, fields and dropdowns in the admin panel all have the same height.
 
 = 1.0.5 =
 

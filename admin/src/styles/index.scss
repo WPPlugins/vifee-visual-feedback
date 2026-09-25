@@ -117,8 +117,8 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-width: none; // overrides wp-admin core's `select { max-width: 25rem; }`, which otherwise caps these below their grid column's width.
-		height: 36px;
-		min-height: 36px;
+		height: 44px;
+		min-height: 44px;
 		margin: 0;
 		padding: 8px 12px;
 		color: var(--vifee-ink-800);
@@ -147,7 +147,7 @@
 	}
 
 	.button {
-		min-height: 36px;
+		min-height: 44px;
 		border: 1px solid var(--vifee-line-medium);
 		padding: 0 16px;
 		border-radius: 6px;
@@ -208,13 +208,16 @@
 	gap: 2px;
 	order: 3;
 	margin: 0;
-	padding: 3px;
+	align-items: center;
+	height: 44px;
+	padding: 2px;
+	box-sizing: border-box;
 	background: var(--vifee-surface-100);
 	border-radius: var(--vifee-radius-md);
 }
 
 .vifee-admin__view-switch button {
-	min-height: 32px;
+	min-height: 40px;
 	padding: 4px 16px;
 	color: var(--vifee-ink-600);
 	background: transparent;
@@ -431,7 +434,7 @@ table.vifee-admin__table {
 }
 
 .vifee-admin__pager button {
-	min-height: 32px;
+	min-height: 44px;
 	padding: 4px 16px;
 	color: var(--vifee-ink-800);
 	background: #ffffff;
@@ -479,18 +482,18 @@ table.vifee-admin__table {
 /* Primary actions read as black, keeping the accent colour for smaller,
    secondary indicators (active tabs, toggles, focus rings) instead. */
 .vifee-admin .button-primary {
-	background: var(--vifee-ink-900);
-	border-color: var(--vifee-ink-900);
-	color: #fff;
+	background: var(--vifee-primary, var(--vifee-ink-900));
+	border-color: transparent;
+	color: var(--vifee-on-primary, #fff);
 	text-shadow: none;
 	box-shadow: none;
 }
 
 .vifee-admin .button-primary:hover,
 .vifee-admin .button-primary:focus {
-	background: var(--vifee-ink-800);
-	border-color: var(--vifee-ink-800);
-	color: #fff;
+	background: var(--vifee-primary-hover, var(--vifee-ink-800));
+	border-color: transparent;
+	color: var(--vifee-on-primary, #fff);
 }
 
 .vifee-admin button:focus-visible,
@@ -588,8 +591,4 @@ table.vifee-admin__table {
 		flex-basis: 100%;
 	}
 	.vifee-admin__filters { grid-template-columns: 1fr; }
-	.vifee-admin__toolbar input,
-	.vifee-admin__toolbar select,
-	.vifee-admin__toolbar .button,
-	.vifee-admin__view-switch button { min-height: 44px; }
 }

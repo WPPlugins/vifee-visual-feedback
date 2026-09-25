@@ -218,6 +218,20 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 		}
 	}
 
+	public function reassign_issue_type( string $from, string $to ): int {
+		$wpdb     = $this->wpdb;
+		$affected = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET issue_type = %s, record_version = record_version + 1, updated_at_utc = %s WHERE issue_type = %s',
+				$this->table,
+				$to,
+				gmdate( 'Y-m-d H:i:s' ),
+				$from
+			)
+		);
+		return is_int( $affected ) ? $affected : 0;
+	}
+
 	public function reassign_status( string $from, string $to ): int {
 		$wpdb     = $this->wpdb;
 		$affected = $wpdb->query(

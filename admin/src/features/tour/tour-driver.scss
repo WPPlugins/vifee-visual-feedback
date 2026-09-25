@@ -73,7 +73,7 @@
 }
 
 .vifee-tour-popover .driver-popover-next-btn {
-	color: #fff;
+	color: var(--vifee-on-brand, #fff);
 	background: var(--vifee-accent, #ff8800);
 	border: 1px solid transparent;
 }

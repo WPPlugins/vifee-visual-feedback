@@ -92,9 +92,17 @@ function vifee_uninstall_site(): bool {
 		delete_option( $option );
 	}
 
-	$administrator = get_role( 'administrator' );
-	if ( null !== $administrator ) {
-		$administrator->remove_cap( 'manage_vifee_feedback' );
+	$caps = array( 'read_vifee_feedback', 'manage_vifee_feedback', 'manage_vifee_review_links' );
+	foreach ( array_keys( wp_roles()->roles ) as $role_key ) {
+		$role = get_role( (string) $role_key );
+		foreach ( null === $role ? array() : $caps as $cap ) {
+			$role->remove_cap( $cap );
+		}
+	}
+	foreach ( get_users( array( 'capability__in' => $caps ) ) as $user ) {
+		foreach ( $caps as $cap ) {
+			$user->remove_cap( $cap );
+		}
 	}
 
 	/*

@@ -20,6 +20,22 @@ final class Uuid {
 		return new self( $value );
 	}
 
+	/** Name-based (version 5 layout): the same name always yields the same UUID. */
+	public static function named( string $name ): self {
+		$hash = sha1( $name );
+		return new self(
+			sprintf(
+				'%s-%s-5%s-%x%s-%s',
+				substr( $hash, 0, 8 ),
+				substr( $hash, 8, 4 ),
+				substr( $hash, 13, 3 ),
+				( hexdec( $hash[16] ) & 0x3 ) | 0x8,
+				substr( $hash, 17, 3 ),
+				substr( $hash, 20, 12 )
+			)
+		);
+	}
+
 	public function value(): string {
 		return $this->value;
 	}

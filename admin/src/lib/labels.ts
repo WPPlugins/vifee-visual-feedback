@@ -89,14 +89,35 @@ export const PRIORITY_OPTIONS: LabeledOption<FeedbackPriority>[] = [
 
 export const PRIORITY_LABELS: Record<FeedbackPriority, string> = toLabelMap(PRIORITY_OPTIONS);
 
-export const ISSUE_TYPE_OPTIONS: LabeledOption<FeedbackIssueType>[] = [
-  { value: 'bug', label: __('Bug', 'vifee-visual-feedback') },
-  { value: 'task', label: __('Task', 'vifee-visual-feedback') },
-  { value: 'question', label: __('Question', 'vifee-visual-feedback') },
-  { value: 'idea', label: __('Idea', 'vifee-visual-feedback') },
+export interface IssueTypeOption { value: string; label: string; color: string; }
+
+/** Free's four types — used when the page config carries none. */
+const FREE_ISSUE_TYPES: IssueTypeOption[] = [
+  { value: 'bug', label: __('Bug', 'vifee-visual-feedback'), color: '#dc2626' },
+  { value: 'task', label: __('Task', 'vifee-visual-feedback'), color: '#0284c7' },
+  { value: 'question', label: __('Question', 'vifee-visual-feedback'), color: '#7c3aed' },
+  { value: 'idea', label: __('Idea', 'vifee-visual-feedback'), color: '#a16207' },
 ];
 
-export const ISSUE_TYPE_LABELS: Record<FeedbackIssueType, string> = toLabelMap(ISSUE_TYPE_OPTIONS);
+export const ISSUE_TYPE_OPTIONS: IssueTypeOption[] = (() => {
+  const raw = window.vifeeAdminConfig?.schemas?.issueTypes;
+  if (!Array.isArray(raw) || raw.length === 0 || typeof raw[0] !== 'object') return FREE_ISSUE_TYPES;
+  return raw.map((t) => ({ value: t.key, label: t.label, color: t.color }));
+})();
+
+export const ISSUE_TYPE_LABELS: Record<string, string> = Object.fromEntries(ISSUE_TYPE_OPTIONS.map((t) => [t.value, t.label]));
+
+/** The type's label, or its key when the type is no longer configured. */
+export function issueTypeLabel(key: FeedbackIssueType): string {
+  return ISSUE_TYPE_LABELS[key] ?? key;
+}
+
+/** Inline badge colours for types that differ from free's look; `undefined` keeps the stylesheet's badge. */
+export function issueTypeStyle(key: FeedbackIssueType): Record<string, string> | undefined {
+  const type = ISSUE_TYPE_OPTIONS.find((t) => t.value === key);
+  if (!type || FREE_ISSUE_TYPES.some((free) => free.value === key && free.color === type.color)) return undefined;
+  return { color: type.color, background: `color-mix(in srgb, ${type.color} 10%, #ffffff)` };
+}
 
   export function pageLabel(value: string): string {
     try {

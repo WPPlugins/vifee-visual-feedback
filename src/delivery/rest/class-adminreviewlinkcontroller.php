@@ -42,12 +42,12 @@ final class AdminReviewLinkController {
 			array(
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
-					'permission_callback' => array( $this, 'can_manage' ),
+					'permission_callback' => array( $this, 'can_manage_links' ),
 					'callback'            => array( $this, 'index' ),
 				),
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
-					'permission_callback' => array( $this, 'can_manage' ),
+					'permission_callback' => array( $this, 'can_manage_links' ),
 					'callback'            => array( $this, 'create' ),
 					// The enums are the tolerance point: an out-of-whitelist mode
 					// or scope is the caller's mistake and must 400 here rather
@@ -100,7 +100,7 @@ final class AdminReviewLinkController {
 			'/admin/review-links/(?P<uuid>[0-9a-f-]{36})',
 			array(
 				'methods'             => \WP_REST_Server::DELETABLE,
-				'permission_callback' => array( $this, 'can_manage' ),
+				'permission_callback' => array( $this, 'can_manage_links' ),
 				'callback'            => array( $this, 'revoke' ),
 			)
 		);

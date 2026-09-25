@@ -22,7 +22,9 @@ final class FeedbackAuthorization {
 		if ( $actor->is_manager() ) {
 			return;
 		}
-		if ( $actor->identity() !== $feedback->author_identity() || $changes->changes_status() || $changes->changes_assignment() ) {
+		$own         = $actor->identity() === $feedback->author_identity();
+		$status_only = null === $changes->content() && null === $changes->priority() && null === $changes->issue_type();
+		if ( $changes->changes_assignment() || ( $changes->changes_status() && ! $actor->is_member() ) || ( ! $own && ! ( $actor->is_member() && $status_only ) ) ) {
 			throw new AccessDeniedException( __( 'Feedback cannot be updated by this actor.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 	}

@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Vifee\Domain\Repository\WorkflowRepository;
+use Vifee\Domain\WorkflowIssueType;
 use Vifee\Domain\WorkflowKeys;
 use Vifee\Domain\WorkflowStatus;
 use Vifee\Infrastructure\Local\FixedWorkflowRepository;
@@ -45,6 +46,14 @@ final class RouteSchemas {
 	/** @return list<string> */
 	public function priority_keys(): array {
 		return $this->workflow->priority_keys();
+	}
+
+	/** @return list<array{key:string,label:string,color:string}> */
+	public function issue_types(): array {
+		return array_map(
+			static fn ( WorkflowIssueType $type ): array => $type->to_array(),
+			$this->workflow->issue_types()
+		);
 	}
 
 	/** @return list<string> */

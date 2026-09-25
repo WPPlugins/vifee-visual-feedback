@@ -24,6 +24,7 @@ use Vifee\Delivery\Rest\AdminFeedbackController;
 use Vifee\Delivery\Rest\AdminFeedbackDetailController;
 use Vifee\Delivery\Rest\AdminExportController;
 use Vifee\Delivery\Rest\AdminReviewLinkController;
+use Vifee\Delivery\Rest\AdminAccessController;
 use Vifee\Delivery\Rest\AdminSettingsController;
 use Vifee\Delivery\Rest\AdminTourController;
 use Vifee\Application\ReplyService;
@@ -125,7 +126,7 @@ final class ServiceContainer {
 		try {
 			( new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], new LocalIdentityResolver( $wpdb, $tables['reviewers'], $uuids, $clock ), $uuids, $clock ) )->record(
 				Uuid::from_string( $feedback_uuid ),
-				Actor::for_wp_user( (int) $user->ID, (string) $user->display_name, user_can( $user, Capabilities::MANAGE_FEEDBACK ) ),
+				Actor::for_wp_user( (int) $user->ID, (string) $user->display_name, user_can( $user, Capabilities::MANAGE_FEEDBACK ), user_can( $user, Capabilities::READ_FEEDBACK ) ),
 				sanitize_key( $event_type ),
 				$payload
 			);
@@ -153,6 +154,13 @@ final class ServiceContainer {
 			return;
 		}
 		$this->notification_feedback_repository()->reassign_status( $from, $to );
+	}
+
+	public function reassign_feedback_issue_type( string $from, string $to ): void {
+		if ( '' === $to || ! in_array( $to, $this->workflow()->issue_type_keys(), true ) ) {
+			return;
+		}
+		$this->notification_feedback_repository()->reassign_issue_type( $from, $to );
 	}
 
 	/**
@@ -264,6 +272,7 @@ final class ServiceContainer {
 				)
 			),
 			new AdminExportController( $this->export_service(), $schemas ),
+			new AdminAccessController( new AccessSettings() ),
 			new AdminTourController( new TourService( new WpUserTourProgressStore() ) ),
 		);
 
@@ -286,7 +295,8 @@ final class ServiceContainer {
 				global $wpdb;
 				$tables = ( new TableRegistry() )->all( $wpdb->prefix );
 				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE status <> %s', $tables['feedback'], WorkflowRepository::ARCHIVED_STATUS ) );
-			}
+			},
+			Branding::current()->name()
 		) )->add_node( $bar );
 	}
 

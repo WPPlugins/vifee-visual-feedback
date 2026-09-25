@@ -28,12 +28,12 @@ final class AdminTourController {
 			array(
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
-					'permission_callback' => array( $this, 'can_manage' ),
+					'permission_callback' => array( $this, 'can_administer' ),
 					'callback'            => array( $this, 'index' ),
 				),
 				array(
 					'methods'             => \WP_REST_Server::EDITABLE,
-					'permission_callback' => array( $this, 'can_manage' ),
+					'permission_callback' => array( $this, 'can_administer' ),
 					'callback'            => array( $this, 'update' ),
 				),
 			)

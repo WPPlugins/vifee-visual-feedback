@@ -1,4 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
+import { canTriage } from '../../lib/access';
 import { getCardBadges } from '../kanban/card-badges';
 import type { AdminFeedback } from '../../api/admin-gateway';
 import { Badge } from '../../components/ui/badge';
@@ -39,6 +40,7 @@ export function FeedbackTable({
   onRestore: (item: AdminFeedback) => void;
   pendingUuid: string;
 }): JSX.Element {
+  const triage = canTriage();
   if (!items.length) {
     return (
       <EmptyState icon="board" title={__('No feedback', 'vifee-visual-feedback')}>
@@ -55,8 +57,8 @@ export function FeedbackTable({
             <th>{__('Feedback', 'vifee-visual-feedback')}</th>
             <th>{__('Status', 'vifee-visual-feedback')}</th>
             <th>{__('Priority', 'vifee-visual-feedback')}</th>
-            <th>{__('Assignee', 'vifee-visual-feedback')}</th>
-            <th>{__('Due', 'vifee-visual-feedback')}</th>
+            {triage && <th>{__('Assignee', 'vifee-visual-feedback')}</th>}
+            {triage && <th>{__('Due', 'vifee-visual-feedback')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -84,9 +86,12 @@ export function FeedbackTable({
               <td>
                 <Badge kind="priority" value={item.priority}>{PRIORITY_LABELS[item.priority]}</Badge>
               </td>
+              {triage && (
               <td>
                 {item.assigneeId !== null && <span title={userName(item.assigneeId)}>{userName(item.assigneeId)}</span>}
               </td>
+              )}
+              {triage && (
               <td>
                 {/* The due badge carries its own `--due`/`--overdue` modifier
                     pair, which the Badge kinds do not model — kept as a span. */}
@@ -96,6 +101,7 @@ export function FeedbackTable({
                   </span>
                 )}
               </td>
+              )}
             </tr>
           ))}
         </tbody>

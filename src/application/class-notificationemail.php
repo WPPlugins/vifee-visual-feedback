@@ -19,9 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * http(s) — an `href` is the one place where notification content could
  * otherwise become executable in the reader's mail client.
  *
- * Nothing is loaded from the network: no images, no web fonts, no tracking
- * pixel. A message that phoned home would contradict the plugin's own promise
- * that nothing leaves the site's server.
+ * Nothing is loaded from outside the site: no web fonts, no tracking pixel;
+ * the only image is a brand logo from the site's own media library.
  */
 final class NotificationEmail {
 	private const ACCENT  = '#ff8800';
@@ -85,8 +84,8 @@ final class NotificationEmail {
 		return rtrim( implode( "\n", $out ) ) . "\n";
 	}
 
-	public function html(): string {
-		$accent = self::ACCENT;
+	public function html( ?EmailBrand $brand = null ): string {
+		$accent = $brand->accent ?? self::ACCENT;
 		$ink    = self::INK;
 		$muted  = self::MUTED;
 		$border = self::BORDER;
@@ -129,7 +128,7 @@ final class NotificationEmail {
 		$link = $this->safe_action_url();
 		if ( null !== $link && '' !== $this->action_label ) {
 			$body .= '<tr><td style="padding:24px 32px 0;">'
-				. '<a href="' . $this->escape( $link ) . '" style="display:inline-block;background:' . $accent . ';color:#ffffff;'
+				. '<a href="' . $this->escape( $link ) . '" style="display:inline-block;background:' . $accent . ';color:' . ( $brand->on_accent ?? '#ffffff' ) . ';'
 				. 'text-decoration:none;border-radius:8px;padding:11px 20px;font:600 14px/1 ' . $this->font() . ';">'
 				. $this->escape( $this->action_label ) . '</a></td></tr>';
 		}
@@ -160,10 +159,20 @@ final class NotificationEmail {
 			. '<tr><td align="center" style="padding:32px 16px;">'
 			. '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="v-card"'
 			. ' style="width:100%;max-width:600px;background:' . self::SURFACE . ';border:1px solid ' . $border . ';border-radius:12px;">'
-			. '<tr><td class="v-ink" style="padding:28px 32px 0;font:700 14px/1 ' . $this->font() . ';letter-spacing:.14em;text-transform:uppercase;color:' . $ink . ';">'
-			. 'vifee<span style="color:' . $accent . ';">.</span></td></tr>'
+			. $this->header( $brand, $ink, $accent )
 			. $body . $footer
 			. '</table></td></tr></table></body></html>';
+	}
+
+	private function header( ?EmailBrand $brand, string $ink, string $accent ): string {
+		$open = '<tr><td class="v-ink" style="padding:28px 32px 0;font:700 14px/1 ' . $this->font() . ';color:' . $ink . ';';
+		if ( null === $brand ) {
+			return $open . 'letter-spacing:.14em;text-transform:uppercase;">vifee<span style="color:' . $accent . ';">.</span></td></tr>';
+		}
+		if ( null !== $brand->logo_url ) {
+			return $open . '"><img src="' . $this->escape( $brand->logo_url ) . '" alt="' . $this->escape( $brand->name ) . '" height="28" style="display:block;height:28px;width:auto;border:0;"></td></tr>';
+		}
+		return $open . '">' . $this->escape( $brand->name ) . '</td></tr>';
 	}
 
 	private function font(): string {

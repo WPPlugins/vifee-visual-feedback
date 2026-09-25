@@ -15,7 +15,14 @@
     letter-spacing: 0.04em;
 }
 
-.vifee-pro-content { padding: 24px; max-width: 1200px; }
+.vifee-pro-badge--active { background: #ecfdf3; color: #067647; }
+.vifee-pro-badge--grace { background: #fffaeb; color: #b54708; }
+.vifee-pro-badge--expired, .vifee-pro-badge--invalid, .vifee-pro-badge--revoked { background: #fef3f2; color: #b42318; }
+.vifee-pro-badge--unlicensed { background: var(--vifee-surface-100); color: var(--vifee-ink-600); }
+
+.vifee-shell__masthead a { text-decoration: none; box-shadow: none; }
+
+.vifee-pro-content { padding: 20px 24px 28px; }
 .vifee-pro-panel {
     background: var(--vifee-surface-0);
     border: 1px solid var(--vifee-line-medium);
@@ -26,13 +33,22 @@
     h2 { font-size: 16px; margin: 22px 0 12px; color: var(--vifee-ink-900); }
     p, label, th, td { font-size: 13px; }
     p.description, .description { color: var(--vifee-ink-600); font-size: 12px; line-height: 1.6; max-width: 780px; }
-    .button { min-height: 36px; line-height: 34px; padding: 0 12px; background: white; color: var(--vifee-ink-800); border: 1px solid var(--vifee-ink-900); border-radius: 6px; box-shadow: none; font-size: 12px; font-weight: 500; }
-    .button:hover { background: var(--vifee-surface-50); color: var(--vifee-ink-900); border-color: var(--vifee-ink-900); }
-    .button-primary { background: var(--vifee-ink-900); border-color: transparent; color: #fff; }
-    .button-primary:hover { background: var(--vifee-ink-800); border-color: transparent; color: #fff; }
-    input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea { min-height: 36px; border: 1px solid var(--vifee-line-strong); border-radius: 7px; padding: 6px 10px; color: var(--vifee-ink-900); background-color: white; font-size: 13px; max-width: 100%; }
+    .button { min-height: 44px; line-height: 42px; padding: 0 16px; background: var(--vifee-surface-0); color: var(--vifee-ink-800); border: 1px solid var(--vifee-line-strong); border-radius: 6px; box-shadow: none; font-size: 12px; font-weight: 500; }
+    .button:hover, .button:focus { background: var(--vifee-surface-50); color: var(--vifee-ink-900); border-color: var(--vifee-ink-600); box-shadow: none; }
+    .button.button-primary { background: var(--vifee-primary, var(--vifee-ink-900)); border-color: transparent; color: var(--vifee-on-primary, #fff); }
+    .button.button-primary:hover, .button.button-primary:focus { background: var(--vifee-primary-hover, var(--vifee-ink-800)); border-color: transparent; color: var(--vifee-on-primary, #fff); }
+    .button.button-link { min-height: 0; padding: 0; line-height: inherit; background: none; border: 0; color: var(--vifee-ink-800); text-decoration: underline; }
+    .button-link-delete, .button.button-link-delete { color: var(--vifee-danger); }
+    label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0; }
+    .vifee-pro-masked { margin: 0 0 8px; }
+    label + .button, input + .button { margin-left: 8px; }
+    .widefat select { min-width: 180px; }
+    .vifee-tabs { margin: 0 0 20px; flex-wrap: wrap; }
+    a.vifee-tabs__tab { display: inline-flex; align-items: center; font-size: 13px; font-weight: 400; text-decoration: none; box-shadow: none; }
+    a.vifee-tabs__tab--active { font-weight: 500; }
+    input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="submit"]):not([type="button"]), select, textarea { min-height: 44px; border: 1px solid var(--vifee-line-strong); border-radius: 7px; padding: 6px 10px; color: var(--vifee-ink-900); background-color: white; font-size: 13px; max-width: 100%; }
     input.regular-text { width: min(100%, 440px); }
-    input[type="color"] { width: 42px; height: 32px; padding: 2px; border: 1px solid var(--vifee-line-medium); border-radius: 6px; background: white; }
+    input[type="color"] { width: 44px; height: 44px; padding: 2px; border: 1px solid var(--vifee-line-medium); border-radius: 6px; background: white; }
     input[type="checkbox"], input[type="radio"] { accent-color: var(--vifee-ink-800); }
     :focus-visible { outline: 2px solid var(--vifee-color-focus); outline-offset: 3px; box-shadow: none; }
     .form-table { margin: 0 0 18px; }
@@ -68,6 +84,6 @@
 }
 @media (max-width: 784px) {
     .vifee-pro-content { padding: 16px 12px; }
-    .vifee-pro-panel { padding: 18px; .button { min-height: 44px; line-height: 42px; } .widefat { min-width: 640px; } .form-table th { width: auto; padding-bottom: 4px; } .form-table td { padding-top: 4px; } }
+    .vifee-pro-panel { padding: 18px; .widefat { min-width: 640px; } .form-table th { width: auto; padding-bottom: 4px; } .form-table td { padding-top: 4px; } }
 }
 

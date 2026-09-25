@@ -6,6 +6,7 @@ import { DetailDrawer } from './features/feedback/detail-drawer';
 import { FeedbackTable, Pager } from './features/feedback/feedback-table';
 import { useFeedbackList } from './features/feedback/use-feedback-list';
 import { useFeedbackMutations } from './features/feedback/use-feedback-mutations';
+import { startAutoRefresh } from './features/feedback/auto-refresh';
 import { FilterBar } from './features/filters/filter-bar';
 import { Kanban } from './features/kanban/kanban';
 import { WORKFLOW_STATUSES } from './lib/labels';
@@ -13,14 +14,14 @@ import type { ShellApi } from './shell/app-shell';
 import { defaultFilters, parseQuery, pushQuery, replaceQuery } from './state/query-state';
 
 export function App({ countSlot }: Partial<ShellApi> = {}): JSX.Element {
-  const { useEffect, useMemo, useState } = window.wp.element;
+  const { useEffect, useMemo, useRef, useState } = window.wp.element;
   const [filters, setFilters] = useState<FeedbackFilters>(parseQuery(window.location.search));
   const [view, setView] = useState<'kanban' | 'list'>('kanban');
   const [selected, setSelected] = useState<AdminFeedback | null>(null);
   const [refresh, setRefresh] = useState(0);
   const {
     items, total, totalPages, statusCounts, loading, error, truncated,
-    setItems, setStatusCounts, setTotal, setError, requestToken,
+    setItems, setStatusCounts, setTotal, setError, requestToken, silentRefresh,
   } = useFeedbackList(filters, view, refresh);
   const boardItems = useMemo(() => items.filter((item) => item.status !== 'archived'), [items]);
   // The kanban hides archived rows client-side, so the cap banner's "of M"
@@ -31,6 +32,15 @@ export function App({ countSlot }: Partial<ShellApi> = {}): JSX.Element {
     items, statusCounts, filters, defaultStatus: DEFAULT_STATUS,
     setItems, setStatusCounts, setTotal, setError, setSelected, setRefresh, requestToken,
   });
+  const busy = useRef(false);
+  busy.current = '' !== pendingUuid;
+  const refreshQuietly = useRef(silentRefresh);
+  refreshQuietly.current = silentRefresh;
+  useEffect(
+    () => startAutoRefresh(() => refreshQuietly.current(() => busy.current), { intervalMs: 30000, isPaused: () => busy.current }),
+    []
+  );
+
   useEffect(() => {
     const restore = () => setFilters(parseQuery(window.location.search));
     window.addEventListener('popstate', restore);

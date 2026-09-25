@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use RuntimeException;
 use Throwable;
-use Vifee\Infrastructure\WordPress\Capabilities;
+use Vifee\Infrastructure\WordPress\AccessSettings;
 use Vifee\Infrastructure\WordPress\PersistentKey;
 use Vifee\Infrastructure\WordPress\WpPrivateDataCipher;
 use Vifee\Infrastructure\WordPress\WpSecretService;
@@ -29,10 +29,8 @@ final class Installer {
 		// GDPR erase/export find reviewers by an HMAC of their e-mail; that
 		// key must survive salt rotations exactly like the cipher/token keys.
 		PersistentKey::ensure( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION );
-		$administrator = get_role( 'administrator' );
-		if ( null !== $administrator ) {
-			$administrator->add_cap( Capabilities::MANAGE_FEEDBACK );
-		} if ( ! wp_next_scheduled( 'vifee_daily_maintenance' ) ) {
+		AccessSettings::grant_administrator();
+		if ( ! wp_next_scheduled( 'vifee_daily_maintenance' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'vifee_daily_maintenance' );
 		} }
 	public function deactivate( bool $network_wide = false ): void {
@@ -78,6 +76,7 @@ final class Installer {
 				$this->ensure_site();
 			} elseif ( VIFEE_DB_VERSION !== $installed ) {
 				$this->install_schema();
+				AccessSettings::grant_administrator();
 			}
 			delete_option( 'vifee_upgrade_failed' );
 		} catch ( Throwable $error ) {

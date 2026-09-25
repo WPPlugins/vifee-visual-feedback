@@ -20,15 +20,16 @@ interface BadgeProps {
   style?: Record<string, string>;
 }
 
-function modifierClass(kind: BadgeKind, value: string): string | null {
+function modifierClass(kind: BadgeKind, value: string, styled: boolean): string | null {
   if (kind === 'status') return 'vifee-badge--status';
+  if (kind === 'issueType' && styled) return null;
   if (!KNOWN_VALUES[kind].has(value)) return null;
   if (kind === 'priority') return `vifee-badge--priority-${value}`;
   return `vifee-badge--issue-${value}`;
 }
 
 export function Badge({ kind, value, children, style }: BadgeProps): JSX.Element {
-  const modifier = modifierClass(kind, value);
+  const modifier = modifierClass(kind, value, undefined !== style);
   return (
     <span className={modifier ? `vifee-badge ${modifier}` : 'vifee-badge'} style={style}>
       {children ?? value.replace(/-/g, ' ')}

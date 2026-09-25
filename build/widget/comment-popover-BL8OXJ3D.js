@@ -1,8 +1,8 @@
 import { a as e, n as t, o as n, r, s as i, t as a } from "./icons-DaDMbNWK.js";
 import { t as o } from "./i18n-BqCdTz5j.js";
-import { c as s, n as c, r as l, s as u } from "./workflow-D4munZ2O.js";
+import { a as s, l as c, r as l, u } from "./workflow-BHgw53t-.js";
 import { t as d } from "./position-observer-DgDoGB8o.js";
-import { a as f, o as p, r as m, s as h } from "./workflow-selects-DkzrlReQ.js";
+import { a as f, o as p, r as m, s as h } from "./workflow-selects-gxHZ6QZc.js";
 //#region src/features/comments/comment-popover.tsx
 function g({ feedback: g, number: _, gateway: v, onClose: y, onOpenDetails: b, onUpdated: x }) {
 	let [S, C] = n(null), [w, T] = n(!1), [E, D] = n(null);
@@ -64,11 +64,11 @@ function g({ feedback: g, number: _, gateway: v, onClose: y, onOpenDetails: b, o
 						/* @__PURE__ */ t("strong", { children: ["#", _] }),
 						/* @__PURE__ */ t("span", {
 							class: `vifee-priority-badge is-${g.priority}`,
-							children: l(g.priority)
+							children: s(g.priority)
 						}),
 						g.issueType && /* @__PURE__ */ t("span", {
 							class: `vifee-issue-type-badge is-${g.issueType}`,
-							children: c(g.issueType)
+							children: l(g.issueType)
 						})
 					]
 				}), /* @__PURE__ */ t("div", {
@@ -81,7 +81,7 @@ function g({ feedback: g, number: _, gateway: v, onClose: y, onOpenDetails: b, o
 							name: "maximize-2",
 							size: 14
 						}), /* @__PURE__ */ t("span", { children: o("Open full thread", "vifee-visual-feedback") })]
-					}), /* @__PURE__ */ t(s, {
+					}), /* @__PURE__ */ t(u, {
 						label: o("Close", "vifee-visual-feedback"),
 						icon: "x",
 						onClick: y
@@ -90,7 +90,7 @@ function g({ feedback: g, number: _, gateway: v, onClose: y, onOpenDetails: b, o
 			}),
 			/* @__PURE__ */ t("div", {
 				class: "vifee-popover__content vifee-md",
-				dangerouslySetInnerHTML: { __html: u(g.content) }
+				dangerouslySetInnerHTML: { __html: c(g.content) }
 			}),
 			/* @__PURE__ */ t(p, {
 				attachments: g.attachments ?? [],

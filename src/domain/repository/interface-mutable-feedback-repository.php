@@ -22,6 +22,8 @@ interface MutableFeedbackRepository extends FeedbackRepository {
 	 */
 	public function reassign_status( string $from, string $to ): int;
 
+	public function reassign_issue_type( string $from, string $to ): int;
+
 	/**
 	 * Reads a row's status under a row-level lock (`SELECT … FOR UPDATE`).
 	 * Must be called from inside an open TransactionManager::run() — used to

@@ -52,6 +52,7 @@ final class Plugin {
 		add_action( 'vifee_record_activity', array( $container, 'record_activity' ), 10, 3 );
 		add_action( StorageRekeyMigration::HOOK, array( $container, 'rekey_storage' ) );
 		add_action( 'vifee_reassign_feedback_status', array( $container, 'reassign_feedback_status' ), 10, 2 );
+		add_action( 'vifee_reassign_feedback_issue_type', array( $container, 'reassign_feedback_issue_type' ), 10, 2 );
 		add_action( 'vifee_purge_feedback', array( $container, 'purge_feedback' ), 10, 1 );
 		add_filter( 'vifee_guest_actions', array( $container, 'guest_actions' ) );
 		add_action( 'admin_bar_menu', array( $container, 'add_admin_bar_node' ), 80 );

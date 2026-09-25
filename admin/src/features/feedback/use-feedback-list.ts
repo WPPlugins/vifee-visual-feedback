@@ -20,6 +20,8 @@ export interface FeedbackListActions {
   setError: (value: string) => void;
   /** Current-request generation, for mutation handlers to guard a rollback against (see use-feedback-mutations.ts's move/changeAssignment/restore). */
   requestToken: { current: number };
+  /** Refetches the current page without the loading state; the result is dropped if another request started or `isStale()` says so. */
+  silentRefresh: (isStale: () => boolean) => void;
 }
 
 /** Owns the debounced, abortable list fetch. */
@@ -38,6 +40,24 @@ export function useFeedbackList(
   const [truncated, setTruncated] = useState(false);
   const requestToken = useRef(0);
   const requestKey = useMemo(() => JSON.stringify({ filters, refresh, view }), [filters, refresh, view]);
+  const latest = useRef({ filters, view, loading });
+  latest.current = { filters, view, loading };
+
+  const silentRefresh = (isStale: () => boolean) => {
+    if (latest.current.loading) return;
+    const token = requestToken.current;
+    const { filters: current, view: currentView } = latest.current;
+    fetchFeedback(current, undefined, currentView === 'kanban' ? { perPage: 500 } : undefined)
+      .then((result) => {
+        if (token !== requestToken.current || isStale()) return;
+        setItems(result.items);
+        setTotal(result.total);
+        setTotalPages(result.totalPages);
+        setStatusCounts(result.statusCounts);
+        setTruncated(result.truncated);
+      })
+      .catch(() => undefined);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,5 +90,5 @@ export function useFeedbackList(
     };
   }, [requestKey]);
 
-  return { items, total, totalPages, statusCounts, loading, error, truncated, setItems, setStatusCounts, setTotal, setError, requestToken };
+  return { items, total, totalPages, statusCounts, loading, error, truncated, setItems, setStatusCounts, setTotal, setError, requestToken, silentRefresh };
 }

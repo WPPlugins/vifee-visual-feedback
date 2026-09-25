@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Vifee\Application\AdminFeedbackQuery;
 use Vifee\Domain\Repository\WorkflowRepository;
+use Vifee\Infrastructure\WordPress\Capabilities;
 
 final class AdminFeedbackController {
 	use EnvelopeResponse;
@@ -54,7 +55,7 @@ final class AdminFeedbackController {
 			'/admin/feedback',
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
-				'permission_callback' => array( $this, 'can_manage' ),
+				'permission_callback' => array( $this, 'can_read_board' ),
 				'callback'            => array( $this, 'search' ),
 				'args'                => $this->arguments(),
 			)
@@ -92,6 +93,12 @@ final class AdminFeedbackController {
 		 * @param array<string, mixed> $filters Sanitized query filters.
 		 * @param \WP_REST_Request     $request Incoming request.
 		 */
+		$triage = current_user_can( Capabilities::MANAGE_FEEDBACK );
+		if ( ! $triage ) {
+			$filters['assignee'] = 0;
+			$filters['dueFrom']  = '';
+			$filters['dueTo']    = '';
+		}
 		$filters = apply_filters( 'vifee_admin_feedback_filters', $filters, $request );
 		$result  = $this->query->execute( is_array( $filters ) ? $filters : array() );
 
@@ -106,6 +113,19 @@ final class AdminFeedbackController {
 		 */
 		$items           = apply_filters( 'vifee_admin_feedback_items', $result['items'] );
 		$result['items'] = is_array( $items ) ? array_values( $items ) : $result['items'];
+		if ( ! $triage ) {
+			$result['items'] = array_map(
+				static fn ( array $item ): array => array_merge(
+					$item,
+					array(
+						'assignee'        => null,
+						'dueDateUtc'      => null,
+						'dueDateLocalDay' => null,
+					)
+				),
+				$result['items']
+			);
+		}
 
 		return $this->success( $result['items'], 200, array_diff_key( $result, array( 'items' => true ) ) );
 	}

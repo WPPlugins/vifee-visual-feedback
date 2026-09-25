@@ -1,4 +1,5 @@
-import type { FeedbackFilters, FeedbackIssueType, FeedbackPriority, FeedbackStatus } from '../api/admin-gateway';
+import type { FeedbackFilters, FeedbackPriority, FeedbackStatus } from '../api/admin-gateway';
+import { ISSUE_TYPE_OPTIONS } from '../lib/labels';
 
 export const defaultFilters: FeedbackFilters = { q: '', status: '', priority: '', issueType: '', sort: 'newest', page: 1 };
 const FALLBACK_STATUS_KEYS = ['open', 'in_progress', 'verification', 'resolved', 'archived'];
@@ -8,7 +9,6 @@ const statuses: string[] = (() => {
   return keys.includes('archived') ? keys : [...keys, 'archived'];
 })();
 const priorities: FeedbackPriority[] = ['low', 'normal', 'high', 'urgent'];
-const issueTypes: FeedbackIssueType[] = ['bug', 'task', 'question', 'idea'];
 const sorts: FeedbackFilters['sort'][] = ['newest', 'oldest', 'priority_high', 'priority_low'];
 
 // WordPress addresses this whole admin screen as `admin.php?page=vifee`, so the
@@ -33,7 +33,7 @@ export function parseQuery(search: string): FeedbackFilters {
     q: (query.get('q') ?? '').slice(0, 200),
     status: statuses.includes(status) ? status : '',
     priority: priorities.includes(priority as FeedbackPriority) ? priority as FeedbackPriority : '',
-    issueType: issueTypes.includes(issueType as FeedbackIssueType) ? issueType as FeedbackIssueType : '',
+    issueType: ISSUE_TYPE_OPTIONS.some((t) => t.value === issueType) ? issueType : '',
     assignee: Number.isSafeInteger(assignee) && assignee > 0 ? assignee : undefined,
     dueFrom: DATE_PATTERN.test(dueFrom) ? dueFrom : undefined,
     dueTo: DATE_PATTERN.test(dueTo) ? dueTo : undefined,

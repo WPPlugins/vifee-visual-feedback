@@ -284,7 +284,7 @@
 
 .vifee-kanban-card__actions select {
 	width: 100%;
-	min-height: 28px;
+	min-height: 44px;
 	padding: 2px 8px;
 	border: 1px solid var(--vifee-line-medium);
 	border-radius: 8px;
@@ -309,8 +309,8 @@
 		z-index: 1;
 		display: grid;
 		place-items: center;
-		width: 32px;
-		height: 32px;
+		width: 44px;
+		height: 44px;
 		border-radius: 6px;
 		color: var(--vifee-ink-600);
 		font-size: var(--vifee-font-20);
@@ -328,7 +328,8 @@
 }
 
 .vifee-kanban-card__actions button {
-	padding: 2px 8px;
+	min-height: 44px;
+	padding: 2px 12px;
 	color: var(--vifee-ink-800);
 	background: transparent;
 	border: 0;

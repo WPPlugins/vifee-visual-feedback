@@ -96,7 +96,7 @@ final class FeedbackPresenter {
 				'canReply'        => $can_write,
 				'canEdit'         => $manages || $is_owner,
 				'canDelete'       => $manages || $is_owner,
-				'canChangeStatus' => $manages,
+				'canChangeStatus' => $manages || ( null !== $actor && $actor->is_member() ),
 			),
 			'recordVersion'   => $feedback->record_version(),
 			'createdAt'       => $feedback->created_at()->iso8601(),

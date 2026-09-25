@@ -24,4 +24,16 @@ trait ManagerPermission {
 	public function can_manage(): bool {
 		return current_user_can( Capabilities::MANAGE_FEEDBACK );
 	}
+
+	public function can_read_board(): bool {
+		return current_user_can( Capabilities::READ_FEEDBACK );
+	}
+
+	public function can_manage_links(): bool {
+		return current_user_can( Capabilities::MANAGE_REVIEW_LINKS );
+	}
+
+	public function can_administer(): bool {
+		return current_user_can( 'manage_options' );
+	}
 }

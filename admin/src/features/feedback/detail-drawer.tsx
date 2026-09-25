@@ -4,7 +4,8 @@ import type { FeedbackDetail } from '../../api/detail-gateway';
 import { createReply, fetchFeedbackDetail } from '../../api/detail-gateway';
 import { Button } from '../../components/ui/button';
 import { getDetailDrawerFields, getDetailDrawerSections } from './detail-drawer-extensions';
-import { formatDue, ISSUE_TYPE_LABELS, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusLabel, userName } from '../../lib/labels';
+import { formatDue, issueTypeLabel, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusLabel, userName } from '../../lib/labels';
+import { canTriage } from '../../lib/access';
 import { useFocusTrap } from '../../lib/use-focus-trap';
 import { renderMarkdown } from '../../lib/markdown/render';
 import './detail-drawer.scss';
@@ -27,6 +28,7 @@ export interface DetailDrawerProps {
 
 export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPending, onRestore, restorePending, onReplied }: DetailDrawerProps): JSX.Element {
   const { useEffect, useState } = window.wp.element;
+  const triage = canTriage();
   const [detail, setDetail] = useState<FeedbackDetail | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
@@ -138,16 +140,20 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
           </div>
           <div>
             <dt>{__('Type', 'vifee-visual-feedback')}</dt>
-            <dd>{item.issueType ? ISSUE_TYPE_LABELS[item.issueType] : __('None', 'vifee-visual-feedback')}</dd>
+            <dd>{item.issueType ? issueTypeLabel(item.issueType) : __('None', 'vifee-visual-feedback')}</dd>
           </div>
-          <div>
-            <dt>{__('Assignee', 'vifee-visual-feedback')}</dt>
-            <dd>{item.assigneeId !== null ? userName(item.assigneeId) : __('Unassigned', 'vifee-visual-feedback')}</dd>
-          </div>
-          <div>
-            <dt>{__('Due', 'vifee-visual-feedback')}</dt>
-            <dd>{item.dueDateLocalDay ? formatDue(item.dueDateLocalDay) : __('No due date', 'vifee-visual-feedback')}</dd>
-          </div>
+          {triage && (
+            <>
+              <div>
+                <dt>{__('Assignee', 'vifee-visual-feedback')}</dt>
+                <dd>{item.assigneeId !== null ? userName(item.assigneeId) : __('Unassigned', 'vifee-visual-feedback')}</dd>
+              </div>
+              <div>
+                <dt>{__('Due', 'vifee-visual-feedback')}</dt>
+                <dd>{item.dueDateLocalDay ? formatDue(item.dueDateLocalDay) : __('No due date', 'vifee-visual-feedback')}</dd>
+              </div>
+            </>
+          )}
           <div>
             <dt>{__('Page', 'vifee-visual-feedback')}</dt>
             <dd>{pageLabel(item.page.canonicalUrl)}</dd>
@@ -174,6 +180,7 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
           </Button>
         )}
 
+        {triage && (
         <section className="vifee-detail__section">
           <h3>{__('Assignment', 'vifee-visual-feedback')}</h3>
           <div className="vifee-detail__assignment">
@@ -210,6 +217,7 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
             </label>
           </div>
         </section>
+        )}
 
         {detail && (
           <>

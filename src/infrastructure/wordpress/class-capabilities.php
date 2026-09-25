@@ -22,6 +22,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * because each site spells its own copy correctly.
  */
 final class Capabilities {
-	/** Grants access to the feedback dashboard, settings, exports and triage. */
+	/** Opens the panel and the widget: reads all feedback, replies, changes status. */
+	public const READ_FEEDBACK = 'read_vifee_feedback';
+
+	/** The team's rights on feedback: triage, assignment, internal notes. */
 	public const MANAGE_FEEDBACK = 'manage_vifee_feedback';
+
+	/** Creates and revokes review links. */
+	public const MANAGE_REVIEW_LINKS = 'manage_vifee_review_links';
+
+	public const ALL = array( self::READ_FEEDBACK, self::MANAGE_FEEDBACK, self::MANAGE_REVIEW_LINKS );
 }

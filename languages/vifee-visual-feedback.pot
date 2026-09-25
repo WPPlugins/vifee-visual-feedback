@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Vifee Visual Feedback – Client Website Review & Bug Reporting 1.0.5\n"
+"Project-Id-Version: Vifee Visual Feedback – Client Website Review & Bug Reporting 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vifee-visual-feedback\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-23T22:05:41+00:00\n"
+"POT-Creation-Date: 2026-09-25T20:14:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: vifee-visual-feedback\n"
@@ -74,11 +74,11 @@ msgstr ""
 msgid "Authentication is required."
 msgstr ""
 
-#: src/application/class-feedbackauthorization.php:26
+#: src/application/class-feedbackauthorization.php:28
 msgid "Feedback cannot be updated by this actor."
 msgstr ""
 
-#: src/application/class-feedbackauthorization.php:32
+#: src/application/class-feedbackauthorization.php:34
 msgid "Feedback cannot be deleted by this actor."
 msgstr ""
 
@@ -124,114 +124,114 @@ msgid "Image could not be normalized."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:60
+#: src/application/class-notificationservice.php:61
 msgid "[%s] New feedback"
 msgstr ""
 
 #. translators: %s: reviewer display name.
-#: src/application/class-notificationservice.php:66
+#: src/application/class-notificationservice.php:67
 msgid "%s left new feedback."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:98
+#: src/application/class-notificationservice.php:99
 msgid "[%s] New reply"
 msgstr ""
 
 #. translators: %s: reviewer display name.
-#: src/application/class-notificationservice.php:103
+#: src/application/class-notificationservice.php:104
 msgid "%s replied to a feedback thread."
 msgstr ""
 
-#: src/application/class-notificationservice.php:159
+#: src/application/class-notificationservice.php:160
 msgid "You are getting this because you asked to follow your feedback."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:204
+#: src/application/class-notificationservice.php:205
 msgid "Feedback unassigned · %s"
 msgstr ""
 
-#: src/application/class-notificationservice.php:207
+#: src/application/class-notificationservice.php:208
 msgid "This feedback is no longer assigned to you."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:211
+#: src/application/class-notificationservice.php:212
 msgid "New feedback assigned to you · %s"
 msgstr ""
 
 #. translators: %s: reporter display name.
-#: src/application/class-notificationservice.php:216
+#: src/application/class-notificationservice.php:217
 msgid "%s reported this feedback:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:230
+#: src/application/class-notificationservice.php:231
 msgid "A reviewer"
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:256
+#: src/application/class-notificationservice.php:257
 msgid "[%s] Feedback summary"
 msgstr ""
 
 #. translators: 1: number of new feedback items, 2: number of new replies.
-#: src/application/class-notificationservice.php:262
+#: src/application/class-notificationservice.php:263
 msgid "Since the last summary: %1$d new feedback items and %2$d new replies."
 msgstr ""
 
-#: src/application/class-notificationservice.php:270
+#: src/application/class-notificationservice.php:271
 msgid "Pages with new feedback:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:279
+#: src/application/class-notificationservice.php:280
 msgid "Most recent:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:299
-#: src/application/class-notificationservice.php:334
-#: src/application/class-notificationservice.php:567
+#: src/application/class-notificationservice.php:300
+#: src/application/class-notificationservice.php:335
+#: src/application/class-notificationservice.php:568
 msgid "Open the feedback board"
 msgstr ""
 
 #. translators: 1: site name, 2: summary title, e.g. a review round.
 #. translators: 1: site name, 2: message title.
-#: src/application/class-notificationservice.php:323
-#: src/application/class-notificationservice.php:355
-#: src/application/class-notificationservice.php:409
+#: src/application/class-notificationservice.php:324
+#: src/application/class-notificationservice.php:356
+#: src/application/class-notificationservice.php:410
 msgid "[%1$s] %2$s"
 msgstr ""
 
-#: src/application/class-notificationservice.php:367
-#: src/application/class-notificationservice.php:421
+#: src/application/class-notificationservice.php:368
+#: src/application/class-notificationservice.php:422
 msgid "You are getting this because you left feedback on this site."
 msgstr ""
 
-#: src/application/class-notificationservice.php:369
-#: src/application/class-notificationservice.php:423
-#: src/application/class-notificationservice.php:570
+#: src/application/class-notificationservice.php:370
+#: src/application/class-notificationservice.php:424
+#: src/application/class-notificationservice.php:571
 msgid "Stop receiving these"
 msgstr ""
 
-#: src/application/class-notificationservice.php:390
+#: src/application/class-notificationservice.php:391
 msgid "Done:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:391
+#: src/application/class-notificationservice.php:392
 msgid "Still open:"
-msgstr ""
-
-#: src/application/class-notificationservice.php:578
-#: build/admin/vifee-admin.js:4
-msgid "Page"
 msgstr ""
 
 #: src/application/class-notificationservice.php:579
 #: build/admin/vifee-admin.js:4
-msgid "Priority"
+msgid "Page"
 msgstr ""
 
 #: src/application/class-notificationservice.php:580
+#: build/admin/vifee-admin.js:4
+msgid "Priority"
+msgstr ""
+
+#: src/application/class-notificationservice.php:581
 #: src/infrastructure/wordpress/class-privacyhandler.php:116
 #: build/admin/vifee-admin.js:4
 msgid "Status"
@@ -259,17 +259,13 @@ msgstr ""
 msgid "Review link is invalid."
 msgstr ""
 
-#: src/delivery/admin/class-adminpage.php:75
-#: src/delivery/admin/class-adminpage.php:76
-msgid "Vifee"
-msgstr ""
-
-#: src/delivery/admin/class-adminpage.php:182
+#: src/delivery/admin/class-adminpage.php:192
 msgid "You are not allowed to manage Vifee feedback."
 msgstr ""
 
-#: src/delivery/admin/class-adminpage.php:186
-msgid "Loading Vifee…"
+#. translators: %s: plugin name.
+#: src/delivery/admin/class-adminpage.php:197
+msgid "Loading %s…"
 msgstr ""
 
 #: src/delivery/rest/class-adminreviewlinkcontroller.php:154
@@ -516,7 +512,7 @@ msgstr ""
 msgid "Idea"
 msgstr ""
 
-#: src/infrastructure/local/class-installer.php:379
+#: src/infrastructure/local/class-installer.php:378
 msgid "Vifee Visual Feedback could not complete its database upgrade; feedback features may misbehave until it succeeds. Details are in the server error log."
 msgstr ""
 
@@ -631,7 +627,7 @@ msgstr ""
 msgid "Feedback and reply text written by this reviewer was replaced with a removal notice."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-servicecontainer.php:378
+#: src/infrastructure/wordpress/class-servicecontainer.php:388
 msgid "vifee_workflow_repository must return a WorkflowRepository that includes every RESERVED_STATUS_KEYS entry."
 msgstr ""
 
@@ -1232,11 +1228,104 @@ msgid "Delete this revoked link permanently? Feedback left through it stays."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "Everyone with the %1$s capability can open this panel and manage feedback. Grant it through WordPress roles."
+msgid "Client"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "No managers were found for this site."
+msgid "Team"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Manager"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Access settings could not be loaded."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Roles with Client access"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Clients see all feedback, reply and change its status. They do not see assignments or internal notes. Administrators always have full access."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "People"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Name"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Email"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Client through role %s"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Access for %s"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "No one has been added yet."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Client: sees all feedback, replies and changes status."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Team: everything an administrator can do with feedback, including assignments and internal notes."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Manager: Team, plus review links."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Add person"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Search people"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Name, username or email"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Access for the added person"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Add"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "No one found."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Access saved."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Access could not be saved."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+#: build/admin/vifee-admin.js:5
+msgid "Saving…"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Save access"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -1356,10 +1445,6 @@ msgstr ""
 
 #: build/admin/vifee-admin.js:5
 msgid "Failed to save settings."
-msgstr ""
-
-#: build/admin/vifee-admin.js:5
-msgid "Saving…"
 msgstr ""
 
 #: build/admin/vifee-admin.js:5

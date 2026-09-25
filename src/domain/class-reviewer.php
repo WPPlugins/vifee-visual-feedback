@@ -36,4 +36,16 @@ final class Reviewer {
 	public function public_actor(): Actor {
 		return new Actor( 'reviewer:' . $this->uuid->value(), $this->display_name );
 	}
+
+	/** The stored author for a person in an external tool; the same person always maps to the same reviewer. */
+	public static function for_integration( string $source, string $external_id, string $name ): self {
+		$suffix = ucfirst( $source );
+		$name   = trim( $name );
+		$name   = '' === $name ? $suffix : trim( mb_substr( $name, 0, 80 - mb_strlen( $suffix ) - 3 ) ) . ' (' . $suffix . ')';
+		return new self( Uuid::named( 'ext:' . $source . ':' . $external_id ), $name );
+	}
+
+	public function integration_actor(): Actor {
+		return new Actor( 'reviewer:' . $this->uuid->value(), $this->display_name, true, true );
+	}
 }

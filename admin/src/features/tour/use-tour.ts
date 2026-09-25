@@ -46,12 +46,12 @@ export interface UseTourAutoStartResult {
  * yet, but only once they're on the board — the first four steps live
  * there. A failed progress probe stays quiet; the tour is optional chrome.
  */
-export function useTourAutoStart(route: Route): UseTourAutoStartResult {
+export function useTourAutoStart(route: Route, enabled = true): UseTourAutoStartResult {
   const { useEffect, useRef } = window.wp.element;
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current || route !== 'board') return;
+    if (!enabled || started.current || route !== 'board') return;
     fetchTourProgress()
       .then((view) => {
         if (!started.current && !view.completed) {

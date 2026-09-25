@@ -2,7 +2,7 @@ import type { FeedbackListRow, PresentedFeedback } from '../api/admin-gateway';
 
 export type FeedbackStatus = string;
 export type FeedbackPriority = 'low' | 'normal' | 'high' | 'urgent';
-export type FeedbackIssueType = 'bug' | 'task' | 'question' | 'idea';
+export type FeedbackIssueType = string;
 
 /**
  * The one shape every admin-panel component reads. List rows, the detail

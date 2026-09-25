@@ -69,8 +69,8 @@
 }
 
 .vifee-detail__panel > header button {
-	width: 32px;
-	height: 32px;
+	width: 44px;
+	height: 44px;
 	display: grid;
 	place-items: center;
 	color: var(--vifee-ink-600);
@@ -83,8 +83,8 @@
 	transition: all 120ms ease;
 	margin: 0;
 	padding: 0;
-	min-width: 32px;
-	min-height: 32px;
+	min-width: 44px;
+	min-height: 44px;
 }
 
 .vifee-detail__panel > header button:hover {
@@ -128,7 +128,7 @@
 .vifee-detail__assignment input {
 	box-sizing: border-box;
 	width: 100%;
-	min-height: 32px;
+	min-height: 44px;
 	padding: 4px 8px;
 	border: 1px solid var(--vifee-line-medium);
 	border-radius: 8px;
@@ -399,7 +399,7 @@
 	width: 100%;
 	align-items: center;
 	justify-content: center;
-	min-height: 40px;
+	min-height: 44px;
 	padding: 8px 16px;
 	font-size: var(--vifee-font-12);
 	font-weight: 600;

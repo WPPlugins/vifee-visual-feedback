@@ -44,7 +44,8 @@ final class NotificationService {
 		private readonly string $site_name = 'WordPress',
 		private readonly string $unsubscribe_base_url = '',
 		private readonly ?UserDirectory $users = null,
-		private readonly string $board_url = ''
+		private readonly string $board_url = '',
+		private readonly ?EmailBrand $brand = null
 	) {}
 
 	/**
@@ -488,7 +489,7 @@ final class NotificationService {
 				continue;
 			}
 			try {
-				if ( $this->mailer->send( $recipient, $subject, $message->text(), $message->html() ) ) {
+				if ( $this->mailer->send( $recipient, $subject, $message->text(), $message->html( $this->brand ) ) ) {
 					++$sent;
 				}
 			} catch ( \Throwable ) {

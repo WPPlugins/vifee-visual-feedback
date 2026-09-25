@@ -41,7 +41,7 @@ final class RequestActorResolver {
 	/**
 	 * Being logged into WordPress is not by itself a right to touch feedback:
 	 * a subscriber on a site with open registration is not a reviewer. Only
-	 * `manage_vifee_feedback` grants access on the account alone; everyone
+	 * `manage_vifee_feedback` or `read_vifee_feedback` grants access on the account alone; everyone
 	 * else — logged in or not — needs a review-link session, which is the only
 	 * way the product ever hands out reviewer rights.
 	 */
@@ -51,6 +51,11 @@ final class RequestActorResolver {
 			if ( $mutation && self::is_cookie_authenticated() && ! wp_verify_nonce( (string) $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 				return null; }
 			return Actor::for_wp_user( (int) $user->ID, (string) $user->display_name, true );
+		}
+		if ( $user instanceof \WP_User && user_can( $user, Capabilities::READ_FEEDBACK ) ) {
+			if ( $mutation && self::is_cookie_authenticated() && ! wp_verify_nonce( (string) $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
+				return null; }
+			return Actor::for_wp_user( (int) $user->ID, (string) $user->display_name, false, true );
 		}
 
 		$secret = $this->cookie_secret();

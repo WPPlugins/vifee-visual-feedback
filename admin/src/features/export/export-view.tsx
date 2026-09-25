@@ -7,7 +7,7 @@ import { Checkbox } from '../../components/ui/checkbox';
 import { EmptyState } from '../../components/ui/empty-state';
 import { Input } from '../../components/ui/input';
 import { useToast } from '../../components/ui/toast';
-import { ISSUE_TYPE_LABELS, PRIORITY_LABELS, apiErrorMessage, statusLabel } from '../../lib/labels';
+import { ISSUE_TYPE_OPTIONS, PRIORITY_LABELS, apiErrorMessage, issueTypeLabel, statusLabel } from '../../lib/labels';
 import type { FeedbackIssueType, FeedbackPriority } from '../../api/admin-gateway';
 import './export.scss';
 
@@ -22,7 +22,7 @@ interface SchemaLists {
 const FALLBACK_SCHEMAS: SchemaLists = {
   statuses: ['open', 'in_progress', 'verification', 'resolved', 'archived'],
   priorities: ['low', 'normal', 'high', 'urgent'],
-  issueTypes: ['bug', 'task', 'question', 'idea'],
+  issueTypes: ISSUE_TYPE_OPTIONS.map((t) => t.value),
 };
 
 type SelectionGroup = 'status' | 'priority' | 'issueType';
@@ -58,7 +58,7 @@ export function ExportView(): JSX.Element {
   const { notify } = useToast();
   const rawSchemas = window.vifeeAdminConfig.schemas;
   const schemas: SchemaLists = rawSchemas
-    ? { statuses: rawSchemas.statuses.map((s) => s.key), priorities: rawSchemas.priorities, issueTypes: rawSchemas.issueTypes }
+    ? { statuses: rawSchemas.statuses.map((s) => s.key), priorities: rawSchemas.priorities, issueTypes: rawSchemas.issueTypes.map((t) => t.key) }
     : FALLBACK_SCHEMAS;
   // D5: sections start fully selected; the request always carries explicit
   // lists because an empty list server-side means "no filter".
@@ -163,7 +163,7 @@ export function ExportView(): JSX.Element {
             hint={__('Unchecked options are excluded from the export.', 'vifee-visual-feedback')}
             values={schemas.issueTypes}
             selected={selection.issueType}
-            labelFor={(value) => ISSUE_TYPE_LABELS[value as FeedbackIssueType] ?? value}
+            labelFor={(value) => issueTypeLabel(value)}
             onToggle={(value) => toggleGroup('issueType', value)}
             onSelectAll={() => toggleAllGroup('issueType')}
           />

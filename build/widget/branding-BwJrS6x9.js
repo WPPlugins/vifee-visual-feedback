@@ -1,7 +1,7 @@
 import { n as e, o as t, r as n, s as r, t as i } from "./icons-DaDMbNWK.js";
 import { i as a, t as o } from "./i18n-BqCdTz5j.js";
 import { t as s } from "./canvas-B0xeTW9-.js";
-import { c } from "./workflow-D4munZ2O.js";
+import { u as c } from "./workflow-BHgw53t-.js";
 //#region src/core/image-normalizer.ts
 var l = 16384;
 async function u(e, t = 2560) {
@@ -230,4 +230,16 @@ function y() {
 	return `${t.slice(0, 8)}-${t.slice(8, 12)}-${t.slice(12, 16)}-${t.slice(16, 20)}-${t.slice(20)}`;
 }
 //#endregion
-export { v as n, h as r, y as t };
+//#region src/core/branding.ts
+var b = null;
+function x(e) {
+	b = e ?? null;
+}
+function S() {
+	return b?.name || "vifee";
+}
+function C() {
+	return b ? `:host{${Object.entries(b.tokens).filter(([e, t]) => /^--vifee-[a-z-]+$/.test(e) && /^[#(),.\d\sa-z%]+$/i.test(t)).map(([e, t]) => `${e}:${t};`).join("")}}` : null;
+}
+//#endregion
+export { v as a, y as i, C as n, h as o, x as r, S as t };

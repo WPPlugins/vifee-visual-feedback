@@ -69,6 +69,13 @@ final class FrontendLoader {
 		if ( null === $runtime ) {
 			return;
 		}
+		$branding = Branding::current();
+		if ( ! $branding->is_default() ) {
+			$runtime['branding'] = array(
+				'name'   => $branding->name(),
+				'tokens' => $branding->tokens( 'vifee' ),
+			);
+		}
 		// The runtime payload embeds a CSRF token or activation token specific to
 		// this one visitor. A full-page cache plugin (WP Rocket, LiteSpeed,
 		// Batcache, ...) that ignored the `vifee_review_session` cookie could
