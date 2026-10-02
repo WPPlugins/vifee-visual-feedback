@@ -53,7 +53,7 @@ final class AdminFeedbackDetailController {
 			return $this->success(
 				array(
 					'feedback'    => $this->feedback_presenter->present( $result['feedback'], $actor ),
-					'replies'     => array_map( fn ( $reply ): array => $this->reply_presenter->present( $reply, $actor ), $result['replies'] ),
+					'replies'     => $this->reply_presenter->present_many( $result['replies'], $actor ),
 					'attachments' => array_map( fn ( $attachment ): array => $this->attachment_presenter->present( $attachment ), $result['attachments'] ),
 					'activity'    => $events,
 					'openUrl'     => add_query_arg( 'vifee_feedback', $uuid, $result['feedback']->page()->canonical_url() ),

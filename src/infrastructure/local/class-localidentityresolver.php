@@ -29,10 +29,18 @@ final class LocalIdentityResolver {
 		$wpdb = $this->wpdb;
 		if ( str_starts_with( $actor->identity(), 'wp:' ) ) {
 			$wp_user_id = (int) substr( $actor->identity(), 3 );
-			$id         = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE wp_user_id = %d', $this->table, $wp_user_id ) );
-			if ( null !== $id ) {
-				return (int) $id; }
-			return $this->insert( $actor, $wp_user_id );
+			$row        = $wpdb->get_row( $wpdb->prepare( 'SELECT id, display_name FROM %i WHERE wp_user_id = %d', $this->table, $wp_user_id ), ARRAY_A );
+			if ( ! is_array( $row ) ) {
+				return $this->insert( $actor, $wp_user_id );
+			}
+			// The row is created on first contact and reused forever; the name
+			// has to follow the account or a renamed user keeps signing feedback
+			// with a name that is no longer theirs.
+			$name = mb_substr( trim( $actor->display_name() ), 0, 80 );
+			if ( '' !== $name && $name !== (string) $row['display_name'] ) {
+				$wpdb->update( $this->table, array( 'display_name' => $name ), array( 'id' => (int) $row['id'] ), array( '%s' ), array( '%d' ) );
+			}
+			return (int) $row['id'];
 		}
 
 		if ( str_starts_with( $actor->identity(), 'reviewer:' ) ) {

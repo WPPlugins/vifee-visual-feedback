@@ -137,6 +137,7 @@ return array(
     'Vifee\\Infrastructure\\WordPress\\FrontendLoader' => $baseDir . '/src/infrastructure/wordpress/class-frontendloader.php',
     'Vifee\\Infrastructure\\WordPress\\GuestActions' => $baseDir . '/src/infrastructure/wordpress/class-guestactions.php',
     'Vifee\\Infrastructure\\WordPress\\NotificationDispatcher' => $baseDir . '/src/infrastructure/wordpress/class-notificationdispatcher.php',
+    'Vifee\\Infrastructure\\WordPress\\OpenFeedbackCount' => $baseDir . '/src/infrastructure/wordpress/class-openfeedbackcount.php',
     'Vifee\\Infrastructure\\WordPress\\PersistentKey' => $baseDir . '/src/infrastructure/wordpress/class-persistentkey.php',
     'Vifee\\Infrastructure\\WordPress\\PrivacyHandler' => $baseDir . '/src/infrastructure/wordpress/class-privacyhandler.php',
     'Vifee\\Infrastructure\\WordPress\\RequestActorResolver' => $baseDir . '/src/infrastructure/wordpress/class-requestactorresolver.php',

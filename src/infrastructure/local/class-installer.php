@@ -10,13 +10,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 use RuntimeException;
 use Throwable;
 use Vifee\Infrastructure\WordPress\AccessSettings;
+use Vifee\Infrastructure\WordPress\NotificationDispatcher;
 use Vifee\Infrastructure\WordPress\PersistentKey;
 use Vifee\Infrastructure\WordPress\WpPrivateDataCipher;
 use Vifee\Infrastructure\WordPress\WpSecretService;
 
 final class Installer {
-	public function activate(): void {
-		$this->ensure_site();
+	/** Small options read on nearly every request; see upgrade_to_v15(). */
+	public const AUTOLOADED_OPTIONS = array(
+		WpPrivateDataCipher::OPTION_NAME,
+		WpSecretService::OPTION_NAME,
+		LocalReviewerRepository::EMAIL_HASH_KEY_OPTION,
+		NotificationDispatcher::OPTION_MODE,
+		NotificationDispatcher::OPTION_RECIPIENTS,
+		NotificationDispatcher::OPTION_GUEST,
+	);
+
+	/**
+	 * A network-wide activation fires once, on the main site; the subsites
+	 * already carrying a schema version would otherwise never get their cron
+	 * back after a network-wide deactivation cleared it.
+	 */
+	public function activate( bool $network_wide = false ): void {
+		if ( ! is_multisite() || ! $network_wide ) {
+			$this->ensure_site();
+			return;
+		}
+		foreach ( get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		) as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			$this->ensure_site();
+			restore_current_blog();
+		}
 	}
 
 	/** Everything one site needs; subsites of a network reach it through maybe_upgrade() on their first request. */
@@ -141,6 +170,9 @@ final class Installer {
 		if ( version_compare( $previous, '13', '<' ) ) {
 			$this->upgrade_to_v13( $wpdb, $tables );
 		}
+		if ( version_compare( $previous, '15', '<' ) ) {
+			$this->upgrade_to_v15();
+		}
 		update_option( 'vifee_db_version', VIFEE_DB_VERSION, true );
 	}
 	/**
@@ -183,17 +215,14 @@ final class Installer {
 		} return $wp_filesystem; }
 
 	/**
-	 * dbDelta() adds missing columns but never widens existing ones, so the
-	 * page_key growth ships as an explicit ALTER TABLE: the column used to be
-	 * varchar(512) while REST validation accepts URLs of up to 2048 characters —
-	 * a legal long URL either fatals under strict SQL modes or silently
-	 * truncates the page grouping key. The same upgrade re-keys stored e-mail
-	 * hashes onto the new durable key (they were salt-derived before).
+	 * v7 re-keys stored e-mail hashes onto the new durable key (they were
+	 * salt-derived before). It used to also widen page_key to varchar(2048),
+	 * but dbDelta() has already changed the column to TEXT by the time this
+	 * runs, and re-widening it to varchar(2048) is exactly the row-size
+	 * overflow v11 exists to undo — on a ROW_FORMAT=COMPACT host the ALTER
+	 * failed and aborted the whole upgrade.
 	 */
 	private function upgrade_to_v7( \wpdb $wpdb, array $tables ): void {
-		if ( false === $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY page_key varchar(2048) NOT NULL', $tables['feedback'] ) ) ) {
-			throw new RuntimeException( 'Widening feedback.page_key failed.' );
-		}
 		$this->rehash_reviewer_emails( $wpdb, $tables['reviewers'] );
 	}
 
@@ -320,6 +349,15 @@ final class Installer {
 		if ( ! wp_next_scheduled( StorageRekeyMigration::HOOK ) ) {
 			wp_schedule_single_event( time(), StorageRekeyMigration::HOOK );
 		}
+	}
+
+	/**
+	 * v15: the three persistent keys and the notification settings are read
+	 * on practically every REST and guest request; stored without autoload
+	 * each cost a query per request on sites without an object cache.
+	 */
+	private function upgrade_to_v15(): void {
+		wp_set_option_autoload_values( array_fill_keys( self::AUTOLOADED_OPTIONS, true ) );
 	}
 
 	private function column_exists( \wpdb $wpdb, string $table, string $column ): bool {

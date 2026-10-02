@@ -137,20 +137,31 @@ export function LinkForm({
           </Button>
         </div>
         {scope === 'page' && (
-          <label className="vifee-links__page-path">
-            <span>{__('Page (URL or path)', 'vifee-visual-feedback')}</span>
-            <Input
-              type="text"
-              value={pagePath}
-              aria-invalid={pathInvalid}
-              placeholder="/pricing or https://example.com/pricing"
-              maxLength={2048}
-              onInput={(event: ChangeEvent<HTMLInputElement>) => {
-                setPagePath((event.currentTarget as HTMLInputElement).value);
-                setPathInvalid(false);
-              }}
-            />
-          </label>
+          <div className="vifee-links__page-path">
+            <label htmlFor="vifee-link-page">{__('Page (URL or path)', 'vifee-visual-feedback')}</label>
+            <div className="vifee-links__page-input">
+              <Input
+                id="vifee-link-page"
+                type="text"
+                value={pagePath}
+                aria-invalid={pathInvalid}
+                placeholder="/pricing or https://example.com/pricing"
+                maxLength={2048}
+                onInput={(event: ChangeEvent<HTMLInputElement>) => {
+                  setPagePath((event.currentTarget as HTMLInputElement).value);
+                  setPathInvalid(false);
+                }}
+              />
+              <Button
+                onClick={() => {
+                  setPagePath(window.vifeeAdminConfig.homeUrl ?? '/');
+                  setPathInvalid(false);
+                }}
+              >
+                {__('Homepage', 'vifee-visual-feedback')}
+              </Button>
+            </div>
+          </div>
         )}
         {pathInvalid && (
           <div className="notice notice-error inline" role="alert">

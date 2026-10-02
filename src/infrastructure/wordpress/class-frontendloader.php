@@ -121,6 +121,9 @@ final class FrontendLoader {
 			);
 			if ( $actor->is_wp_user() ) {
 				$this->runtime['restNonce'] = wp_create_nonce( 'wp_rest' );
+				// Core's own nonce refresh (the one wp.apiFetch uses): a page
+				// left open past the nonce lifetime keeps working.
+				$this->runtime['nonceEndpoint'] = admin_url( 'admin-ajax.php?action=rest-nonce' );
 			} else {
 				$csrf = $this->actors->guest_csrf_token();
 				if ( null === $csrf ) {

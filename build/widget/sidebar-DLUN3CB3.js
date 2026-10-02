@@ -1,8 +1,8 @@
 import { c as e, i as t, n, o as r, r as i, s as a, t as o } from "./icons-DaDMbNWK.js";
 import { i as s, t as c } from "./i18n-BqCdTz5j.js";
-import { a as l, i as u, o as d, t as f } from "./branding-BwJrS6x9.js";
-import { a as p, c as m, i as h, l as g, o as _, r as v, s as y, u as b } from "./workflow-BHgw53t-.js";
-import { a as x, i as S, n as C, o as w, r as T, s as E, t as D } from "./workflow-selects-gxHZ6QZc.js";
+import { a as l, i as u, o as d, t as f } from "./branding-Dell717I.js";
+import { a as p, c as m, d as h, f as g, l as _, o as v, s as y, u as b } from "./workflow-Dw8L1KCM.js";
+import { a as x, i as S, n as C, o as w, r as T, s as E, t as D } from "./workflow-selects-BHIyJq-1.js";
 //#region src/ui/action-menu.tsx
 function O({ label: e = c("More actions", "vifee-visual-feedback"), items: t }) {
 	let [s, l] = r(!1), u = i(null);
@@ -89,7 +89,7 @@ function k({ feedbackUuid: e, gateway: t, onCreated: i, onError: a }) {
 					maximum: 3,
 					uploadEnabled: !0,
 					onChange: f
-				}), /* @__PURE__ */ n(b, {
+				}), /* @__PURE__ */ n(g, {
 					class: "vifee-reply-composer__send",
 					label: c("Send reply", "vifee-visual-feedback"),
 					icon: "send",
@@ -141,7 +141,7 @@ function A({ feedback: e, gateway: t, onReplyCountChange: i }) {
 						class: "vifee-chat-bubble",
 						children: [/* @__PURE__ */ n("div", {
 							class: "vifee-md",
-							dangerouslySetInnerHTML: { __html: g(e.content) }
+							dangerouslySetInnerHTML: { __html: h(e.content) }
 						}), /* @__PURE__ */ n(w, {
 							attachments: e.attachments ?? [],
 							gateway: t
@@ -179,7 +179,7 @@ function j(e) {
 //#endregion
 //#region src/features/sidebar/feedback-card.tsx
 function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1, onToggle: d, onShowPin: f, onUpdated: m, onRemoved: _ }) {
-	let [y, S] = r(e.replyCount ?? 0), [E, k] = r(!1), [j, M] = r(e.content), [N, P] = r(e.priority), [F, I] = r(e.issueType), [L, R] = r(!1), [z, B] = r(null);
+	let [b, S] = r(e.replyCount ?? 0), [E, k] = r(!1), [j, M] = r(e.content), [N, P] = r(e.priority), [F, I] = r(e.issueType), [L, R] = r(!1), [z, B] = r(null);
 	a(() => {
 		l || S(e.replyCount ?? 0);
 	}, [e.replyCount, l]);
@@ -244,7 +244,7 @@ function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1,
 						}),
 						/* @__PURE__ */ n("div", {
 							class: "vifee-feedback-card__actions",
-							children: [/* @__PURE__ */ n(b, {
+							children: [/* @__PURE__ */ n(g, {
 								label: c(u ? "Open page" : "Show on page", "vifee-visual-feedback"),
 								icon: "crosshair",
 								onClick: f
@@ -296,7 +296,7 @@ function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1,
 					class: "vifee-feedback-card__content",
 					children: /* @__PURE__ */ n("div", {
 						class: "vifee-md",
-						dangerouslySetInnerHTML: { __html: g(e.content) }
+						dangerouslySetInnerHTML: { __html: h(e.content) }
 					})
 				}),
 				/* @__PURE__ */ n(w, {
@@ -311,11 +311,11 @@ function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1,
 					class: "vifee-feedback-card__tags",
 					children: [/* @__PURE__ */ n("span", {
 						class: `vifee-priority-badge is-${e.priority}`,
-						children: p(e.priority)
+						children: y(e.priority)
 					}), e.issueType && /* @__PURE__ */ n("span", {
 						class: `vifee-issue-type-badge is-${e.issueType}`,
-						style: h(e.issueType),
-						children: v(e.issueType)
+						style: v(e.issueType),
+						children: p(e.issueType)
 					})]
 				}),
 				/* @__PURE__ */ n("div", {
@@ -335,7 +335,7 @@ function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1,
 								name: "message-circle",
 								size: 12
 							}),
-							/* @__PURE__ */ n("span", { children: s(c(y === 1 ? "%d reply" : "%d replies", "vifee-visual-feedback"), y) }),
+							/* @__PURE__ */ n("span", { children: s(c(b === 1 ? "%d reply" : "%d replies", "vifee-visual-feedback"), b) }),
 							/* @__PURE__ */ n(o, {
 								name: l ? "chevron-up" : "chevron-down",
 								size: 12,
@@ -362,35 +362,33 @@ function M({ feedback: e, number: t, gateway: i, expanded: l, otherPage: u = !1,
 }
 //#endregion
 //#region src/features/sidebar/filters.ts
-var N = {
-	urgent: 4,
-	high: 3,
-	normal: 2,
-	low: 1
-};
-function P(e, t) {
+function N(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	return e.filter((e) => e.page.pageKey !== t).forEach((e) => n.set(e.page.canonicalUrl, [...n.get(e.page.canonicalUrl) ?? [], e])), n;
 }
-function F(e, t) {
-	return e.filter((e) => !(t.statuses.length > 0 && !t.statuses.includes(e.status) || t.priorities.length > 0 && !t.priorities.includes(e.priority) || t.issueTypes.length > 0 && !t.issueTypes.includes(e.issueType))).sort((e, n) => t.sort === "oldest" ? Date.parse(e.createdAt) - Date.parse(n.createdAt) : t.sort === "priority_high" ? N[n.priority] - N[e.priority] : t.sort === "priority_low" ? N[e.priority] - N[n.priority] : Date.parse(n.createdAt) - Date.parse(e.createdAt));
+function P(e, t) {
+	let n = e.filter((e) => !(t.statuses.length > 0 && !t.statuses.includes(e.status) || t.priorities.length > 0 && !t.priorities.includes(e.priority) || t.issueTypes.length > 0 && !t.issueTypes.includes(e.issueType))), r = _(), i = new Map(r.map((e, t) => [e.key, e.rank ?? r.length - 1 - t])), a = (e, t, n) => {
+		let r = i.get(e.priority), a = i.get(t.priority);
+		return r === void 0 || a === void 0 ? Number(r === void 0) - Number(a === void 0) : (r - a) * n;
+	};
+	return n.sort((e, n) => t.sort === "oldest" ? Date.parse(e.createdAt) - Date.parse(n.createdAt) : t.sort === "priority_high" ? a(e, n, 1) : t.sort === "priority_low" ? a(e, n, -1) : Date.parse(n.createdAt) - Date.parse(e.createdAt));
 }
 //#endregion
 //#region src/features/sidebar/sidebar.tsx
-var I = {
+var F = {
 	statuses: [],
 	priorities: [],
 	issueTypes: [],
 	sort: "newest"
 };
-function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback: d, allFeedback: p, loadingOther: h, gateway: g, actorName: v, initialExpandedUuid: x = null, onAdd: C, onLocate: w, onNavigate: T, onClose: D, onUpdated: O, onRemoved: k }) {
-	let [A, j] = r("current-page"), [N, L] = r(I), [z, V] = r(!1), [H, U] = r(x);
+function I({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback: d, allFeedback: p, loadingOther: h, gateway: v, actorName: y, initialExpandedUuid: x = null, onAdd: C, onLocate: w, onNavigate: T, onClose: D, onUpdated: O, onRemoved: k }) {
+	let [A, j] = r("current-page"), [I, R] = r(F), [B, V] = r(!1), [H, U] = r(x);
 	a(() => {
 		x && U(x);
 	}, [x]), a(() => {
 		o || V(!1);
 	}, [o]);
-	let W = t(() => P(p, l), [p, l]), G = [...W.values()].reduce((e, t) => e + t.length, 0), K = F(d, N), q = new Map([...W.entries()].map(([e, t]) => [e, F(t, N)]).filter(([, e]) => e.length > 0)), J = [...q.values()].reduce((e, t) => e + t.length, 0), Y = N.statuses.length + N.priorities.length + N.issueTypes.length, X = Y > 0 || N.sort !== "newest", Z = () => L(I), Q = E(D), $ = i(null), ee = e((e) => {
+	let W = t(() => N(p, l), [p, l]), G = [...W.values()].reduce((e, t) => e + t.length, 0), K = P(d, I), q = new Map([...W.entries()].map(([e, t]) => [e, P(t, I)]).filter(([, e]) => e.length > 0)), J = [...q.values()].reduce((e, t) => e + t.length, 0), Y = I.statuses.length + I.priorities.length + I.issueTypes.length, X = Y > 0 || I.sort !== "newest", Z = () => R(F), Q = E(D), $ = i(null), ee = e((e) => {
 		$.current = e, Q(o ? e : null);
 	}, [o, Q]);
 	return a(() => {
@@ -427,7 +425,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 							children: d.length + G
 						})
 					]
-				}), /* @__PURE__ */ n(b, {
+				}), /* @__PURE__ */ n(g, {
 					label: c("Close comments", "vifee-visual-feedback"),
 					icon: "x",
 					onClick: D
@@ -454,7 +452,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 				children: [/* @__PURE__ */ n("button", {
 					type: "button",
 					class: "vifee-sidebar__filter-toggle",
-					"aria-expanded": z,
+					"aria-expanded": B,
 					"aria-controls": "vifee-sidebar-filters",
 					onClick: () => V((e) => !e),
 					children: [/* @__PURE__ */ n("span", { children: c("Filters", "vifee-visual-feedback") }), Y > 0 && /* @__PURE__ */ n("span", {
@@ -468,42 +466,42 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 					children: c("Clear filters", "vifee-visual-feedback")
 				})]
 			}),
-			z && /* @__PURE__ */ n("div", {
+			B && /* @__PURE__ */ n("div", {
 				id: "vifee-sidebar-filters",
 				class: "vifee-sidebar__filters",
 				children: [
-					/* @__PURE__ */ n(B, {
+					/* @__PURE__ */ n(z, {
 						label: c("Status", "vifee-visual-feedback"),
-						value: N.statuses[0] ?? "",
-						options: m().map((e) => e.key).filter((e) => e !== "archived"),
-						onChange: (e) => L({
-							...N,
+						value: I.statuses[0] ?? "",
+						options: b().map((e) => e.key).filter((e) => e !== "archived"),
+						onChange: (e) => R({
+							...I,
 							statuses: e ? [e] : []
 						})
 					}),
-					/* @__PURE__ */ n(B, {
+					/* @__PURE__ */ n(z, {
 						label: c("Priority", "vifee-visual-feedback"),
-						value: N.priorities[0] ?? "",
-						options: [...y()].reverse().map((e) => e.key),
-						onChange: (e) => L({
-							...N,
+						value: I.priorities[0] ?? "",
+						options: [..._()].reverse().map((e) => e.key),
+						onChange: (e) => R({
+							...I,
 							priorities: e ? [e] : []
 						})
 					}),
-					/* @__PURE__ */ n(B, {
+					/* @__PURE__ */ n(z, {
 						label: c("Issue type", "vifee-visual-feedback"),
-						value: N.issueTypes[0] ?? "",
-						options: _().map((e) => e.key),
-						onChange: (e) => L({
-							...N,
+						value: I.issueTypes[0] ?? "",
+						options: m().map((e) => e.key),
+						onChange: (e) => R({
+							...I,
 							issueTypes: e ? [e] : []
 						})
 					}),
 					/* @__PURE__ */ n("label", { children: [/* @__PURE__ */ n("span", { children: c("Sort by", "vifee-visual-feedback") }), /* @__PURE__ */ n("select", {
 						"aria-label": c("Sort by", "vifee-visual-feedback"),
-						value: N.sort,
-						onChange: (e) => L({
-							...N,
+						value: I.sort,
+						onChange: (e) => R({
+							...I,
 							sort: e.currentTarget.value
 						}),
 						children: [
@@ -532,7 +530,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 				children: [A === "current-page" && (K.length > 0 ? K.map((e) => /* @__PURE__ */ n(M, {
 					number: u.get(e.uuid),
 					feedback: e,
-					gateway: g,
+					gateway: v,
 					expanded: H === e.uuid,
 					onToggle: () => U(H === e.uuid ? null : e.uuid),
 					onShowPin: () => w(e.uuid),
@@ -540,7 +538,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 					onRemoved: () => {
 						k(e.uuid), U(null);
 					}
-				}, e.uuid)) : Y > 0 ? /* @__PURE__ */ n(R, {}) : /* @__PURE__ */ n("p", {
+				}, e.uuid)) : Y > 0 ? /* @__PURE__ */ n(L, {}) : /* @__PURE__ */ n("p", {
 					class: "vifee-sidebar__empty",
 					children: c("No comments on this page.", "vifee-visual-feedback")
 				})), A === "other-pages" && (h ? /* @__PURE__ */ n("p", {
@@ -550,7 +548,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 					class: "vifee-sidebar__page-group",
 					children: [/* @__PURE__ */ n("h3", { children: e }), t.map((t) => /* @__PURE__ */ n(M, {
 						feedback: t,
-						gateway: g,
+						gateway: v,
 						otherPage: !0,
 						expanded: H === t.uuid,
 						onToggle: () => U(H === t.uuid ? null : t.uuid),
@@ -560,7 +558,7 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 							k(t.uuid), U(null);
 						}
 					}, t.uuid))]
-				}, e)) : Y > 0 ? /* @__PURE__ */ n(R, {}) : /* @__PURE__ */ n("p", {
+				}, e)) : Y > 0 ? /* @__PURE__ */ n(L, {}) : /* @__PURE__ */ n("p", {
 					class: "vifee-sidebar__empty",
 					children: c("No comments on other pages.", "vifee-visual-feedback")
 				}))]
@@ -572,10 +570,10 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 					children: [/* @__PURE__ */ n("span", {
 						class: "vifee-avatar vifee-avatar--sm",
 						"aria-hidden": "true",
-						children: S(v)
+						children: S(y)
 					}), /* @__PURE__ */ n("span", {
 						class: "vifee-sidebar__user-name",
-						children: v
+						children: y
 					})]
 				}), /* @__PURE__ */ n("button", {
 					type: "button",
@@ -591,19 +589,19 @@ function L({ open: o, currentPageKey: l, currentPageNumbers: u, currentFeedback:
 		]
 	});
 }
-function R() {
+function L() {
 	return /* @__PURE__ */ n("div", {
 		class: "vifee-sidebar__empty",
 		children: /* @__PURE__ */ n("p", { children: c("No comments match these filters.", "vifee-visual-feedback") })
 	});
 }
-function z(e) {
-	let t = m().find((t) => t.key === e);
+function R(e) {
+	let t = b().find((t) => t.key === e);
 	if (t) return t.label;
-	let n = y().find((t) => t.key === e);
-	return n ? n.label : _().find((t) => t.key === e)?.label ?? e;
+	let n = _().find((t) => t.key === e);
+	return n ? n.label : m().find((t) => t.key === e)?.label ?? e;
 }
-function B({ label: e, value: t, options: r, onChange: i }) {
+function z({ label: e, value: t, options: r, onChange: i }) {
 	return /* @__PURE__ */ n("label", { children: [/* @__PURE__ */ n("span", { children: e }), /* @__PURE__ */ n("select", {
 		"aria-label": e,
 		value: t,
@@ -613,9 +611,9 @@ function B({ label: e, value: t, options: r, onChange: i }) {
 			children: c("All", "vifee-visual-feedback")
 		}), r.map((e) => /* @__PURE__ */ n("option", {
 			value: e,
-			children: z(e)
+			children: R(e)
 		}, e))]
 	})] });
 }
 //#endregion
-export { L as Sidebar };
+export { I as Sidebar };

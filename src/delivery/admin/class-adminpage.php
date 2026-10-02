@@ -165,6 +165,7 @@ final class AdminPage {
 			'window.vifeeAdminConfig = ' . wp_json_encode(
 				array(
 					'apiPath'       => '/vifee/v1/admin/feedback',
+					'homeUrl'       => home_url( '/' ),
 					'logoUrl'       => Branding::current()->logo_url(),
 					'brandName'     => Branding::current()->name(),
 					'users'         => array_values( $users ),

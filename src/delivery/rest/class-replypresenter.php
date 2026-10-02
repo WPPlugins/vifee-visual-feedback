@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Vifee\Domain\Actor;
 use Vifee\Domain\Reply;
 use Vifee\Domain\Repository\AttachmentRepository;
+use Vifee\Domain\Uuid;
 
 final class ReplyPresenter {
 	public function __construct(
@@ -18,6 +19,36 @@ final class ReplyPresenter {
 	) {}
 
 	public function present( Reply $reply, ?Actor $actor = null ): array {
+		return $this->present_with_attachments( $reply, $actor, $this->present_attachments( $reply ) );
+	}
+
+	/**
+	 * A thread's replies with one batched attachment query instead of one
+	 * query per reply.
+	 *
+	 * @param Reply[] $replies
+	 * @return array[]
+	 */
+	public function present_many( array $replies, ?Actor $actor = null ): array {
+		if ( array() === $replies ) {
+			return array();
+		}
+		$attachments_by_reply = null === $this->attachments
+			? array()
+			: $this->attachments->list_for_many_reply( array_map( static fn ( Reply $reply ): Uuid => $reply->uuid(), $replies ) );
+		return array_map(
+			function ( Reply $reply ) use ( $actor, $attachments_by_reply ): array {
+				$attachments = $attachments_by_reply[ $reply->uuid()->value() ] ?? array();
+				$presented   = null === $this->attachment_presenter
+					? array()
+					: array_map( fn ( $attachment ): array => $this->attachment_presenter->present( $attachment ), $attachments );
+				return $this->present_with_attachments( $reply, $actor, $presented );
+			},
+			$replies
+		);
+	}
+
+	private function present_with_attachments( Reply $reply, ?Actor $actor, array $presented_attachments ): array {
 		$is_owner = null !== $actor && $actor->identity() === $reply->author_identity();
 		$manages  = null !== $actor && $actor->is_manager();
 		$data     = array(
@@ -32,7 +63,7 @@ final class ReplyPresenter {
 				'canEdit'   => $manages || $is_owner,
 				'canDelete' => $manages || $is_owner,
 			),
-			'attachments'  => $this->present_attachments( $reply ),
+			'attachments'  => $presented_attachments,
 			'createdAt'    => $reply->created_at()->iso8601(),
 			'updatedAt'    => $reply->updated_at()->iso8601(),
 		);

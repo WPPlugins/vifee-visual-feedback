@@ -138,7 +138,19 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 	}
 
 	public function list_for_many_feedback( array $feedback_uuids ): array {
-		$by_uuid = array_fill_keys( array_map( fn ( Uuid $uuid ): string => $uuid->value(), $feedback_uuids ), array() );
+		return $this->list_for_many_parents( $this->feedback_table, $feedback_uuids, 'feedback_id' );
+	}
+
+	public function list_for_many_reply( array $reply_uuids ): array {
+		return $this->list_for_many_parents( $this->replies_table, $reply_uuids, 'reply_id' );
+	}
+
+	/**
+	 * @param Uuid[] $parent_uuids
+	 * @return array<string, Attachment[]>
+	 */
+	private function list_for_many_parents( string $parent_table, array $parent_uuids, string $column ): array {
+		$by_uuid = array_fill_keys( array_map( fn ( Uuid $uuid ): string => $uuid->value(), $parent_uuids ), array() );
 		if ( array() === $by_uuid ) {
 			return $by_uuid;
 		}
@@ -147,8 +159,8 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		$rows         = $wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the replacement array is built dynamically (array_merge + array_keys), one value per %i/%s token above; this sniff cannot count a runtime-sized array.
 			$wpdb->prepare(
-				"SELECT a.*, p.uuid AS parent_uuid FROM %i a INNER JOIN %i p ON p.id = a.feedback_id WHERE p.uuid IN ($placeholders) ORDER BY a.id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $placeholders is a fixed run of %s tokens, not user input.
-				array_merge( array( $this->attachments_table, $this->feedback_table ), array_keys( $by_uuid ) )
+				"SELECT a.*, p.uuid AS parent_uuid FROM %i a INNER JOIN %i p ON p.id = a.%i WHERE p.uuid IN ($placeholders) ORDER BY a.id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $placeholders is a fixed run of %s tokens, not user input.
+				array_merge( array( $this->attachments_table, $parent_table, $column ), array_keys( $by_uuid ) )
 			),
 			ARRAY_A
 		);

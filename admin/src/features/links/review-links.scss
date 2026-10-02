@@ -45,6 +45,13 @@
 	font-weight: 400;
 }
 
+.vifee-links__page-input {
+	display: flex;
+	gap: 8px;
+
+	.vifee-input { flex: 1; }
+}
+
 /* Permissions row: checkboxes + scope radios + submit in one wrapping line. */
 .vifee-links__options {
 	display: flex;

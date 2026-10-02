@@ -8,7 +8,11 @@ const statuses: string[] = (() => {
   const keys = Array.isArray(raw) && raw.length > 0 ? raw.map((s) => s.key) : FALLBACK_STATUS_KEYS;
   return keys.includes('archived') ? keys : [...keys, 'archived'];
 })();
-const priorities: FeedbackPriority[] = ['low', 'normal', 'high', 'urgent'];
+const FALLBACK_PRIORITY_KEYS = ['low', 'normal', 'high', 'urgent'];
+const priorities: string[] = (() => {
+  const raw = window.vifeeAdminConfig?.schemas?.priorities;
+  return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_PRIORITY_KEYS;
+})();
 const sorts: FeedbackFilters['sort'][] = ['newest', 'oldest', 'priority_high', 'priority_low'];
 
 // WordPress addresses this whole admin screen as `admin.php?page=vifee`, so the
@@ -32,7 +36,7 @@ export function parseQuery(search: string): FeedbackFilters {
   return {
     q: (query.get('q') ?? '').slice(0, 200),
     status: statuses.includes(status) ? status : '',
-    priority: priorities.includes(priority as FeedbackPriority) ? priority as FeedbackPriority : '',
+    priority: priorities.includes(priority) ? priority as FeedbackPriority : '',
     issueType: ISSUE_TYPE_OPTIONS.some((t) => t.value === issueType) ? issueType : '',
     assignee: Number.isSafeInteger(assignee) && assignee > 0 ? assignee : undefined,
     dueFrom: DATE_PATTERN.test(dueFrom) ? dueFrom : undefined,

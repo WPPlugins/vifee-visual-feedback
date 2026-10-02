@@ -49,18 +49,21 @@ final class PersistentKey {
 		}
 	}
 
-	/** add_option() is the race guard: only the request that inserts the row owns the key. */
+	/**
+	 * add_option() is the race guard: only the request that inserts the row
+	 * owns the key. Autoloaded: 44 bytes read on nearly every request.
+	 */
 	private static function create( string $option_name ): string {
 		$generated = random_bytes( self::LENGTH );
 		$encoded   = base64_encode( $generated ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- storage encoding for random binary key bytes in wp_options (a text column), not code obfuscation.
-		if ( add_option( $option_name, $encoded, '', false ) ) {
+		if ( add_option( $option_name, $encoded, '', true ) ) {
 			return $generated;
 		}
 		$winner = self::decode( get_option( $option_name, '' ) );
 		if ( null !== $winner ) {
 			return $winner;
 		}
-		update_option( $option_name, $encoded, false );
+		update_option( $option_name, $encoded, true );
 		return $generated;
 	}
 

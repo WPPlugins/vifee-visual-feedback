@@ -30,21 +30,21 @@ function f(e, t) {
 		redoStack: []
 	};
 }
-function p(e) {
+function ee(e) {
 	return e.undoStack.length === 0 ? e : {
 		shapes: e.undoStack[e.undoStack.length - 1],
 		undoStack: e.undoStack.slice(0, -1),
 		redoStack: [...e.redoStack, e.shapes]
 	};
 }
-function m(e) {
+function p(e) {
 	return e.redoStack.length === 0 ? e : {
 		shapes: e.redoStack[e.redoStack.length - 1],
 		undoStack: [...e.undoStack, e.shapes],
 		redoStack: e.redoStack.slice(0, -1)
 	};
 }
-function ee(e) {
+function m(e) {
 	return {
 		shapes: [],
 		undoStack: [...e.undoStack, e.shapes],
@@ -53,14 +53,14 @@ function ee(e) {
 }
 //#endregion
 //#region src/features/annotations/rasterize.ts
-function h(e, t) {
-	let n = document.createElement("canvas");
-	n.width = e.width, n.height = e.height;
-	let r = g(n);
-	r.drawImage(e, 0, 0);
-	for (let e of t) (e.tool === "blur-rect" || e.tool === "blur-ellipse") && y(n, r, e.rect, e.tool);
-	for (let n of t) n.tool !== "blur-rect" && n.tool !== "blur-ellipse" && b(r, e.width, n);
-	return n;
+function h(e, t, n) {
+	let r = n ?? document.createElement("canvas");
+	r.width !== e.width && (r.width = e.width), r.height !== e.height && (r.height = e.height);
+	let i = g(r);
+	i.clearRect(0, 0, e.width, e.height), i.drawImage(e, 0, 0);
+	for (let e of t) (e.tool === "blur-rect" || e.tool === "blur-ellipse") && b(r, i, e.rect, e.tool);
+	for (let n of t) n.tool !== "blur-rect" && n.tool !== "blur-ellipse" && x(i, e.width, n);
+	return r;
 }
 function g(e) {
 	let t = e.getContext("2d");
@@ -73,12 +73,13 @@ function _(e) {
 function v(e) {
 	return `${Math.max(7, Math.round(e / 80))}px system-ui, sans-serif`;
 }
-function y(e, t, n, r) {
+var y = null;
+function b(e, t, n, r) {
 	if (n.width <= 0 || n.height <= 0) return;
-	let i = Math.max(4, Math.round(Math.min(n.width, n.height) / 10)), a = document.createElement("canvas");
+	let i = Math.max(4, Math.round(Math.min(n.width, n.height) / 10)), a = y ??= document.createElement("canvas");
 	a.width = Math.ceil(n.width / i), a.height = Math.ceil(n.height / i), g(a).drawImage(e, n.x, n.y, n.width, n.height, 0, 0, a.width, a.height), t.save(), t.beginPath(), r === "blur-ellipse" ? t.ellipse(n.x + n.width / 2, n.y + n.height / 2, n.width / 2, n.height / 2, 0, 0, Math.PI * 2) : t.rect(n.x, n.y, n.width, n.height), t.clip(), t.imageSmoothingEnabled = !1, t.drawImage(a, n.x, n.y, n.width, n.height), t.restore();
 }
-function b(e, t, n) {
+function x(e, t, n) {
 	switch (n.tool) {
 		case "arrow": {
 			let r = _(t);
@@ -98,8 +99,8 @@ function b(e, t, n) {
 }
 //#endregion
 //#region src/features/annotations/annotation-editor.tsx
-var x = 2, S = "vifee-visual-feedback";
-function C(t, r, i, a) {
+var S = 2, C = "vifee-visual-feedback";
+function w(t, r, i, a) {
 	return new Promise((o) => {
 		let s = document.createElement("div");
 		r.append(s), e(/* @__PURE__ */ n(M, {
@@ -112,25 +113,25 @@ function C(t, r, i, a) {
 		}), s);
 	});
 }
-function w(e, t) {
+function T(e, t) {
 	return {
 		x: e.width > 0 ? t.width / e.width : 1,
 		y: e.height > 0 ? t.height / e.height : 1
 	};
 }
-function T(e, t) {
+function E(e, t) {
 	return {
 		x: e.x * t.x,
 		y: e.y * t.y
 	};
 }
-function E(e, t) {
+function D(e, t) {
 	return {
 		x: Math.min(Math.max(e.x, 8), Math.max(8, t.width - 8)),
 		y: Math.min(Math.max(e.y, 8), Math.max(8, t.height - 8))
 	};
 }
-function D(e, t, n) {
+function O(e, t, n) {
 	if (e.width <= 0 || e.height <= 0 || t.width <= 0 || t.height <= 0) return {
 		width: 0,
 		height: 0
@@ -141,12 +142,12 @@ function D(e, t, n) {
 		height: t.height * r
 	};
 }
-function O(e, t) {
+function te(e, t) {
 	return Math.max(7, Math.round(e / 80)) / (t.y > 0 ? t.y : 1);
 }
 function k(e, t, n, r, i) {
-	let a = T(n, i), o = T(r, i);
-	if (e === "arrow") return Math.hypot(o.x - a.x, o.y - a.y) < x ? null : {
+	let a = E(n, i), o = E(r, i);
+	if (e === "arrow") return Math.hypot(o.x - a.x, o.y - a.y) < S ? null : {
 		tool: "arrow",
 		color: t,
 		from: a,
@@ -154,7 +155,7 @@ function k(e, t, n, r, i) {
 	};
 	if (e === "text") return null;
 	let s = d(a, o);
-	if (s.width < x || s.height < x) return null;
+	if (s.width < S || s.height < S) return null;
 	switch (e) {
 		case "rect": return {
 			tool: "rect",
@@ -177,156 +178,155 @@ function k(e, t, n, r, i) {
 		default: return null;
 	}
 }
-var A = [
+var ne = [
 	{
 		id: "arrow",
-		label: s("Arrow", S)
+		label: s("Arrow", C)
 	},
 	{
 		id: "rect",
-		label: s("Rectangle", S)
+		label: s("Rectangle", C)
 	},
 	{
 		id: "ellipse",
-		label: s("Ellipse", S)
+		label: s("Ellipse", C)
 	},
 	{
 		id: "text",
-		label: s("Text", S)
+		label: s("Text", C)
 	},
 	{
 		id: "blur-rect",
-		label: s("Blur rectangle", S)
+		label: s("Blur rectangle", C)
 	},
 	{
 		id: "blur-ellipse",
-		label: s("Blur ellipse", S)
+		label: s("Blur ellipse", C)
 	}
-], te = {
+], re = {
 	arrow: "arrow-up-right",
 	rect: "square",
 	ellipse: "circle",
 	text: "type",
 	"blur-rect": "blur-rect",
 	"blur-ellipse": "blur-ellipse"
-}, ne = [
+}, A = [
 	"red",
 	"yellow",
 	"blue",
 	"black"
 ], j = {
-	red: s("Red", S),
-	yellow: s("Yellow", S),
-	blue: s("Blue", S),
-	black: s("Black", S)
+	red: s("Red", C),
+	yellow: s("Yellow", C),
+	blue: s("Blue", C),
+	black: s("Black", C)
 };
 function M({ image: e, signal: d, native: g, finish: _ }) {
-	let [v, y] = r(u), [b, x] = r("arrow"), [C, M] = r("red"), [N, P] = r(null), [F, I] = r(null), [L, R] = r({
+	let [v, y] = r(u), [b, x] = r("arrow"), [S, w] = r("red"), [M, N] = r(null), [P, F] = r(null), [I, L] = r({
 		width: 0,
 		height: 0
-	}), [z, re] = r(!1), [B, ie] = r(null), [ae, oe] = r(null), [V, H] = r(!1), U = i(null), W = i(null), G = i({
+	}), [R, z] = r(!1), [B, V] = r(null), [ie, ae] = r(null), [H, U] = r(!1), W = i(null), G = i(null), K = i({
 		typing: null,
 		draft: null
 	});
-	G.current = {
-		typing: F,
-		draft: N
+	K.current = {
+		typing: P,
+		draft: M
 	};
-	let K = i(_);
-	K.current = _;
-	let q = t(() => URL.createObjectURL(e), [e]);
-	a(() => () => URL.revokeObjectURL(q), [q]), a(() => {
+	let q = i(_);
+	q.current = _;
+	let J = t(() => URL.createObjectURL(e), [e]);
+	a(() => () => URL.revokeObjectURL(J), [J]), a(() => {
 		let t = !1, n = null;
 		return createImageBitmap(e).then((e) => {
 			if (t) {
 				e.close();
 				return;
 			}
-			n = e, U.current = e, re(!0);
+			n = e, W.current = e, z(!0);
 		}).catch(() => {
-			t || ie(s("Could not open the image for editing.", S));
+			t || V(s("Could not open the image for editing.", C));
 		}), () => {
-			t = !0, n?.close(), U.current = null;
+			t = !0, n?.close(), W.current = null;
 		};
 	}, [e]), a(() => {
-		let e = () => R({
+		let e = () => L({
 			width: window.innerWidth,
 			height: window.innerHeight
 		});
 		return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
 	}, []), a(() => {
 		let e = (e) => {
-			if (e.key === "Escape" && !G.current.typing) {
-				if (G.current.draft) {
-					P(null);
+			if (e.key === "Escape" && !K.current.typing) {
+				if (K.current.draft) {
+					N(null);
 					return;
 				}
-				K.current(null);
+				q.current(null);
 			}
-		}, t = () => K.current(null);
+		}, t = () => q.current(null);
 		return window.addEventListener("keydown", e), d?.addEventListener("abort", t, { once: !0 }), () => {
 			window.removeEventListener("keydown", e), d?.removeEventListener("abort", t);
 		};
 	}, [d]), a(() => {
-		let e = W.current, t = U.current;
-		if (!e || !t || L.width <= 0 || L.height <= 0) return;
+		let e = G.current, t = W.current;
+		if (!e || !t || I.width <= 0 || I.height <= 0) return;
 		let n = requestAnimationFrame(() => {
-			e.width = t.width, e.height = t.height;
-			let n = e.getContext("2d");
-			if (!n) return;
-			let r = w(D(L, t, g), t), i = N ? k(b, C, N.start, N.current, r) : null, a = i ? [...v.shapes, i] : v.shapes;
-			n.drawImage(h(t, a), 0, 0);
+			let n = T(O(I, t, g), t), r = M ? k(b, S, M.start, M.current, n) : null, i = r ? [...v.shapes, r] : v.shapes;
+			try {
+				h(t, i, e);
+			} catch {}
 		});
 		return () => cancelAnimationFrame(n);
 	}, [
-		z,
+		R,
 		v,
-		N,
+		M,
 		b,
-		C,
-		L
+		S,
+		I
 	]);
-	function J(e) {
+	function Y(e) {
 		let t = e.currentTarget.getBoundingClientRect();
 		return {
 			x: e.clientX - t.left,
 			y: e.clientY - t.top
 		};
 	}
-	function se(e) {
-		let t = U.current;
-		if (!t || L.width <= 0 || L.height <= 0) return;
-		let n = k(b, C, e.start, e.current, w(D(L, t, g), t));
+	function oe(e) {
+		let t = W.current;
+		if (!t || I.width <= 0 || I.height <= 0) return;
+		let n = k(b, S, e.start, e.current, T(O(I, t, g), t));
 		n && y((e) => f(e, n));
 	}
-	function ce() {
-		let e = F?.value.trim() ?? "", t = U.current;
-		if (!F || !e || !t || L.width <= 0 || L.height <= 0) {
-			I(null);
+	function se() {
+		let e = P?.value.trim() ?? "", t = W.current;
+		if (!P || !e || !t || I.width <= 0 || I.height <= 0) {
+			F(null);
 			return;
 		}
-		let n = D(L, t, g), r = T(E(F.at, n), w(n, t));
+		let n = O(I, t, g), r = E(D(P.at, n), T(n, t));
 		y((t) => f(t, {
 			tool: "text",
-			color: C,
+			color: S,
 			at: r,
 			value: e
-		})), I(null);
+		})), F(null);
 	}
-	async function Y() {
-		let e = U.current;
-		if (!(!e || V)) {
-			H(!0);
+	async function ce() {
+		let e = W.current;
+		if (!(!e || H)) {
+			U(!0);
 			try {
 				let t = h(e, v.shapes), n = await c(t, "image/webp", .86) ?? await c(t, "image/png");
-				if (!n) throw Error(s("Failed to save the annotated image.", S));
+				if (!n) throw Error(s("Failed to save the annotated image.", C));
 				_(n);
 			} catch (e) {
-				H(!1), oe(e instanceof Error && e.message ? e.message : s("Failed to save the annotated image.", S));
+				U(!1), ae(e instanceof Error && e.message ? e.message : s("Failed to save the annotated image.", C));
 			}
 		}
 	}
-	let le = b === "blur-rect" || b === "blur-ellipse", X = B ?? ae, Z = U.current, Q = Z && L.width > 0 && L.height > 0 ? D(L, Z, g) : null, $ = Z && Q ? O(Z.width, w(Q, Z)) : 7;
+	let le = b === "blur-rect" || b === "blur-ellipse", X = B ?? ie, Z = W.current, Q = Z && I.width > 0 && I.height > 0 ? O(I, Z, g) : null, $ = Z && Q ? te(Z.width, T(Q, Z)) : 7;
 	return /* @__PURE__ */ n("div", {
 		class: "vifee-annotation-editor",
 		children: [
@@ -339,65 +339,65 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 						height: `${Q.height}px`
 					} : void 0,
 					onPointerDown: (e) => {
-						if (!z || V || B || e.target.closest("button, input")) return;
-						let t = J(e);
-						if (I(null), b === "text") {
-							I({
-								at: E(t, Q ?? L),
+						if (!R || H || B || e.target.closest("button, input")) return;
+						let t = Y(e);
+						if (F(null), b === "text") {
+							F({
+								at: D(t, Q ?? I),
 								value: ""
 							});
 							return;
 						}
-						e.currentTarget.setPointerCapture(e.pointerId), P({
+						e.currentTarget.setPointerCapture(e.pointerId), N({
 							start: t,
 							current: t
 						});
 					},
 					onPointerMove: (e) => {
-						P((t) => t ? {
+						N((t) => t ? {
 							...t,
-							current: J(e)
+							current: Y(e)
 						} : null);
 					},
 					onPointerUp: (e) => {
-						if (!N) return;
+						if (!M) return;
 						let t = {
-							...N,
-							current: J(e)
+							...M,
+							current: Y(e)
 						};
-						P(null), se(t);
+						N(null), oe(t);
 					},
 					onPointerCancel: () => {
-						P(null);
+						N(null);
 					},
 					children: [
 						/* @__PURE__ */ n("img", {
 							class: "vifee-annotation-editor__base vifee-annotation-editor__base--contain",
-							src: q,
-							alt: s("Screenshot to annotate", S),
+							src: J,
+							alt: s("Screenshot to annotate", C),
 							draggable: !1
 						}),
 						/* @__PURE__ */ n("canvas", {
-							ref: W,
+							ref: G,
 							class: "vifee-annotation-editor__canvas"
 						}),
-						F && /* @__PURE__ */ n("input", {
+						P && /* @__PURE__ */ n("input", {
 							class: "vifee-annotation-editor__text",
 							style: {
-								left: `${E(F.at, Q ?? L).x}px`,
-								top: `${Math.max(4, E(F.at, Q ?? L).y - $ - 6)}px`,
-								color: l[C],
+								left: `${D(P.at, Q ?? I).x}px`,
+								top: `${Math.max(4, D(P.at, Q ?? I).y - $ - 6)}px`,
+								color: l[S],
 								fontSize: `${$}px`
 							},
-							value: F.value,
+							value: P.value,
 							autoFocus: !0,
-							"aria-label": s("Annotation text", S),
-							onInput: (e) => I({
-								...F,
+							"aria-label": s("Annotation text", C),
+							onInput: (e) => F({
+								...P,
 								value: e.currentTarget.value
 							}),
 							onKeyDown: (e) => {
-								e.key === "Escape" ? (e.stopPropagation(), I(null)) : e.key === "Enter" && (e.preventDefault(), ce());
+								e.key === "Escape" ? (e.stopPropagation(), F(null)) : e.key === "Enter" && (e.preventDefault(), se());
 							}
 						})
 					]
@@ -409,18 +409,18 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 					/* @__PURE__ */ n("div", {
 						class: "vifee-annotation-editor__group",
 						role: "group",
-						"aria-label": s("Drawing tools", S),
-						children: A.map(({ id: e, label: t }) => /* @__PURE__ */ n("button", {
+						"aria-label": s("Drawing tools", C),
+						children: ne.map(({ id: e, label: t }) => /* @__PURE__ */ n("button", {
 							type: "button",
 							class: "vifee-annotation-editor__tool",
 							title: t,
 							"aria-label": t,
 							"aria-pressed": b === e,
 							onClick: () => {
-								x(e), I(null);
+								x(e), F(null);
 							},
 							children: /* @__PURE__ */ n(o, {
-								name: te[e],
+								name: re[e],
 								size: 16
 							})
 						}, e))
@@ -428,8 +428,8 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 					!le && /* @__PURE__ */ n("div", {
 						class: "vifee-annotation-editor__group",
 						role: "group",
-						"aria-label": s("Color", S),
-						children: ne.map((e) => /* @__PURE__ */ n("span", {
+						"aria-label": s("Color", C),
+						children: A.map((e) => /* @__PURE__ */ n("span", {
 							class: "vifee-annotation-editor__cell",
 							children: /* @__PURE__ */ n("button", {
 								type: "button",
@@ -437,8 +437,8 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 								style: { background: l[e] },
 								title: j[e],
 								"aria-label": j[e],
-								"aria-pressed": C === e,
-								onClick: () => M(e)
+								"aria-pressed": S === e,
+								onClick: () => w(e)
 							})
 						}, e))
 					}),
@@ -448,10 +448,10 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 							/* @__PURE__ */ n("button", {
 								type: "button",
 								class: "vifee-annotation-editor__tool",
-								title: s("Undo", S),
-								"aria-label": s("Undo", S),
+								title: s("Undo", C),
+								"aria-label": s("Undo", C),
 								disabled: v.undoStack.length === 0,
-								onClick: () => y(p),
+								onClick: () => y(ee),
 								children: /* @__PURE__ */ n(o, {
 									name: "undo",
 									size: 16
@@ -460,10 +460,10 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 							/* @__PURE__ */ n("button", {
 								type: "button",
 								class: "vifee-annotation-editor__tool",
-								title: s("Redo", S),
-								"aria-label": s("Redo", S),
+								title: s("Redo", C),
+								"aria-label": s("Redo", C),
 								disabled: v.redoStack.length === 0,
-								onClick: () => y(m),
+								onClick: () => y(p),
 								children: /* @__PURE__ */ n(o, {
 									name: "redo",
 									size: 16
@@ -472,11 +472,11 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 							/* @__PURE__ */ n("button", {
 								type: "button",
 								class: "vifee-annotation-editor__tool",
-								title: s("Clear annotations", S),
-								"aria-label": s("Clear annotations", S),
+								title: s("Clear annotations", C),
+								"aria-label": s("Clear annotations", C),
 								disabled: v.shapes.length === 0,
 								onClick: () => {
-									y(ee), I(null);
+									y(m), F(null);
 								},
 								children: /* @__PURE__ */ n(o, {
 									name: "trash",
@@ -489,7 +489,7 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 			}),
 			/* @__PURE__ */ n("div", {
 				class: `vifee-annotation-editor__hint${X ? " vifee-annotation-editor__hint--error" : ""}`,
-				children: X ?? s("Draw on the image to explain the issue. Esc cancels.", S)
+				children: X ?? s("Draw on the image to explain the issue. Esc cancels.", C)
 			}),
 			/* @__PURE__ */ n("div", {
 				class: "vifee-annotation-editor__actions",
@@ -497,17 +497,17 @@ function M({ image: e, signal: d, native: g, finish: _ }) {
 					type: "button",
 					class: "vifee-button",
 					onClick: () => _(null),
-					children: s("Cancel", S)
+					children: s("Cancel", C)
 				}), /* @__PURE__ */ n("button", {
 					type: "button",
 					class: "vifee-button vifee-button--primary",
-					disabled: !z || V,
-					onClick: () => void Y(),
-					children: s(V ? "Saving…" : "Done", S)
+					disabled: !R || H,
+					onClick: () => void ce(),
+					children: s(H ? "Saving…" : "Done", C)
 				})]
 			})
 		]
 	});
 }
 //#endregion
-export { w as bitmapScale, C as openAnnotationEditor };
+export { T as bitmapScale, w as openAnnotationEditor };

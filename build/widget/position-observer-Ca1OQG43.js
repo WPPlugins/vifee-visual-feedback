@@ -131,28 +131,69 @@ function m(e) {
 }
 //#endregion
 //#region src/anchors/position-observer.ts
-function h(e, t) {
-	let r = 0, i = null, a = new ResizeObserver(c), o = new MutationObserver((e) => {
-		e.some((e) => !g(e)) && c();
+function h(e) {
+	let t = 0, r = /* @__PURE__ */ new Map(), i = !1, a = null, o = "", s = /* @__PURE__ */ new Set(), c = typeof ResizeObserver > "u" ? null : new ResizeObserver(d), l = new MutationObserver((e) => {
+		e.some((e) => !y(e)) && d();
 	});
-	function s() {
-		r = 0;
-		let o = n(e);
-		o.element !== i && (a.disconnect(), i = o.element, i && a.observe(i)), t(o);
+	function u() {
+		t = 0;
+		let i = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set();
+		r.forEach((e, t) => {
+			let r = n(e);
+			r.element && l.add(r.element), i.set(t, r);
+		}), c && !v(l, s) && (c.disconnect(), s.clear(), l.forEach((e) => {
+			c.observe(e), s.add(e);
+		}));
+		let u = `${window.scrollX},${window.scrollY}`;
+		a && u === o && _(a, i) || (a = i, o = u, e(i));
 	}
-	function c() {
-		r ||= requestAnimationFrame(s);
+	function d() {
+		t ||= requestAnimationFrame(u);
 	}
-	return window.addEventListener("scroll", c, !0), window.addEventListener("resize", c), o.observe(document.documentElement, {
-		childList: !0,
-		subtree: !0,
-		attributes: !0
-	}), c(), () => {
-		r && cancelAnimationFrame(r), window.removeEventListener("scroll", c, !0), window.removeEventListener("resize", c), a.disconnect(), o.disconnect();
+	function f(e) {
+		if (e !== i) {
+			if (i = e, e) {
+				window.addEventListener("scroll", d, !0), window.addEventListener("resize", d), l.observe(document.documentElement, {
+					childList: !0,
+					subtree: !0,
+					attributes: !0
+				});
+				return;
+			}
+			window.removeEventListener("scroll", d, !0), window.removeEventListener("resize", d), l.disconnect(), c?.disconnect(), s.clear();
+		}
+	}
+	return {
+		set(e) {
+			r = e, f(e.size > 0), d();
+		},
+		destroy() {
+			t && cancelAnimationFrame(t), f(!1);
+		}
 	};
 }
-function g(e) {
+function g(e, t) {
+	let n = h((e) => {
+		let n = e.get("anchor");
+		n && t(n);
+	});
+	return n.set(/* @__PURE__ */ new Map([["anchor", e]])), n.destroy;
+}
+function _(e, t) {
+	if (e.size !== t.size) return !1;
+	for (let [n, r] of t) {
+		let t = e.get(n);
+		if (!t || t.x !== r.x || t.y !== r.y || t.element !== r.element) return !1;
+	}
+	return !0;
+}
+function v(e, t) {
+	if (e.size !== t.size) return !1;
+	for (let n of e) if (!t.has(n)) return !1;
+	return !0;
+}
+function y(e) {
 	return !!(e.target instanceof Element ? e.target : e.target.parentElement)?.closest("#vifee-widget-root, [data-vifee-owned=\"true\"]");
 }
 //#endregion
-export { n as i, t as n, i as r, h as t };
+export { n as a, i, g as n, t as r, h as t };

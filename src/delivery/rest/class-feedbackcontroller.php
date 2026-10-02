@@ -73,13 +73,13 @@ final class FeedbackController {
 
 	public function search( \WP_REST_Request $request ): \WP_REST_Response {
 		$page_key = $request->get_param( 'pageKey' );
-		// Scheme-less, matching how it is stored (see PageIdentity::key()): a
-		// caller that still sends the scheme-included form must match the same
-		// page as one that already dropped it.
-		$page_key = is_string( $page_key ) ? preg_replace( '~^https?://~i', '', $page_key ) : $page_key;
 		$sort     = $request->get_param( 'sort' );
 		try {
-			$actor = $this->actors->resolve( $request );
+			// Normalised exactly like a stored row (PageIdentity::key()), so a
+			// widget that sorts a query string or cases a host differently can
+			// never miss its own page.
+			$requested_page = is_string( $page_key ) && '' !== $page_key ? PageIdentity::key_from_input( $page_key ) : null;
+			$actor          = $this->actors->resolve( $request );
 			// Guest read gate: a link without view rights yields an empty
 			// result set — authenticated but blind, never an error shape that
 			// would distinguish rights from emptiness.
@@ -87,7 +87,6 @@ final class FeedbackController {
 			if ( null !== $link && ! $link->allows_view() ) {
 				return $this->success( $this->presenter->present_many( array(), $actor ) );
 			}
-			$requested_page = is_string( $page_key ) && '' !== $page_key ? $page_key : null;
 			// Mandatory page scope: the link's page adds a hard predicate; a
 			// scoped guest filtering another page simply gets the empty set
 			// their contradictory filter deserves.
@@ -113,7 +112,7 @@ final class FeedbackController {
 				$scope ?? $requested_page,
 				array() === $statuses ? $widget_statuses : $statuses,
 				$this->enum_params( (array) $request->get_param( 'priority' ), $this->schemas->priority_keys() ),
-				(array) $request->get_param( 'issueType' ),
+				$this->enum_params( (array) $request->get_param( 'issueType' ), $this->schemas->issue_type_keys() ),
 				in_array( $sort, array( 'newest', 'oldest' ), true ) ? (string) $sort : 'newest',
 				self::uuid_source( $source )
 			);

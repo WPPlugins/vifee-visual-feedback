@@ -59,6 +59,18 @@ final class ReviewLink {
 	public function restricts_to_page(): bool {
 		return 'page' === self::normalise_scope( $this->scope ) && null !== $this->page_key && '' !== $this->page_key; }
 
+	/**
+	 * Where the link sends the reviewer: the page it is limited to (the key is
+	 * scheme-less, so it takes the site's scheme), else the site's home.
+	 */
+	public function landing_url( string $home_url ): string {
+		if ( ! $this->restricts_to_page() ) {
+			return $home_url;
+		}
+		$scheme = 1 === preg_match( '~^(https?)://~i', $home_url, $match ) ? strtolower( $match[1] ) : 'https';
+		return $scheme . '://' . $this->page_key;
+	}
+
 	public static function normalise_widget_mode( string $mode ): string {
 		return in_array( $mode, array( 'comment', 'view', 'clean' ), true ) ? $mode : 'comment'; }
 

@@ -155,7 +155,7 @@ final class AdminReviewLinkController {
 		}
 		$data          = $this->present( $link );
 		$data['token'] = $plain->value();
-		$data['url']   = add_query_arg( 'vifee_token', rawurlencode( $plain->value() ), home_url( '/' ) );
+		$data['url']   = add_query_arg( 'vifee_token', rawurlencode( $plain->value() ), $link->landing_url( home_url( '/' ) ) );
 		return $this->success( $data, 201 );
 	}
 

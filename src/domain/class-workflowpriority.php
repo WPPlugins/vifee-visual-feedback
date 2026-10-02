@@ -45,11 +45,13 @@ final class WorkflowPriority {
 		return $this->is_default;
 	}
 
-	/** @return array{key:string,label:string} */
+	/** @return array{key:string,label:string,rank:int,isDefault:bool} */
 	public function to_array(): array {
 		return array(
-			'key'   => $this->key,
-			'label' => $this->label,
+			'key'       => $this->key,
+			'label'     => $this->label,
+			'rank'      => $this->rank,
+			'isDefault' => $this->is_default,
 		);
 	}
 }

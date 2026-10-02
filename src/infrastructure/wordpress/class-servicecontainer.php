@@ -154,6 +154,7 @@ final class ServiceContainer {
 			return;
 		}
 		$this->notification_feedback_repository()->reassign_status( $from, $to );
+		$this->forget_open_feedback_count();
 	}
 
 	public function reassign_feedback_issue_type( string $from, string $to ): void {
@@ -185,6 +186,7 @@ final class ServiceContainer {
 			new WpdbTransactionManager( $wpdb ),
 			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
 		) )->purge( $uuids );
+		$this->forget_open_feedback_count();
 		foreach ( $purged as $uuid ) {
 			/** This action is documented in src/delivery/rest/class-feedbackcontroller.php */
 			do_action( 'vifee_feedback_deleted', $uuid );
@@ -267,7 +269,7 @@ final class ServiceContainer {
 			new AdminSettingsController(
 				new AdminSettingsService(
 					fn ( string $name, $fallback = false ) => get_option( $name, $fallback ),
-					fn ( string $name, $value ) => update_option( $name, $value, false ),
+					fn ( string $name, $value ) => update_option( $name, $value, true ),
 					static fn ( string $value ): string => sanitize_textarea_field( $value )
 				)
 			),
@@ -290,14 +292,22 @@ final class ServiceContainer {
 	}
 
 	public function add_admin_bar_node( \WP_Admin_Bar $bar ): void {
-		( new AdminBarIndicator(
+		( new AdminBarIndicator( fn (): int => $this->open_feedback_count()->get(), Branding::current()->name() ) )->add_node( $bar );
+	}
+
+	/** Hooked to every feedback change so the admin-bar count never lags. */
+	public function forget_open_feedback_count(): void {
+		$this->open_feedback_count()->forget();
+	}
+
+	private function open_feedback_count(): OpenFeedbackCount {
+		return new OpenFeedbackCount(
 			static function (): int {
 				global $wpdb;
 				$tables = ( new TableRegistry() )->all( $wpdb->prefix );
 				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE status <> %s', $tables['feedback'], WorkflowRepository::ARCHIVED_STATUS ) );
-			},
-			Branding::current()->name()
-		) )->add_node( $bar );
+			}
+		);
 	}
 
 	/** Hooked to `vifee_guest_actions`; see {@see GuestActions}. */

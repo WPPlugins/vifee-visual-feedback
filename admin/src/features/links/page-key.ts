@@ -4,18 +4,19 @@
  * collapsed duplicate path slashes, default path "/", query parameters
  * sorted by key (stable by position) with tracking pixels dropped, and the
  * scheme finally stripped so the key matches how feedback rows are stored.
- * The server re-normalises URL-shaped keys but stores opaque keys verbatim
- * (length-checked only), so this port must stay close to the server's
- * normalisation to keep the stored key consistent with the reviewer's pages.
+ * The server re-normalises every key it receives the same way
+ * (PageIdentity::key_from_input()); this port only validates the input
+ * early and resolves a bare path against the current origin.
  */
-const IGNORED_QUERY_KEYS = new Set(['gclid', 'fbclid', 'msclkid', 'vifee_token']);
+const IGNORED_QUERY_KEYS = new Set(['gclid', 'fbclid', 'msclkid', 'vifee_token', 'vifee_feedback', '_wpnonce']);
 const MAX_URL_LENGTH = 2048;
 
 export function pageKeyFromInput(raw: string): string | null {
   const value = raw.trim();
   if (!value || value.length > MAX_URL_LENGTH) return null;
   let candidate = value;
-  if (/^\/[^/]/.test(candidate)) candidate = `${window.location.origin}${candidate}`;
+  // A bare "/" is the homepage; "//host" is protocol-relative, not a path.
+  if (/^\/(?!\/)/.test(candidate)) candidate = `${window.location.origin}${candidate}`;
   const match = /^([a-z]+):\/\/(\[[^\]]+\]|[^/?#:]+)(?::([0-9]+))?(\/[^?#]*)?(?:\?([^#]*))?(?:#.*)?$/i.exec(candidate);
   if (!match) return null;
   const [, schemeRaw, hostRaw, portRaw, pathRaw, queryRaw] = match;

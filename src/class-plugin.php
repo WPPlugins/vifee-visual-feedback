@@ -56,6 +56,9 @@ final class Plugin {
 		add_action( 'vifee_purge_feedback', array( $container, 'purge_feedback' ), 10, 1 );
 		add_filter( 'vifee_guest_actions', array( $container, 'guest_actions' ) );
 		add_action( 'admin_bar_menu', array( $container, 'add_admin_bar_node' ), 80 );
+		foreach ( array( 'vifee_feedback_created', 'vifee_feedback_updated', 'vifee_feedback_deleted' ) as $event ) {
+			add_action( $event, array( $container, 'forget_open_feedback_count' ) );
+		}
 		$privacy->register();
 		$notifications->register();
 	}

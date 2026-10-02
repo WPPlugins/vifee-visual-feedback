@@ -27,7 +27,9 @@ final class DeferredMailer implements Mailer {
 			return false;
 		}
 		if ( array() === $this->queue ) {
-			add_action( 'shutdown', array( $this, 'flush' ) );
+			// Last: flush() ends the response with fastcgi_finish_request(), after
+			// which no other plugin's shutdown callback could send output or headers.
+			add_action( 'shutdown', array( $this, 'flush' ), PHP_INT_MAX );
 		}
 		$this->queue[] = array( $to, $subject, $text, $html );
 		return true;

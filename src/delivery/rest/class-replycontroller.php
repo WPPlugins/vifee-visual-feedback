@@ -67,11 +67,7 @@ final class ReplyController {
 			if ( null !== $denial ) {
 				return $denial;
 			}
-			$data = array_map(
-				fn ( $reply ): array => $this->presenter->present( $reply, $actor ),
-				$this->service->list( Uuid::from_string( $request['uuid'] ) )
-			);
-			return $this->success( $data );
+			return $this->success( $this->presenter->present_many( $this->service->list( Uuid::from_string( $request['uuid'] ) ), $actor ) );
 		} catch ( Throwable $error ) {
 			return $this->mapped_error( $error );
 		}

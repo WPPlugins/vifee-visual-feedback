@@ -1,7 +1,7 @@
 import { d as e, i as t, n, o as r, s as i } from "./icons-DaDMbNWK.js";
 import { t as a } from "./i18n-BqCdTz5j.js";
 import { t as o } from "./canvas-B0xeTW9-.js";
-import { bitmapScale as s } from "./annotation-editor-CpsYomrD.js";
+import { bitmapScale as s } from "./annotation-editor-kz3XU3B9.js";
 //#region src/features/screenshot/region-selector.tsx
 function c(t, r, i) {
 	return new Promise((a) => {

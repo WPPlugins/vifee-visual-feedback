@@ -40,6 +40,21 @@ final class ReviewAccessService {
 	 */
 	private array $session_links = array();
 
+	/**
+	 * Per-request memo of the active session behind each secret hash (null
+	 * for an unknown, expired or non-matching secret), and of the actor
+	 * behind each session. A guest mutation validates the CSRF token and
+	 * then resolves the actor for the same secret; a front-end page load does
+	 * it the other way round. Each used to run the session, link and reviewer
+	 * lookups twice.
+	 *
+	 * @var array<string, ?ReviewSession>
+	 */
+	private array $sessions_by_hash = array();
+
+	/** @var array<string, ?Actor> */
+	private array $actors_by_session = array();
+
 	public function __construct(
 		private readonly ReviewLinkRepository $links,
 		private readonly ReviewerRepository $reviewers,
@@ -107,14 +122,9 @@ final class ReviewAccessService {
 		return array( $can_view, $can_comment, $widget_mode, $scope, $page_key );
 	}
 
+	/** Stored exactly like a feedback row's key, whatever form the link form sent. */
 	private function normalise_page_key( string $value ): string {
-		if ( 1 === preg_match( '~^https?://~i', $value ) ) {
-			return PageIdentity::from_url( $value )->key();
-		}
-		if ( mb_strlen( $value ) > 2048 ) {
-			throw new InvalidArgumentException( __( 'Page URL exceeds the maximum allowed length.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
-		}
-		return $value;
+		return PageIdentity::key_from_input( $value );
 	}
 
 	public function activate( string $plain_token, string $name, ?string $email, string $rate_key = 'unknown' ): ActivatedSession {
@@ -167,15 +177,29 @@ final class ReviewAccessService {
 	}
 
 	public function resolve_session( string $plain_secret ): ?Actor {
-		$session = $this->sessions->find_by_secret_hash( $this->secrets->hash( $plain_secret ) );
-		if ( null === $session || ! $session->is_active( $this->clock->now() ) || ! $this->secrets->matches( $plain_secret, $session->secret_hash() ) ) {
-			return null;
+		$session = $this->active_session( $plain_secret );
+		return null === $session ? null : $this->resolve_actor_for_session( $session );
+	}
+
+	/** The active session a plain secret authenticates, or null; one lookup per secret per request. */
+	private function active_session( string $plain_secret ): ?ReviewSession {
+		$hash = $this->secrets->hash( $plain_secret );
+		if ( ! array_key_exists( $hash, $this->sessions_by_hash ) ) {
+			$session                         = $this->sessions->find_by_secret_hash( $hash );
+			$this->sessions_by_hash[ $hash ] = null !== $session
+				&& $session->is_active( $this->clock->now() )
+				&& $this->secrets->matches( $plain_secret, $session->secret_hash() ) ? $session : null;
 		}
-		return $this->resolve_actor_for_session( $session );
+		return $this->sessions_by_hash[ $hash ];
 	}
 
 	private function resolve_actor_for_session( ReviewSession $session ): ?Actor {
-		$link = $this->links->find( $session->review_link_uuid() );
+		$key = $session->uuid()->value();
+		if ( array_key_exists( $key, $this->actors_by_session ) ) {
+			return $this->actors_by_session[ $key ];
+		}
+		$this->actors_by_session[ $key ] = null;
+		$link                            = $this->links->find( $session->review_link_uuid() );
 		if ( null === $link || ! $link->is_active( $this->clock->now() ) ) {
 			return null;
 		}
@@ -187,6 +211,7 @@ final class ReviewAccessService {
 		// The link was already in hand; remember it so link_for_session_actor()
 		// can serve the same request without a second lookup.
 		$this->session_links[ $actor->identity() ] = $link;
+		$this->actors_by_session[ $key ]           = $actor;
 		return $actor;
 	}
 
@@ -201,11 +226,11 @@ final class ReviewAccessService {
 	}
 
 	public function validate_csrf( string $plain_secret, string $plain_csrf ): bool {
-		$session = $this->sessions->find_by_secret_hash( $this->secrets->hash( $plain_secret ) );
-		if ( null === $session || ! $session->is_active( $this->clock->now() ) || ! $this->secrets->matches( $plain_csrf, $session->csrf_hash() ) ) {
+		$session = $this->active_session( $plain_secret );
+		if ( null === $session || ! $this->secrets->matches( $plain_csrf, $session->csrf_hash() ) ) {
 			return false;
 		}
-		return $this->secrets->matches( $plain_secret, $session->secret_hash() ) && null !== $this->resolve_actor_for_session( $session );
+		return null !== $this->resolve_actor_for_session( $session );
 	}
 
 	private function plus_days( UtcTimestamp $timestamp, int $days ): UtcTimestamp {

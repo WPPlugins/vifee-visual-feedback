@@ -24,7 +24,7 @@ final class PageIdentity {
 			throw new InvalidArgumentException( __( 'Page URL exceeds the maximum allowed length.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		$matched = preg_match(
-			'~^(?<scheme>https?)://(?<host>\[[^\]]+\]|[^/?#:]+)(?::(?<port>[0-9]+))?(?<path>/[^?#]*)?(?:\?(?<query>[^#]*))?(?:#.*)?$~i',
+			'~^(?<scheme>https?)://(?<host>\[[^\]]+\]|[^/?#:\s]+)(?::(?<port>[0-9]+))?(?<path>/[^?#]*)?(?:\?(?<query>[^#]*))?(?:#.*)?$~i',
 			$url,
 			$parts
 		);
@@ -35,11 +35,26 @@ final class PageIdentity {
 		$scheme = strtolower( (string) $parts['scheme'] );
 		$host   = strtolower( (string) $parts['host'] );
 		$port   = isset( $parts['port'] ) && '' !== $parts['port'] ? ':' . (int) $parts['port'] : '';
-		$path   = isset( $parts['path'] ) && '' !== $parts['path'] ? (string) $parts['path'] : '/';
-		$path   = preg_replace( '#/+#', '/', $path ) ?? '/';
-		$query  = self::normalized_query( (string) ( $parts['query'] ?? '' ) );
+		// Browsers never emit a default port in location.href; the widget's
+		// canonical URL and a stored key must agree, so neither keeps one.
+		if ( ( 'https' === $scheme && ':443' === $port ) || ( 'http' === $scheme && ':80' === $port ) ) {
+			$port = '';
+		}
+		$path  = isset( $parts['path'] ) && '' !== $parts['path'] ? (string) $parts['path'] : '/';
+		$path  = preg_replace( '#/+#', '/', $path ) ?? '/';
+		$query = self::normalized_query( (string) ( $parts['query'] ?? '' ) );
 
 		return new self( $scheme . '://' . $host . $port . $path . ( '' !== $query ? '?' . $query : '' ) );
+	}
+
+	/**
+	 * The stored key for a page key a client sent — the widget's list filter
+	 * or the admin link form. Accepts the full URL or the scheme-less form
+	 * key() produces, and normalises both exactly like a stored row, so a
+	 * client that normalises differently can never miss its own page.
+	 */
+	public static function key_from_input( string $value ): string {
+		return self::from_url( 1 === preg_match( '~^https?://~i', $value ) ? $value : 'https://' . $value )->key();
 	}
 
 	public function canonical_url(): string {

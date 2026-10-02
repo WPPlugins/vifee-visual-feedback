@@ -37,6 +37,8 @@ interface Window {
   };
   vifeeAdminConfig: {
     apiPath: string;
+    /** home_url('/'): the review link form's "Homepage" shortcut. */
+    homeUrl?: string;
     logoUrl: string | null;
     brandName?: string;
     users: Array<{ id: number; name: string; initials: string }>;

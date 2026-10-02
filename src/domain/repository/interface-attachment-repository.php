@@ -35,6 +35,15 @@ interface AttachmentRepository {
 	public function list_for_many_feedback( array $feedback_uuids ): array;
 
 	/**
+	 * Batch variant of list_for_reply() for rendering a thread's replies in
+	 * one query instead of one query per reply.
+	 *
+	 * @param Uuid[] $reply_uuids
+	 * @return array<string, Attachment[]> Keyed by reply UUID string.
+	 */
+	public function list_for_many_reply( array $reply_uuids ): array;
+
+	/**
 	 * Delete every attachment belonging to a feedback thread — those attached
 	 * to the thread itself AND those attached to any of its replies.
 	 *

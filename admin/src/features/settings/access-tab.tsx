@@ -58,7 +58,7 @@ export function AccessTab(): JSX.Element {
         .catch(() => setFound([]));
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [term]);
+  }, [term, people]);
 
   const add = (person: FoundPerson): void => {
     setPeople([...people, { ...person, level: newLevel, viaRole: null }]);

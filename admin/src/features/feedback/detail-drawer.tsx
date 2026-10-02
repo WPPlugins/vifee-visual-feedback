@@ -27,12 +27,16 @@ export interface DetailDrawerProps {
 }
 
 export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPending, onRestore, restorePending, onReplied }: DetailDrawerProps): JSX.Element {
-  const { useEffect, useState } = window.wp.element;
+  const { useEffect, useRef, useState } = window.wp.element;
   const triage = canTriage();
   const [detail, setDetail] = useState<FeedbackDetail | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const trapRef = useFocusTrap<HTMLElement>();
+  // The parent passes a fresh arrow every render; read it through a ref so
+  // the Escape listener is registered once, not on every render.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,11 +52,11 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') closeRef.current();
     };
     document.addEventListener('keydown', keydown);
     return () => document.removeEventListener('keydown', keydown);
-  }, [onClose]);
+  }, []);
 
   return (
     <aside className="vifee-detail" role="dialog" aria-modal="true" aria-labelledby="vifee-detail-title">

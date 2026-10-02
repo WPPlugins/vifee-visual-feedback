@@ -191,13 +191,15 @@ final class RouteSchemas {
 		return array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
-			'required'             => array( 'canonicalUrl', 'pageKey' ),
+			'required'             => array( 'canonicalUrl' ),
 			'properties'           => array(
 				'canonicalUrl' => array(
 					'type'      => 'string',
 					'format'    => 'uri',
 					'maxLength' => 2048,
 				),
+				// Accepted for older widget builds; the key is always derived
+				// server-side from canonicalUrl.
 				'pageKey'      => array(
 					'type'      => 'string',
 					'minLength' => 1,

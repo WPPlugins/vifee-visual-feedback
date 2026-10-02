@@ -138,6 +138,7 @@ class ComposerStaticInitfa0ad17fa58e97161034c8d42a88cf80
         'Vifee\\Infrastructure\\WordPress\\FrontendLoader' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-frontendloader.php',
         'Vifee\\Infrastructure\\WordPress\\GuestActions' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-guestactions.php',
         'Vifee\\Infrastructure\\WordPress\\NotificationDispatcher' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-notificationdispatcher.php',
+        'Vifee\\Infrastructure\\WordPress\\OpenFeedbackCount' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-openfeedbackcount.php',
         'Vifee\\Infrastructure\\WordPress\\PersistentKey' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-persistentkey.php',
         'Vifee\\Infrastructure\\WordPress\\PrivacyHandler' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-privacyhandler.php',
         'Vifee\\Infrastructure\\WordPress\\RequestActorResolver' => __DIR__ . '/../..' . '/src/infrastructure/wordpress/class-requestactorresolver.php',

@@ -1,6 +1,6 @@
 import { c as e, f as t, n, o as r, r as i, s as a } from "./icons-DaDMbNWK.js";
 import { i as o, t as s } from "./i18n-BqCdTz5j.js";
-import { c, o as l, s as u, u as d } from "./workflow-BHgw53t-.js";
+import { c, f as l, l as u, u as d } from "./workflow-Dw8L1KCM.js";
 //#region src/ui/use-focus-trap.ts
 var f = "a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
 function p(e) {
@@ -59,11 +59,11 @@ function h({ attachments: e, gateway: i }) {
 			class: "vifee-lightbox__frame",
 			children: [/* @__PURE__ */ n("div", {
 				class: "vifee-lightbox__actions",
-				children: [/* @__PURE__ */ n(d, {
+				children: [/* @__PURE__ */ n(l, {
 					label: s("Open in a new tab", "vifee-visual-feedback"),
 					icon: "arrow-up-right",
 					onClick: () => window.open(a, "_blank", "noopener,noreferrer")
-				}), /* @__PURE__ */ n(d, {
+				}), /* @__PURE__ */ n(l, {
 					label: s("Close preview", "vifee-visual-feedback"),
 					icon: "x",
 					onClick: () => o(null)
@@ -121,7 +121,7 @@ function y({ value: e, disabled: t, onChange: r }) {
 			value: e,
 			disabled: t,
 			onChange: (e) => r(e.currentTarget.value),
-			children: c().map((e) => /* @__PURE__ */ n("option", {
+			children: d().map((e) => /* @__PURE__ */ n("option", {
 				value: e.key,
 				children: e.label
 			}, e.key))
@@ -157,7 +157,7 @@ function x({ value: e, disabled: t, onChange: r }) {
 			value: e,
 			disabled: t,
 			onChange: (e) => r(e.currentTarget.value),
-			children: l().map((e) => /* @__PURE__ */ n("option", {
+			children: c().map((e) => /* @__PURE__ */ n("option", {
 				value: e.key,
 				children: e.label
 			}, e.key))

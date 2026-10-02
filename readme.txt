@@ -5,23 +5,23 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Visual feedback and bug reporting for client website reviews — pin comments and screenshots on any page, no login required.
+Visual feedback and bug reporting for client website reviews - pin comments and screenshots on any page, no login required.
 
 == Description ==
 
 **Visual feedback and bug reporting, pinned right on the page**
 
-Send a client or teammate a review link. They click around your site and pin comments directly on the thing they mean — a headline, a button, a broken layout — with a screenshot attached if it helps. No account for them to create, no browser extension to install, no separate feedback tool to learn. "The button on the homepage looks off" becomes a pin your team can act on, whether it's a design note or a bug report.
+Send a client or teammate a review link. They click around your site and pin comments directly on the thing they mean - a headline, a button, a broken layout - with a screenshot attached if it helps. No account for them to create, no browser extension to install, no separate feedback tool to learn. "The button on the homepage looks off" becomes a pin your team can act on, whether it's a design note or a bug report.
 
 = Why teams pick Vifee for website feedback =
 
 **Pins that actually stay put**
 
-Most website feedback tools lose track of where a comment belongs the moment the page changes. Vifee anchors every pin with four fallback strategies — a CSS selector, an XPath, an element offset, and a document-percentage position — so pins survive a theme switch, a viewport resize, lazy-loaded content, and a full DOM rebuild. If the exact element is gone, the pin degrades gracefully instead of vanishing or jumping to the wrong spot.
+Most website feedback tools lose track of where a comment belongs the moment the page changes. Vifee anchors every pin with four fallback strategies - a CSS selector, an XPath, an element offset, and a document-percentage position - so pins survive a theme switch, a viewport resize, lazy-loaded content, and a full DOM rebuild. If the exact element is gone, the pin degrades gracefully instead of vanishing or jumping to the wrong spot.
 
 **Nothing leaves your server**
 
@@ -34,16 +34,16 @@ There's no per-user or per-project pricing here. You install the feedback widget
 **How the visual feedback workflow works**
 
 * A manager creates a review link from the Vifee admin screen.
-* A reviewer who opens that link can leave pinned comments, screenshots and replies directly on the live site — no login required.
+* A reviewer who opens that link can leave pinned comments, screenshots and replies directly on the live site - no login required.
 * Managers triage client feedback from a kanban-style admin screen: status, priority, filters and a detail view with the full reply thread and activity history.
 
 = A paid add-on is planned =
 
-A separate PRO add-on is planned for agencies managing feedback across multiple client sites. It will be entirely optional — nothing described above is disabled, watermarked, or held back in this free version to encourage an upgrade, and every feature here stays free, forever.
+A separate PRO add-on is planned for agencies managing feedback across multiple client sites. It will be entirely optional - nothing described above is disabled, watermarked, or held back in this free version to encourage an upgrade, and every feature here stays free, forever.
 
 = Multisite =
 
-Vifee keeps separate feedback for every site of a network. When the plugin is active on a site — individually or network-wide — that site gets its tables, keys, the `manage_vifee_feedback` capability for administrators and its daily maintenance on its first request, including sites added to the network later. Uninstalling honours each site's own "delete all data" setting.
+Vifee keeps separate feedback for every site of a network. When the plugin is active on a site - individually or network-wide - that site gets its tables, keys, the `manage_vifee_feedback` capability for administrators and its daily maintenance on its first request, including sites added to the network later. Uninstalling honours each site's own "delete all data" setting.
 
 == Privacy ==
 
@@ -67,15 +67,15 @@ Screenshots are stored under random file names in a private uploads subdirectory
 
 = Do reviewers need an account or a browser extension to leave feedback? =
 
-No. A reviewer opens the review link you send them and pins comments, screenshots and replies straight on the live page — no WordPress account, no browser extension, no separate app to install.
+No. A reviewer opens the review link you send them and pins comments, screenshots and replies straight on the live page - no WordPress account, no browser extension, no separate app to install.
 
 = Can I use Vifee to collect bug reports from clients, not just design feedback? =
 
-Yes. Every pin has an issue type — Task or Bug — plus a priority and a workflow status, so a client reporting "this form is broken" and a client suggesting "make this button bigger" both land on the same triaged board instead of two different inboxes.
+Yes. Every pin has an issue type - Task or Bug - plus a priority and a workflow status, so a client reporting "this form is broken" and a client suggesting "make this button bigger" both land on the same triaged board instead of two different inboxes.
 
 = Can reviewers annotate a screenshot of the page instead of just leaving a comment? =
 
-Yes. A reviewer can attach a full-page or region screenshot to any pin and mark it up with shapes, arrows and a pixelation blur before sending — so a visual bug report carries the exact picture the manager needs, not just a text description.
+Yes. A reviewer can attach a full-page or region screenshot to any pin and mark it up with shapes, arrows and a pixelation blur before sending - so a visual bug report carries the exact picture the manager needs, not just a text description.
 
 = Does the visual feedback widget work with Elementor, Divi, or any page builder? =
 
@@ -83,7 +83,7 @@ Yes. The widget loads as a standard front-end script, independent of the theme o
 
 = Can I use Vifee for client feedback across multiple websites? =
 
-Yes — install it on as many WordPress sites as you like at no extra cost; there's no per-site, per-user or per-project fee. Each installation keeps its own feedback separate from every other one (see "Who can see feedback?" below for how that works within a single site).
+Yes - install it on as many WordPress sites as you like at no extra cost; there's no per-site, per-user or per-project fee. Each installation keeps its own feedback separate from every other one (see "Who can see feedback?" below for how that works within a single site).
 
 = Does Vifee send any data outside my WordPress installation? =
 
@@ -93,11 +93,11 @@ No. Feedback, screenshots and reviewer data are stored in your own database and 
 
 Only WordPress users with the `manage_vifee_feedback` capability (administrators, by default) and guests who used a valid, unexpired review link can see and submit feedback. The review widget is never shown to ordinary site visitors. Archived feedback is visible only in the admin panel, never in the widget.
 
-Note for agencies serving multiple clients on one installation: reviewers authenticated through any valid review link share ONE feedback space per site — a reviewer for Client A can read threads opened for Client B. Scope installations (or use WordPress multisite) accordingly.
+Note for agencies serving multiple clients on one installation: reviewers authenticated through any valid review link share ONE feedback space per site - a reviewer for Client A can read threads opened for Client B. Scope installations (or use WordPress multisite) accordingly.
 
 = What happens to feedback when I uninstall the plugin? =
 
-By default, nothing — your database tables and any stored attachments are left in place so you can reinstall later without losing data. If you want uninstalling to permanently delete everything, enable that under **Vifee → Settings** before you uninstall.
+By default, nothing - your database tables and any stored attachments are left in place so you can reinstall later without losing data. If you want uninstalling to permanently delete everything, enable that under **Vifee → Settings** before you uninstall.
 
 = Does Vifee require any particular PHP extensions? =
 
@@ -105,16 +105,35 @@ Yes: the GD extension (for screenshot processing) and the Fileinfo extension (fo
 
 = Does Vifee work on WordPress multisite networks? =
 
-Vifee is activated and configured per site, not network-wide. Activating it on one site in a network does not affect any other site, and network-activating it does not automatically set up a new site added to the network afterward — activate it individually on each site where you want it.
+Vifee is activated and configured per site, not network-wide. Activating it on one site in a network does not affect any other site, and network-activating it does not automatically set up a new site added to the network afterward - activate it individually on each site where you want it.
 
 == Screenshots ==
 
-1. A pin left directly on the page it refers to — no separate tool, no screenshot pasted into an email.
+1. A pin left directly on the page it refers to - no separate tool, no screenshot pasted into an email.
 2. The comment popover: priority, issue type, a reply, and a workflow status, all without leaving the page.
 3. The full comment sidebar, with status/priority/issue-type filters and the reply thread expanded.
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.1.1 =
+
+* [Feature] A single-page review link can point at the homepage: the page field accepts `/`, and a **Homepage** button fills it in.
+* [Fixed] A single-page review link opens the page it is limited to instead of the homepage.
+* [Fixed] Screenshots work on themes that use modern CSS colours such as `color-mix()`, where the capture failed with "Attempting to parse an unsupported color function". The widget now bundles html2canvas-pro, a maintained fork of html2canvas.
+* [Fixed] The widget keeps its own fonts and colours on themes whose CSS reaches into it, instead of showing serif text in places.
+* [Fixed] A page left open for more than a day keeps working: when the security token expires, the widget fetches a fresh one, also for loading screenshots, instead of failing every action until the page is reloaded.
+* [Fixed] In browsers older than mid-2023 the widget listed the whole site's feedback on every page.
+* [Fixed] Sites that change the address while you browse (filters, section links) no longer reload the feedback and close the open comment.
+* [Fixed] Priorities and issue types added by an add-on appear in the comment form, sort in the right order and keep their colour in the pin popover. A custom brand colour covers every accent of the widget.
+* [Fixed] A WordPress user who changes their display name no longer signs new feedback with the old one.
+* [Fixed] On multisite, activating the plugin network-wide sets up every site again after a network-wide deactivation.
+* [Fixed] Upgrading from an early version no longer widens a column past the database row limit on some hosts.
+* [Fixed] Notification e-mails sent after the response no longer stop other plugins from finishing their own end-of-request work.
+* [Fixed] The board filters show priorities added by an add-on, and the people search on **Settings → Access** no longer shows outdated results.
+* [Performance] The widget watches the page once for all pins, and not at all on a page without pins.
+* [Performance] The widget's feedback list is always limited to one page and capped, so a request can no longer load every item on the site.
+* [Performance] Fewer database queries: a reviewer's session is looked up once per request, reply attachments load in one query per thread, the open-feedback count in the admin bar is cached for five minutes, and settings read on almost every request are autoloaded.
 
 = 1.1.0 =
 
@@ -159,7 +178,7 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 
 = 1.0.1 =
 
-* [Security] REST endpoints no longer treat every signed-in WordPress account as a reviewer. Reading feedback, posting it, replying and uploading attachments now require either the `manage_vifee_feedback` capability (administrators, by default) or an active review-link session. Before this release, on a site that lets visitors register, any signed-in account could read every feedback item and screenshot and add its own — without a review link and without being a feedback manager. The widget never offered those actions to such an account, but the REST API accepted them.
+* [Security] REST endpoints no longer treat every signed-in WordPress account as a reviewer. Reading feedback, posting it, replying and uploading attachments now require either the `manage_vifee_feedback` capability (administrators, by default) or an active review-link session. Before this release, on a site that lets visitors register, any signed-in account could read every feedback item and screenshot and add its own - without a review link and without being a feedback manager. The widget never offered those actions to such an account, but the REST API accepted them.
 * [Fixed] A reviewer who happens to also be signed in to WordPress under an unrelated account is now served the widget and works as the guest their review link makes them, instead of being shut out.
 * [Fixed] Opening a review link with a name made only of spaces returned a server error instead of telling the reviewer the name is required.
 * [Fixed] Comment or reply text containing control characters could break the notification e-mail and turn a comment that had in fact been saved into an error response.
@@ -173,8 +192,8 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 * [Performance] Editing or deleting a feedback item costs one database read instead of four, and the review-link screen no longer queries once per row.
 * [Performance] Private attachment storage is prepared only when a request actually reads or writes a file, instead of on every REST request the site serves.
 * [Feature] New `vifee_admin_feedback_filters` filter: an add-on can narrow the manager board by handing it a `uuidSource` descriptor, resolved as a SQL subquery against the add-on's own table.
-* [Changed] Notification e-mails are now sent as HTML with a plain-text alternative: the comment sits in a quoted block, the page, priority and status are listed as details, and a button opens the feedback board. Nothing in the message is loaded from the network — no images, no web fonts, no tracking pixel — so reading one tells the sender nothing.
-* [Changed] The `uuidIn` / `uuidNotIn` request parameters on the manager feedback endpoint are gone, replaced by the filter above — they required shipping a list of identifiers over HTTP.
+* [Changed] Notification e-mails are now sent as HTML with a plain-text alternative: the comment sits in a quoted block, the page, priority and status are listed as details, and a button opens the feedback board. Nothing in the message is loaded from the network - no images, no web fonts, no tracking pixel - so reading one tells the sender nothing.
+* [Changed] The `uuidIn` / `uuidNotIn` request parameters on the manager feedback endpoint are gone, replaced by the filter above - they required shipping a list of identifiers over HTTP.
 * [Changed] Two tables created but never used by any release are dropped on upgrade.
 
 = 1.0.0 =
@@ -184,4 +203,4 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 
 **Bundled library**
 
-The review widget bundles html2canvas (MIT licence, GPL-compatible: https://github.com/niklasvh/html2canvas) to render the on-page screenshot capture entirely in the reviewer's browser. No image processing happens server-side and no third-party service is involved.
+The review widget bundles html2canvas-pro (MIT licence, GPL-compatible: https://github.com/yorickshan/html2canvas-pro), a maintained fork of html2canvas, to render the on-page screenshot capture entirely in the reviewer's browser. No image processing happens server-side and no third-party service is involved.

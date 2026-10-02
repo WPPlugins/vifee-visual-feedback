@@ -1,7 +1,7 @@
 import { n as e, o as t, r as n, s as r, t as i } from "./icons-DaDMbNWK.js";
 import { i as a, t as o } from "./i18n-BqCdTz5j.js";
 import { t as s } from "./canvas-B0xeTW9-.js";
-import { u as c } from "./workflow-BHgw53t-.js";
+import { f as c } from "./workflow-Dw8L1KCM.js";
 //#region src/core/image-normalizer.ts
 var l = 16384;
 async function u(e, t = 2560) {
@@ -22,7 +22,7 @@ var d = 2e4, f = 15e3, p = 12e4;
 async function m(e, t, n) {
 	let r = document.getElementById("vifee-widget-root")?.shadowRoot;
 	if (!r) throw Error(o("Unable to open the annotation editor.", "vifee-visual-feedback"));
-	let { openAnnotationEditor: i } = await import("./annotation-editor-CpsYomrD.js");
+	let { openAnnotationEditor: i } = await import("./annotation-editor-kz3XU3B9.js");
 	return g(n ? i(e, r, t.signal, n) : i(e, r, t.signal), p, t, o("Preparing the image took too long.", "vifee-visual-feedback"));
 }
 function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabled: h = !1, uploadEnabled: v = !1, compact: y = !1, onChange: b }) {
@@ -33,7 +33,7 @@ function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabl
 		let t = new AbortController();
 		T.current = t, S(e), w(null);
 		try {
-			let n = p ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: r } = await import("./capture-viewport-C4TAdfQs.js"), i = await g(r({
+			let n = p ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: r } = await import("./capture-viewport-D6KVQF8X.js"), i = await g(r({
 				maskSelector: "[data-vifee-mask]",
 				excludeRoot: n,
 				signal: t.signal
@@ -41,7 +41,7 @@ function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabl
 			if (e === "region") {
 				let e = document.getElementById("vifee-widget-root")?.shadowRoot;
 				if (!e) throw Error(o("Unable to start area selection.", "vifee-visual-feedback"));
-				let { selectImageRegion: n } = await import("./region-selector-CRlnNZX5.js"), r = await n(i, e, t.signal);
+				let { selectImageRegion: n } = await import("./region-selector-xzEk6HTN.js"), r = await n(i, e, t.signal);
 				if (!r) return;
 				i = r.blob;
 				let a = await m(i, t, {
@@ -236,7 +236,7 @@ function x(e) {
 	b = e ?? null;
 }
 function S() {
-	return b?.name || "vifee";
+	return b?.name || "Vifee";
 }
 function C() {
 	return b ? `:host{${Object.entries(b.tokens).filter(([e, t]) => /^--vifee-[a-z-]+$/.test(e) && /^[#(),.\d\sa-z%]+$/i.test(t)).map(([e, t]) => `${e}:${t};`).join("")}}` : null;

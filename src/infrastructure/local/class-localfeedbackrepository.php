@@ -22,6 +22,9 @@ use Vifee\Domain\UuidGenerator;
 use Vifee\Domain\Repository\MutableFeedbackRepository;
 
 final class LocalFeedbackRepository implements MutableFeedbackRepository {
+	/** The widget list is not paginated; without a page filter it would otherwise load every row of the site. */
+	public const MAX_RESULTS = 500;
+
 	public function __construct(
 		private readonly \wpdb $wpdb,
 		private readonly string $table,
@@ -153,11 +156,11 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 				sprintf(
 					'SELECT f.*, v.uuid AS author_uuid, v.wp_user_id AS author_wp_user_id, v.display_name AS author_display_name
 					FROM %%i f INNER JOIN %%i v ON v.id = f.author_reviewer_id
-					WHERE %s ORDER BY %s',
+					WHERE %s ORDER BY %s LIMIT %%d',
 					implode( ' AND ', $where ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- enum-whitelist IN() fragments built above, never user input.
 					$order_by // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- literal whitelist, never user input.
 				),
-				array_merge( array( $this->table, $this->identities->table() ), $params )
+				array_merge( array( $this->table, $this->identities->table() ), $params, array( self::MAX_RESULTS ) )
 			),
 			ARRAY_A
 		);
