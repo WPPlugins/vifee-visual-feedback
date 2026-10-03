@@ -16,7 +16,7 @@ final class CommentAnchor {
 		$x_pct          = self::number( $payload, 'xPct' );
 		$y_pct          = self::number( $payload, 'yPct' );
 		$selector       = self::nullable_string( $payload, 'elementSelector' );
-		$xpath          = self::nullable_string( $payload, 'elementXPath' );
+		$xpath          = self::xpath( self::nullable_string( $payload, 'elementXPath' ) );
 		$element_x      = self::nullable_number( $payload, 'elementXOffset' );
 		$element_y      = self::nullable_number( $payload, 'elementYOffset' );
 		$element_anchor = null !== $selector || null !== $xpath || null !== $element_x || null !== $element_y;
@@ -56,6 +56,18 @@ final class CommentAnchor {
 			throw new InvalidArgumentException( __( 'Anchor locator is too long.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		return $value;
+	}
+
+	/**
+	 * The widget sends "/html(1)/body(1)" because hosting firewalls reject any
+	 * request carrying "/tag[1]". Only a path made entirely of such segments
+	 * is turned back into an XPath; anything else is kept as sent.
+	 */
+	private static function xpath( ?string $value ): ?string {
+		if ( null === $value || 1 !== preg_match( '~^(?:/[^/()\[\]]+\(\d+\))+$~', $value ) ) {
+			return $value;
+		}
+		return preg_replace( '~\((\d+)\)~', '[$1]', $value );
 	}
 
 	private static function nullable_number( array $payload, string $key ): ?float {

@@ -72,11 +72,24 @@ final class AttachmentController {
 			if ( null !== $write_denial ) {
 				return $write_denial;
 			}
-			$filename   = sanitize_file_name( (string) $request->get_header( 'X-Vifee-Filename' ) );
+			// The widget sends multipart: hosting firewalls (ModSecurity CRS
+			// rule 920420) reject a raw image body by its content type alone.
+			// A raw body is still accepted from older widgets.
+			$file = $request->get_file_params()['file'] ?? null;
+			if ( is_array( $file ) ) {
+				if ( UPLOAD_ERR_OK !== ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) || ! is_uploaded_file( (string) $file['tmp_name'] ) ) {
+					return $this->error( 'invalid_request', __( 'The file could not be uploaded.', 'vifee-visual-feedback' ), 400 );
+				}
+				$bytes    = (string) file_get_contents( (string) $file['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- PHP's own upload temp file, not a remote URL.
+				$filename = sanitize_file_name( (string) ( $file['name'] ?? '' ) );
+			} else {
+				$bytes    = $request->get_body();
+				$filename = sanitize_file_name( (string) $request->get_header( 'X-Vifee-Filename' ) );
+			}
 			$source     = (string) $request->get_header( 'X-Vifee-Source' );
 			$attachment = $this->service->upload(
 				$actor,
-				$request->get_body(),
+				$bytes,
 				'' !== $filename ? $filename : 'screenshot',
 				'' !== $source ? AttachmentSource::from_string( $source ) : AttachmentSource::viewport()
 			);

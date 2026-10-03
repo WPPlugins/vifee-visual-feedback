@@ -83,6 +83,9 @@ final class BootstrapService {
 			$data['rights'] = array(
 				'view'    => $review_link->allows_view(),
 				'comment' => $review_link->allows_comment(),
+				// The one page a single-page link covers, so the widget can say
+				// so instead of letting the guest compose a pin the server refuses.
+				'pageKey' => $review_link->restricts_to_page() ? $review_link->page_key() : null,
 			);
 			$data['mode']   = $review_link->mode();
 		}

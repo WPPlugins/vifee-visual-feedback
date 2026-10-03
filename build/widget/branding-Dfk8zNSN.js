@@ -22,7 +22,7 @@ var d = 2e4, f = 15e3, p = 12e4;
 async function m(e, t, n) {
 	let r = document.getElementById("vifee-widget-root")?.shadowRoot;
 	if (!r) throw Error(o("Unable to open the annotation editor.", "vifee-visual-feedback"));
-	let { openAnnotationEditor: i } = await import("./annotation-editor-kz3XU3B9.js");
+	let { openAnnotationEditor: i } = await import("./annotation-editor-DUiVGqw4.js");
 	return g(n ? i(e, r, t.signal, n) : i(e, r, t.signal), p, t, o("Preparing the image took too long.", "vifee-visual-feedback"));
 }
 function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabled: h = !1, uploadEnabled: v = !1, compact: y = !1, onChange: b }) {
@@ -41,7 +41,7 @@ function h({ gateway: a, attachments: s, maximum: l, excludeRoot: p, regionEnabl
 			if (e === "region") {
 				let e = document.getElementById("vifee-widget-root")?.shadowRoot;
 				if (!e) throw Error(o("Unable to start area selection.", "vifee-visual-feedback"));
-				let { selectImageRegion: n } = await import("./region-selector-xzEk6HTN.js"), r = await n(i, e, t.signal);
+				let { selectImageRegion: n } = await import("./region-selector-B-g4Sb9C.js"), r = await n(i, e, t.signal);
 				if (!r) return;
 				i = r.blob;
 				let a = await m(i, t, {

@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.1.2 =
+
+* [Fixed] Adding feedback and screenshots works on hosting whose firewall rejects requests containing paths such as `/html[1]` or image uploads sent as raw data. When a firewall still blocks a request, the widget says so instead of "The server returned an invalid response".
+* [Fixed] A reviewer whose link covers a single page is told so, with a link to that page, instead of writing a comment on another page that then fails with "Feedback does not exist".
+* [Fixed] On touch screens, placing a pin on a link or button no longer opens the link or presses the button.
+* [Fixed] On phones, the annotation toolbar fits the screen with finger-sized buttons and highlights the chosen tool right away, area selection works by dragging and can be cancelled, and the hints no longer mention keys a touch screen does not have.
 
 = 1.1.1 =
 
