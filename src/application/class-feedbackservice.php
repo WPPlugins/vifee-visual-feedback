@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use InvalidArgumentException;
 use Vifee\Domain\Actor;
+use Vifee\Domain\Attachment;
+use Vifee\Domain\AttachmentMix;
 use Vifee\Domain\Feedback;
 use Vifee\Domain\FeedbackChanges;
 use Vifee\Domain\FeedbackDraft;
@@ -53,6 +55,7 @@ final class FeedbackService {
 				$this->activity?->record( $created->uuid(), $actor, 'created' );
 				$attachment_uuids = $draft->attachment_uuids();
 				if ( array() !== $attachment_uuids ) {
+					AttachmentMix::assert_for_feedback( array_filter( array_map( fn ( Uuid $uuid ): ?Attachment => $this->attachments?->find( $uuid ), $attachment_uuids ) ) );
 					$this->attachments?->claim_for_feedback( $actor, $attachment_uuids, $created->uuid() );
 					$this->activity?->record( $created->uuid(), $actor, 'attachment_added', array( 'count' => count( $attachment_uuids ) ) );
 				}

@@ -32,18 +32,35 @@ final class AttachmentSource {
 		self::FILE     => 'image_upload',
 	);
 
-	private function __construct( private readonly string $value ) {}
+	private function __construct(
+		private readonly string $value,
+		private readonly string $capability
+	) {}
 
-	public static function from_string( string $value ): self {
-		$value = strtolower( trim( $value ) );
-		if ( ! array_key_exists( $value, self::CAPABILITIES ) ) {
+	/**
+	 * @param array<string, string> $extensions Add-on sources and the capability
+	 *                                          each needs (AttachmentSources::capabilities()).
+	 */
+	public static function from_string( string $value, array $extensions = array() ): self {
+		$value      = strtolower( trim( $value ) );
+		$capability = self::CAPABILITIES[ $value ] ?? $extensions[ $value ] ?? null;
+		if ( null === $capability ) {
 			throw new InvalidArgumentException( esc_html__( 'Unsupported attachment source.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		return new self( $value );
+		return new self( $value, $capability );
 	}
 
 	public static function viewport(): self {
-		return new self( self::VIEWPORT );
+		return new self( self::VIEWPORT, self::CAPABILITIES[ self::VIEWPORT ] );
+	}
+
+	public static function is_built_in( string $value ): bool {
+		return array_key_exists( $value, self::CAPABILITIES );
+	}
+
+	/** Screenshots and uploaded images; anything else came from an add-on. */
+	public function is_image(): bool {
+		return self::is_built_in( $this->value );
 	}
 
 	public function value(): string {
@@ -52,6 +69,6 @@ final class AttachmentSource {
 
 	/** The capability that must be enabled for this source to be accepted. */
 	public function required_capability(): string {
-		return self::CAPABILITIES[ $this->value ];
+		return $this->capability;
 	}
 }

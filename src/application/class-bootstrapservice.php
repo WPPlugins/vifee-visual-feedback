@@ -32,6 +32,7 @@ final class BootstrapService {
 		'reviewer_registration',
 		'manager_workflow',
 		'manager_moderation',
+		'screen_recording',
 	);
 
 	public function __construct(

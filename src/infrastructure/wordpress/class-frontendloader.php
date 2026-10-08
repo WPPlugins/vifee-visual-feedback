@@ -8,6 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Vifee\Application\ReviewAccessService;
+use Vifee\Domain\ReviewLink;
+use Vifee\Domain\UtcTimestamp;
 
 final class FrontendLoader {
 	private bool $resolved  = false;
@@ -136,17 +138,35 @@ final class FrontendLoader {
 
 		$token = $this->activation_token();
 		if ( null !== $token ) {
-			// link_for_token() applies exactly can_activate()'s validation and
-			// hands back the link, so the mode check costs no extra query.
-			$link = $this->review_access->link_for_token( $token );
-			if ( null !== $link && 'clean' !== $link->mode() ) {
-				$this->runtime = array(
-					'apiBase'         => untrailingslashit( rest_url( 'vifee/v1' ) ),
-					'activationToken' => $token,
-				);
-			}
+			// Looked up whatever its state: an expired or revoked clean-mode
+			// link must keep the page bare too.
+			$this->runtime = self::activation_runtime(
+				untrailingslashit( rest_url( 'vifee/v1' ) ),
+				$token,
+				$this->review_access->known_link_for_token( $token ),
+				( new WpClock() )->now()
+			);
 		}
 		return $this->runtime;
+	}
+
+	/**
+	 * Runtime for a visitor holding a review token. A token that no longer
+	 * activates still mounts the widget, flagged, so the visitor learns the
+	 * link is dead instead of seeing nothing; a clean-mode link never mounts it.
+	 */
+	public static function activation_runtime( string $api_base, string $token, ?ReviewLink $link, UtcTimestamp $now ): ?array {
+		if ( null !== $link && 'clean' === $link->mode() ) {
+			return null;
+		}
+		$runtime = array(
+			'apiBase'         => $api_base,
+			'activationToken' => $token,
+		);
+		if ( null === $link || ! $link->is_active( $now ) ) {
+			$runtime['reviewLinkValid'] = false;
+		}
+		return $runtime;
 	}
 
 	private function activation_token(): ?string {

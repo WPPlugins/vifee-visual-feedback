@@ -32,8 +32,8 @@ final class FeedbackDraft {
 		if ( '' !== $issue_type && ! $this->workflow->allows_issue_type( $issue_type ) ) {
 			throw new InvalidArgumentException( __( 'Unknown feedback issue type.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		if ( count( $attachment_uuids ) > 3 || array_filter( $attachment_uuids, static fn ( $uuid ): bool => ! $uuid instanceof Uuid ) ) {
-			throw new InvalidArgumentException( __( 'Feedback accepts at most three attachment UUIDs.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		if ( count( $attachment_uuids ) > 4 || array_filter( $attachment_uuids, static fn ( $uuid ): bool => ! $uuid instanceof Uuid ) ) {
+			throw new InvalidArgumentException( __( 'Feedback accepts at most four attachment UUIDs.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 	}
 

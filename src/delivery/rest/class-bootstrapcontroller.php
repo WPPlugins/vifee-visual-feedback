@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Vifee\Application\BootstrapService;
 use Vifee\Application\ReviewAccessService;
+use Vifee\Application\ScreenshotPrivacy;
 use Vifee\Infrastructure\WordPress\RequestActorResolver;
 
 final class BootstrapController {
@@ -37,10 +38,11 @@ final class BootstrapController {
 		// Guests source rights/mode from the link their session was resolved
 		// against (already loaded during resolution — no second query);
 		// managers pass no link and keep the payload shape they have always had.
-		$link = null !== $actor && ! $actor->is_wp_user()
+		$link            = null !== $actor && ! $actor->is_wp_user()
 			? $this->review_access->link_for_session_actor( $actor )
 			: null;
-		$data = $this->service->build( $actor, rest_url( 'vifee/v1' ), determine_locale(), $link );
+		$data            = $this->service->build( $actor, rest_url( 'vifee/v1' ), determine_locale(), $link );
+		$data['privacy'] = ScreenshotPrivacy::read( \Closure::fromCallable( 'get_option' ) );
 
 		/**
 		 * Filters the widget bootstrap payload.
@@ -52,8 +54,9 @@ final class BootstrapController {
 		 *
 		 * @param array<string,mixed> $data  Bootstrap payload.
 		 * @param Actor|null          $actor Actor the payload is built for.
+		 * @param ReviewLink|null     $link  The review link behind a guest session, null otherwise.
 		 */
-		$data = apply_filters( 'vifee_bootstrap_data', $data, $actor );
+		$data = apply_filters( 'vifee_bootstrap_data', $data, $actor, $link );
 		if ( null !== $actor && $actor->is_wp_user() ) {
 			$data['restNonce'] = wp_create_nonce( 'wp_rest' ); }
 		return $this->success( $data );

@@ -11,6 +11,7 @@ import { AccessTab } from './access-tab';
 import { DataTab } from './data-tab';
 import { GeneralTab } from './general-tab';
 import { NotificationsTab } from './notifications-tab';
+import { PrivacyTab } from './privacy-tab';
 import './settings.scss';
 
 /** The writable slice of AdminSettingsView the form edits locally until Save. */
@@ -19,6 +20,10 @@ export interface SettingsDraft {
   mode: AdminSettingsView['notifications']['mode'];
   recipients: string;
   guestReplies: boolean;
+  maskFields: boolean;
+  maskText: boolean;
+  autoScreenshot: boolean;
+  maskSelectors: string;
 }
 
 export type SettingsDraftChange = (patch: Partial<SettingsDraft>) => void;
@@ -29,6 +34,10 @@ export function settingsDraft(view: AdminSettingsView): SettingsDraft {
     mode: view.notifications.mode,
     recipients: view.notifications.recipients,
     guestReplies: view.notifications.guestReplies,
+    maskFields: view.privacy.maskFields,
+    maskText: view.privacy.maskText,
+    autoScreenshot: view.privacy.autoScreenshot,
+    maskSelectors: view.privacy.maskSelectors,
   };
 }
 
@@ -36,6 +45,7 @@ const TABS = [
   { id: 'general', label: __('General', 'vifee-visual-feedback') },
   { id: 'notifications', label: __('Notifications', 'vifee-visual-feedback') },
   { id: 'access', label: __('Access', 'vifee-visual-feedback') },
+  { id: 'privacy', label: __('Privacy', 'vifee-visual-feedback') },
   { id: 'data', label: __('Data & export', 'vifee-visual-feedback') },
 ];
 
@@ -80,7 +90,11 @@ export function SettingsView({ onResetTours }: { onResetTours(): void }): JSX.El
     (draft.deleteDataOnUninstall !== baseline.general.deleteDataOnUninstall ||
       draft.mode !== baseline.notifications.mode ||
       draft.recipients !== baseline.notifications.recipients ||
-      draft.guestReplies !== baseline.notifications.guestReplies);
+      draft.guestReplies !== baseline.notifications.guestReplies ||
+      draft.maskFields !== baseline.privacy.maskFields ||
+      draft.maskText !== baseline.privacy.maskText ||
+      draft.autoScreenshot !== baseline.privacy.autoScreenshot ||
+      draft.maskSelectors !== baseline.privacy.maskSelectors);
 
   // Any edit invalidates previously shown field errors — they described the
   // old values, and keeping them next to changed controls would lie.
@@ -100,6 +114,12 @@ export function SettingsView({ onResetTours }: { onResetTours(): void }): JSX.El
     if (draft.recipients !== baseline.notifications.recipients) notifications.recipients = draft.recipients;
     if (draft.guestReplies !== baseline.notifications.guestReplies) notifications.guestReplies = draft.guestReplies;
     if (Object.keys(notifications).length > 0) patch.notifications = notifications;
+    const privacy: Partial<AdminSettingsView['privacy']> = {};
+    if (draft.maskFields !== baseline.privacy.maskFields) privacy.maskFields = draft.maskFields;
+    if (draft.maskText !== baseline.privacy.maskText) privacy.maskText = draft.maskText;
+    if (draft.autoScreenshot !== baseline.privacy.autoScreenshot) privacy.autoScreenshot = draft.autoScreenshot;
+    if (draft.maskSelectors !== baseline.privacy.maskSelectors) privacy.maskSelectors = draft.maskSelectors;
+    if (Object.keys(privacy).length > 0) patch.privacy = privacy;
 
     setSaving(true);
     setFieldErrors({});
@@ -125,7 +145,7 @@ export function SettingsView({ onResetTours }: { onResetTours(): void }): JSX.El
       <header className="vifee-settings__bar">
         <div>
           <h1>{__('Settings', 'vifee-visual-feedback')}</h1>
-          <p>{__('Notifications, access and data options for the whole plugin.', 'vifee-visual-feedback')}</p>
+          <p>{__('Notifications, access, privacy and data options for the whole plugin.', 'vifee-visual-feedback')}</p>
         </div>
         <Button variant="primary" disabled={!dirty || saving || loading} onClick={save}>
           {saving ? __('Saving…', 'vifee-visual-feedback') : __('Save changes', 'vifee-visual-feedback')}
@@ -154,6 +174,7 @@ export function SettingsView({ onResetTours }: { onResetTours(): void }): JSX.El
             {activeTab === 'general' && <GeneralTab onResetTours={onResetTours} />}
             {activeTab === 'notifications' && <NotificationsTab draft={draft} errors={fieldErrors} onChange={update} />}
             {activeTab === 'access' && <AccessTab />}
+            {activeTab === 'privacy' && <PrivacyTab draft={draft} errors={fieldErrors} onChange={update} />}
             {activeTab === 'data' && <DataTab draft={draft} errors={fieldErrors} onChange={update} />}
           </div>
         </>

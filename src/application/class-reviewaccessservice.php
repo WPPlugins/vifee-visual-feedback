@@ -167,13 +167,20 @@ final class ReviewAccessService {
 	 * remaining call site and only re-wrapped this result.
 	 */
 	public function link_for_token( string $plain_token ): ?ReviewLink {
+		$link = $this->known_link_for_token( $plain_token );
+		return null !== $link && $link->is_active( $this->clock->now() ) ? $link : null;
+	}
+
+	/**
+	 * The link a token belongs to whatever its state, so a caller can tell an
+	 * expired or revoked link (whose mode still matters) from an unknown token.
+	 */
+	public function known_link_for_token( string $plain_token ): ?ReviewLink {
 		if ( '' === $plain_token ) {
 			return null;
 		}
 		$link = $this->links->find_by_token_hash( $this->secrets->hash( $plain_token ) );
-		return null !== $link
-			&& $link->is_active( $this->clock->now() )
-			&& $this->secrets->matches( $plain_token, $link->token_hash() ) ? $link : null;
+		return null !== $link && $this->secrets->matches( $plain_token, $link->token_hash() ) ? $link : null;
 	}
 
 	public function resolve_session( string $plain_secret ): ?Actor {

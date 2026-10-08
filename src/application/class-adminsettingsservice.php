@@ -110,6 +110,34 @@ final class AdminSettingsService {
 			}
 		}
 
+		if ( isset( $input['privacy'] ) && is_array( $input['privacy'] ) ) {
+			$section = $input['privacy'];
+			if ( array_key_exists( 'maskFields', $section ) ) {
+				$writes[ ScreenshotPrivacy::OPTION_MASK_FIELDS ] = (bool) $section['maskFields'];
+			}
+			if ( array_key_exists( 'maskText', $section ) ) {
+				$writes[ ScreenshotPrivacy::OPTION_MASK_TEXT ] = (bool) $section['maskText'];
+			}
+			if ( array_key_exists( 'autoScreenshot', $section ) ) {
+				$writes[ ScreenshotPrivacy::OPTION_AUTO ] = (bool) $section['autoScreenshot'];
+			}
+			if ( array_key_exists( 'maskSelectors', $section ) ) {
+				$value     = $section['maskSelectors'];
+				$selectors = ScreenshotPrivacy::selectors( ( $this->sanitize_textarea )( is_scalar( $value ) ? (string) $value : '' ) );
+				$too_long  = array_filter( $selectors, static fn ( string $selector ): bool => mb_strlen( $selector ) > ScreenshotPrivacy::MAX_SELECTOR_LENGTH );
+				if ( count( $selectors ) > ScreenshotPrivacy::MAX_SELECTORS || array() !== $too_long ) {
+					$errors['privacy.maskSelectors'] = sprintf(
+						/* translators: 1: maximum number of selectors, 2: maximum selector length. */
+						__( 'Enter up to %1$d selectors, each up to %2$d characters.', 'vifee-visual-feedback' ),
+						ScreenshotPrivacy::MAX_SELECTORS,
+						ScreenshotPrivacy::MAX_SELECTOR_LENGTH
+					);
+				} else {
+					$writes[ ScreenshotPrivacy::OPTION_MASK_SELECTORS ] = implode( "\n", $selectors );
+				}
+			}
+		}
+
 		if ( ! empty( $errors ) ) {
 			return array(
 				'view'   => $this->view(),
@@ -138,6 +166,12 @@ final class AdminSettingsService {
 				'mode'         => $this->stored_mode(),
 				'recipients'   => (string) ( $this->get_option )( NotificationDispatcher::OPTION_RECIPIENTS, '' ),
 				'guestReplies' => (bool) ( $this->get_option )( NotificationDispatcher::OPTION_GUEST, false ),
+			),
+			'privacy'       => array(
+				'maskFields'     => (bool) ( $this->get_option )( ScreenshotPrivacy::OPTION_MASK_FIELDS, true ),
+				'maskText'       => (bool) ( $this->get_option )( ScreenshotPrivacy::OPTION_MASK_TEXT, false ),
+				'maskSelectors'  => (string) ( $this->get_option )( ScreenshotPrivacy::OPTION_MASK_SELECTORS, '' ),
+				'autoScreenshot' => (bool) ( $this->get_option )( ScreenshotPrivacy::OPTION_AUTO, true ),
 			),
 		);
 	}

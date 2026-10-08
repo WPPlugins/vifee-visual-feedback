@@ -11,7 +11,7 @@ use InvalidArgumentException;
 use Vifee\Application\UnsupportedEnvironmentException;
 use Vifee\Domain\NormalizedImage;
 
-final class ImageNormalizer {
+final class ImageNormalizer implements AttachmentContent {
 	private const MAX_BYTES = 10485760;
 	// A decoded truecolor GD buffer costs ~4 bytes per pixel PLUS the encoded
 	// source and destination buffers. 12M px ≈ 48 MB of working memory — the

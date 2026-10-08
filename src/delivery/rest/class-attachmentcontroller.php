@@ -23,7 +23,8 @@ final class AttachmentController {
 		private readonly RequestActorResolver $actors,
 		private readonly AttachmentPresenter $presenter,
 		private readonly GuestAccessGuard $guests,
-		private readonly FeedbackService $feedbacks
+		private readonly FeedbackService $feedbacks,
+		private readonly array $extension_sources = array()
 	) {}
 
 	public function register(): void {
@@ -91,7 +92,7 @@ final class AttachmentController {
 				$actor,
 				$bytes,
 				'' !== $filename ? $filename : 'screenshot',
-				'' !== $source ? AttachmentSource::from_string( $source ) : AttachmentSource::viewport()
+				'' !== $source ? AttachmentSource::from_string( $source, $this->extension_sources ) : AttachmentSource::viewport()
 			);
 			return $this->success( $this->presenter->present( $attachment ), 201 );
 		} catch ( Throwable $error ) {

@@ -18,6 +18,11 @@ function serializeChildren(parent: Node): string {
   return out;
 }
 
+// Bold pressed on a collapsed caret leaves an empty element; markers around nothing would show as literal asterisks.
+function wrap(marker: string, inner: string): string {
+  return inner.trim() === '' ? inner : marker + inner + marker;
+}
+
 function serializeInline(node: Node): string {
   if (node.nodeType === TEXT_NODE) {
     return node.nodeValue ?? '';
@@ -31,12 +36,12 @@ function serializeInline(node: Node): string {
       return '\n';
     case 'STRONG':
     case 'B':
-      return `**${serializeChildren(el)}**`;
+      return wrap('**', serializeChildren(el));
     case 'EM':
     case 'I':
-      return `*${serializeChildren(el)}*`;
+      return wrap('*', serializeChildren(el));
     case 'CODE':
-      return `\`${serializeChildren(el)}\``;
+      return wrap('`', serializeChildren(el));
     case 'A': {
       const inner = serializeChildren(el);
       const href = el.getAttribute('href');

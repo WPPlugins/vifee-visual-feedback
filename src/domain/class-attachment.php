@@ -23,6 +23,8 @@ final class Attachment {
 
 	public function uuid(): Uuid {
 		return $this->uuid; }
+	public function is_image(): bool {
+		return str_starts_with( $this->mime_type, 'image/' ); }
 	public function owner_identity(): string {
 		return $this->owner_identity; }
 	public function state(): string {

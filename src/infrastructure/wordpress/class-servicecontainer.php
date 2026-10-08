@@ -13,6 +13,8 @@ use Vifee\Application\BootstrapService;
 use Vifee\Application\BulkFeedbackPurgeService;
 use Vifee\Application\AttachmentService;
 use Vifee\Application\ExportService;
+use Vifee\Application\AttachmentContent;
+use Vifee\Application\AttachmentSources;
 use Vifee\Application\ImageNormalizer;
 use Vifee\Application\FeedbackAuthorization;
 use Vifee\Application\FeedbackService;
@@ -218,18 +220,28 @@ final class ServiceContainer {
 		$reply_repository      = $domain['reply_repository'];
 		$feedback              = $domain['feedback'];
 		$replies               = $domain['replies'];
-		$attachment_service    = new AttachmentService(
+		/**
+		 * Filters attachment sources added by add-ons, next to the built-in
+		 * viewport, region and file. Each entry is
+		 * `source => array( 'capability' => string, 'content' => AttachmentContent )`;
+		 * the capability gates the upload like the built-in ones do.
+		 *
+		 * @param array<string, array{capability: string, content: AttachmentContent}> $sources
+		 */
+		$attachment_sources = AttachmentSources::from_filter( apply_filters( 'vifee_attachment_sources', array() ) );
+		$attachment_service = new AttachmentService(
 			$attachment_repository,
 			$this->storage(),
 			new ImageNormalizer(),
 			$uuids,
 			new WpRateLimiter(),
-			$features
+			$features,
+			$attachment_sources
 		);
-		$guests                = new GuestAccessGuard( $review );
-		$controllers           = array(
+		$guests             = new GuestAccessGuard( $review );
+		$controllers        = array(
 			new ReviewController( $review, $schemas ),
-			new AttachmentController( $attachment_service, $actors, new AttachmentPresenter(), $guests, $feedback ),
+			new AttachmentController( $attachment_service, $actors, new AttachmentPresenter(), $guests, $feedback, $attachment_sources->capabilities() ),
 			new FeedbackController( $feedback, $actors, new FeedbackPresenter( $attachment_repository, new AttachmentPresenter(), $reply_repository, $guests ), $schemas, $guests ),
 			new ReplyController( $replies, $actors, new ReplyPresenter( $attachment_repository, new AttachmentPresenter() ), $schemas, $feedback, $guests ),
 			new BootstrapController( new BootstrapService( $features, $this->workflow() ), $actors, $review ),

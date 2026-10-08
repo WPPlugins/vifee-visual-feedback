@@ -26,7 +26,8 @@ final class AttachmentService {
 		private readonly ImageNormalizer $normalizer,
 		private readonly UuidGenerator $uuids,
 		private readonly RateLimiter $rate_limiter,
-		private readonly FeaturePolicy $features
+		private readonly FeaturePolicy $features,
+		private readonly AttachmentSources $sources
 	) {}
 
 	/**
@@ -42,7 +43,11 @@ final class AttachmentService {
 		if ( self::MAX_PENDING <= $this->attachments->count_temporary_for( $actor ) ) {
 			throw new RateLimitException( __( 'Too many unsent attachments. Send or remove some first.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		$image       = $this->normalizer->normalize( $bytes );
+		$content = $source->is_image() ? $this->normalizer : ( $this->sources->contents()[ $source->value() ] ?? null );
+		if ( null === $content ) {
+			throw new \InvalidArgumentException( __( 'Unsupported attachment source.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		$image       = $content->normalize( $bytes );
 		$uuid        = $this->uuids->generate();
 		$storage_key = $this->uuids->generate()->value();
 		$this->storage->put( $storage_key, $image->bytes() );

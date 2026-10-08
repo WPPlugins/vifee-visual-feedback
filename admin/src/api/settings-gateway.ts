@@ -7,11 +7,13 @@ export type NotificationMode = 'immediate' | 'daily' | 'smart' | 'off';
 export interface AdminSettingsView {
   general: { deleteDataOnUninstall: boolean };
   notifications: { mode: NotificationMode; recipients: string; guestReplies: boolean };
+  privacy: { maskFields: boolean; maskText: boolean; maskSelectors: string; autoScreenshot: boolean };
 }
 
 export type AdminSettingsPatch = {
   general?: { deleteDataOnUninstall?: boolean };
   notifications?: { mode?: NotificationMode; recipients?: string; guestReplies?: boolean };
+  privacy?: Partial<AdminSettingsView['privacy']>;
 };
 
 /**

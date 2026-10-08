@@ -94,7 +94,7 @@ final class RouteSchemas {
 				),
 				'attachmentUuids' => array(
 					'type'        => 'array',
-					'maxItems'    => 3,
+					'maxItems'    => 4,
 					'uniqueItems' => true,
 					'items'       => $this->uuid(),
 				),

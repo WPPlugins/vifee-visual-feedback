@@ -4,6 +4,7 @@ import type { FeedbackDetail } from '../../api/detail-gateway';
 import { createReply, fetchFeedbackDetail } from '../../api/detail-gateway';
 import { Button } from '../../components/ui/button';
 import { getDetailDrawerFields, getDetailDrawerSections } from './detail-drawer-extensions';
+import { imageAttachments } from './image-attachments';
 import { formatDue, issueTypeLabel, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusLabel, userName } from '../../lib/labels';
 import { canTriage } from '../../lib/access';
 import { useFocusTrap } from '../../lib/use-focus-trap';
@@ -122,7 +123,7 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
 
             <section className="vifee-detail__section">
               <h3>{__('Images', 'vifee-visual-feedback')}</h3>
-              <AttachmentGrid items={detail.attachments} empty={__('No images attached to this feedback.', 'vifee-visual-feedback')} />
+              <AttachmentGrid items={imageAttachments(detail.attachments)} empty={__('No images attached to this feedback.', 'vifee-visual-feedback')} />
             </section>
 
             {getDetailDrawerSections(item, detail).map((section) => (

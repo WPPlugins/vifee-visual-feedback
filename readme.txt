@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,10 @@ Go to **Vifee → Settings** to opt in to deleting all Vifee feedback, attachmen
 
 This plugin supports the WordPress Tools → Export/Erase Personal Data screens. They find guest reviewers by the email they left and signed-in authors by their WordPress account, and cover the profile, submitted feedback, replies and attachments. Erasure replaces the person's text with a removal notice, clears browser details, deletes their screenshots and ends their review sessions.
 
+Screenshots hide personal data before they leave the reviewer's browser, so nobody has to remember to cover it. Passwords and elements with the `data-vifee-mask` attribute are always hidden; values typed into form fields are hidden by default. On **Vifee → Settings → Privacy** you can list more elements to hide by CSS selector, or hide all page text. The reviewer can cover anything else with the Hide area tool, which paints a solid block into the image: only the finished image is uploaded, never the original.
+
+By default each new comment gets a screenshot of the visible part of the page, taken when the reviewer places the pin, with the pin painted on it. The reviewer sees it under the comment and can remove it before sending; it is masked exactly like a screenshot taken by hand. Switch it off on **Vifee → Settings → Privacy**.
+
 Screenshots are stored under random file names in a private uploads subdirectory protected by `.htaccess` / `web.config`. On servers that ignore those files (nginx) the random names keep them unguessable; to keep them out of the web root entirely, define `VIFEE_PRIVATE_DIR` in `wp-config.php` with a directory outside it.
 
 == Installation ==
@@ -91,7 +95,7 @@ No. Feedback, screenshots and reviewer data are stored in your own database and 
 
 = Who can see feedback? =
 
-Only WordPress users with the `manage_vifee_feedback` capability (administrators, by default) and guests who used a valid, unexpired review link can see and submit feedback. The review widget is never shown to ordinary site visitors. Archived feedback is visible only in the admin panel, never in the widget.
+Only WordPress users with the `manage_vifee_feedback` capability (administrators, by default) and guests who used a valid, unexpired review link can see and submit feedback. The review widget is never shown to ordinary site visitors. The one exception: a page opened with a `?vifee_token=` that is unknown, expired or switched off shows a small "This review link no longer works" notice instead of the comment form, and that page view skips page caching. The notice reveals nothing about the site or its feedback and looks the same for an unknown and a dead link. Clean-mode links never show it. Archived feedback is visible only in the admin panel, never in the widget.
 
 Note for agencies serving multiple clients on one installation: reviewers authenticated through any valid review link share ONE feedback space per site - a reviewer for Client A can read threads opened for Client B. Scope installations (or use WordPress multisite) accordingly.
 
@@ -105,7 +109,7 @@ Yes: the GD extension (for screenshot processing) and the Fileinfo extension (fo
 
 = Does Vifee work on WordPress multisite networks? =
 
-Vifee is activated and configured per site, not network-wide. Activating it on one site in a network does not affect any other site, and network-activating it does not automatically set up a new site added to the network afterward - activate it individually on each site where you want it.
+Yes. Every site keeps its own feedback, review links and settings. Activate Vifee on single sites or network-wide: activating it on one site does not affect any other, and network-activating it sets up every site of the network, including sites added later (on their first request).
 
 == Screenshots ==
 
@@ -115,6 +119,28 @@ Vifee is activated and configured per site, not network-wide. Activating it on o
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.3.0 =
+
+* [Feature] Every new comment gets a screenshot of the visible part of the page, taken as the pin is placed, with the pin painted on it. It appears under the comment, where the reviewer can remove it before sending, and is masked like any other screenshot. Switch it off on **Settings → Privacy**.
+* [Feature] Overlapping pins merge into one marker that lists its comments, and pins show when an item is done.
+* [Changed] Pins on the page are plain circles in the colour of their priority.
+* [Changed] The review link greeting no longer covers the page: a reviewer can look around first and gives a name only when adding a comment. A review link that is unknown, expired or switched off says "This review link no longer works" instead of showing nothing.
+* [Changed] On desktop the comment form opens beside its pin, and a temporary pin marks the spot while the comment is written. A sent comment is confirmed, and one lost to a dropped connection can be sent again.
+* [Changed] Comments and replies share one editor, with the formatting toolbar always at hand.
+* [Changed] Area selection finishes when the mouse or finger is released and can be cleared; thumbnails are framed on the pin.
+* [Changed] The sidebar no longer blocks the page, the open comment in it is clearly outlined, text on brand-coloured buttons stays readable whatever the colour, and on phones every control is at least 44 px and text at least 11 px.
+* [Changed] Status and priority labels in the admin panel have more contrast.
+* [Changed] For add-ons: feedback takes three images and one other attachment registered through `vifee_attachment_sources`, and `vifee_bootstrap_data` receives the review link. Replies take images only.
+* [Fixed] A cancelled comment no longer carries its screenshots over to the next pin.
+* [Fixed] Pressing bold, italic or code with nothing selected no longer leaves stray asterisks or backticks in the admin panel.
+* [Fixed] Keyboard pin placement skips the pins already on the page.
+
+= 1.2.0 =
+
+* [Feature] Screenshots hide personal data before they leave the reviewer's browser, so nobody has to remember to cover it. Values typed into form fields are hidden by default; passwords and elements with the `data-vifee-mask` attribute always are. The new **Settings → Privacy** tab adds CSS selectors for more elements to hide and an option to hide all page text.
+* [Changed] The blur tools in the screenshot editor are now Hide area tools that paint a solid block: pixelated text can be pieced back together, a solid block cannot.
+* [Fixed] Elements with the `data-vifee-mask` attribute keep their size in screenshots instead of collapsing to an empty line.
 
 = 1.1.2 =
 
