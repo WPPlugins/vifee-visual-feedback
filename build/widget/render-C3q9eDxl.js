@@ -125,50 +125,59 @@ var v = [
 		label: n("Idea", "vifee-visual-feedback"),
 		color: "#a16207"
 	}
-], x = v, S = y, C = b, w = !0;
-function T(e) {
-	x = e.statuses?.length ? e.statuses : v, S = e.priorities?.length ? e.priorities : y, C = e.issueTypes?.length ? e.issueTypes : b, w = e.actor?.isManager ?? !0;
-}
-function E() {
-	return x;
-}
-function ee() {
-	return S;
-}
-function te() {
-	return C;
+], x = v, S = y, C = b, w = !0, T = null;
+function E(e) {
+	x = e.statuses?.length ? e.statuses : v, S = e.priorities?.length ? e.priorities : y, C = e.issueTypes?.length ? e.issueTypes : b, w = e.actor?.isManager ?? !0, T = e.settableStatuses ?? null;
 }
 function D() {
-	return (C.find((e) => e.isDefault) ?? C[0]).key;
+	return x;
+}
+function ee(e) {
+	if (T === null) return w ? x.slice() : null;
+	if (T.length === 0) return null;
+	let t = T;
+	return x.filter((n) => n.key === e || t.includes(n.key)).map((e) => t.includes(e.key) ? e : {
+		...e,
+		disabled: !0
+	});
+}
+function te() {
+	return S;
 }
 function O() {
-	return (x.find((e) => e.isDefault) ?? x[0]).key;
+	return C;
 }
 function k() {
+	return (C.find((e) => e.isDefault) ?? C[0]).key;
+}
+function A() {
+	return (x.find((e) => e.isDefault) ?? x[0]).key;
+}
+function j() {
 	return (S.find((e) => e.isDefault) ?? S[0]).key;
 }
-function A(e) {
+function M(e) {
 	let t = C.find((t) => t.key === e)?.color;
 	if (!(!t || !s(t))) return {
 		"--vifee-issue-type-color": t,
 		"--vifee-issue-type-ink": f(t, m(t))
 	};
 }
-function j(e) {
+function N(e) {
 	return x.find((t) => t.key === e)?.label ?? e;
 }
-function M(e) {
+function P(e) {
 	return S.find((t) => t.key === e)?.label ?? e;
 }
-function N(e) {
+function F(e) {
 	return C.find((t) => t.key === e)?.label ?? e;
 }
-function P() {
+function I() {
 	return w;
 }
 //#endregion
 //#region src/ui/icon-button.tsx
-function F({ label: n, icon: r, class: i = "", ...a }) {
+function L({ label: n, icon: r, class: i = "", ...a }) {
 	return /* @__PURE__ */ e("button", {
 		...a,
 		type: a.type ?? "button",
@@ -180,7 +189,7 @@ function F({ label: n, icon: r, class: i = "", ...a }) {
 }
 //#endregion
 //#region src/anchors/legacy-anchor.ts
-var I = [
+var R = [
 	"data-testid",
 	"data-cy",
 	"data-test",
@@ -188,12 +197,12 @@ var I = [
 	"data-block",
 	"id"
 ];
-function L(e, t) {
+function z(e, t) {
 	let n = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0, 1), r = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0, 1), i = Math.max(0, e + window.scrollX), a = Math.max(0, t + window.scrollY), o = document.elementFromPoint(e, t), s = {
-		xPct: Y(i / n * 100),
-		yPct: Y(a / r * 100)
+		xPct: Z(i / n * 100),
+		yPct: Z(a / r * 100)
 	};
-	if (!o || o === document.body || o === document.documentElement || B(o)) return {
+	if (!o || o === document.body || o === document.documentElement || H(o)) return {
 		...s,
 		elementSelector: null,
 		elementXPath: null,
@@ -209,14 +218,14 @@ function L(e, t) {
 		elementYOffset: null
 	} : {
 		...s,
-		elementSelector: z(o),
-		elementXPath: ne(o),
-		elementXOffset: J((e - c.left) / c.width),
-		elementYOffset: J((t - c.top) / c.height)
+		elementSelector: V(o),
+		elementXPath: W(o),
+		elementXOffset: X((e - c.left) / c.width),
+		elementYOffset: X((t - c.top) / c.height)
 	};
 }
-function R(e) {
-	let t = U(e.elementSelector), n = t ? null : W(e.elementXPath), r = t ?? n;
+function B(e) {
+	let t = G(e.elementSelector), n = t ? null : K(e.elementXPath), r = t ?? n;
 	if (r && e.elementXOffset !== null && e.elementYOffset !== null) {
 		let n = r.getBoundingClientRect();
 		if (n.width > 0 && n.height > 0) return {
@@ -234,37 +243,37 @@ function R(e) {
 		strategy: "document"
 	};
 }
-function z(e) {
-	if (!e || B(e)) return null;
-	let t = V(e);
+function V(e) {
+	if (!e || H(e)) return null;
+	let t = U(e);
 	if (t) return t;
 	let n = [], r = e;
 	for (; r && r !== document.body;) {
-		let e = V(r);
-		n.unshift(e ?? H(r));
+		let e = U(r);
+		n.unshift(e ?? ne(r));
 		let t = n.join(" > ");
-		if (G(t).length === 1) return t;
+		if (q(t).length === 1) return t;
 		if (e) break;
 		r = r.parentElement;
 	}
 	return n.join(" > ") || "body";
 }
-function B(e) {
+function H(e) {
 	let t = e.getRootNode();
 	return t instanceof ShadowRoot && (t.host.id === "vifee-widget-root" || t.host.hasAttribute("data-vifee-owned")) ? !0 : !!e.closest("#vifee-widget-root, [data-vifee-owned=\"true\"]");
 }
-function V(e) {
-	for (let t of I) {
+function U(e) {
+	for (let t of R) {
 		let n = e.getAttribute(t);
-		if (n) return t === "id" ? `#${K(n)}` : `${e.tagName.toLowerCase()}[${t}="${q(n)}"]`;
+		if (n) return t === "id" ? `#${J(n)}` : `${e.tagName.toLowerCase()}[${t}="${Y(n)}"]`;
 	}
 	return null;
 }
-function H(e) {
+function ne(e) {
 	let t = e.tagName.toLowerCase(), n = e.parentElement ? Array.from(e.parentElement.children).filter((t) => t.tagName === e.tagName) : [];
 	return n.length <= 1 ? t : `${t}:nth-of-type(${n.indexOf(e) + 1})`;
 }
-function ne(e) {
+function W(e) {
 	let t = [], n = e;
 	for (; n;) {
 		let e = 1, r = n.previousElementSibling;
@@ -273,7 +282,7 @@ function ne(e) {
 	}
 	return `/${t.join("/")}`;
 }
-function U(e) {
+function G(e) {
 	if (!e) return null;
 	try {
 		return document.querySelector(e);
@@ -281,7 +290,7 @@ function U(e) {
 		return null;
 	}
 }
-function W(e) {
+function K(e) {
 	if (!e) return null;
 	try {
 		let t = document.evaluate(e, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
@@ -290,44 +299,44 @@ function W(e) {
 		return null;
 	}
 }
-function G(e) {
+function q(e) {
 	try {
 		return Array.from(document.querySelectorAll(e));
 	} catch {
 		return [];
 	}
 }
-function K(e) {
+function J(e) {
 	let t = globalThis.CSS?.escape;
 	return t ? t(e) : e.replace(/[^a-zA-Z0-9_-]/g, "\\$&");
 }
-function q(e) {
+function Y(e) {
 	return e.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
 }
-function J(e) {
+function X(e) {
 	return Math.min(1, Math.max(0, e));
 }
-function Y(e) {
+function Z(e) {
 	return Math.min(100, Math.max(0, e));
 }
 //#endregion
 //#region src/shared/markdown/render.ts
-var X = /^```[^\n]*\n([\s\S]*?)^```$/gm, Z = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, re = /\*\*([^*\n]+)\*\*/g, ie = /\*([^*\n]+)\*/g, ae = /`([^`\n]+)`/g, oe = /^- (.*)$/, se = /^\d+\. (.*)$/, Q = /^\u0000(\d+)\u0000$/, ce = /\x01(\d+)\x01/g;
+var re = /^```[^\n]*\n([\s\S]*?)^```$/gm, ie = /\[([^[\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, ae = /@\[([^[\]\n]+)\]\(mention:([A-Za-z0-9-]{1,64})\)/g, oe = /\*\*([^*\n]+)\*\*/g, se = /\*([^*\n]+)\*/g, Q = /`([^`\n]+)`/g, ce = /^- (.*)$/, le = /^\d+\. (.*)$/, ue = /^\u0000(\d+)\u0000$/, de = /\x01(\d+)\x01/g;
 function $(e) {
 	return e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function le(e) {
-	let t = e.replace(/\r\n/g, "\n"), n = [], r = t.replace(X, (e, t) => {
+function fe(e) {
+	let t = e.replace(/\r\n/g, "\n"), n = [], r = t.replace(re, (e, t) => {
 		let r = t.endsWith("\n") ? t.slice(0, -1) : t, i = `\u0000${n.length}\u0000`;
 		return n.push(`<pre><code>${$(r)}</code></pre>`), `\n${i}\n`;
 	});
-	r = $(r);
+	r = $(r), r = r.replace(ae, "<span class=\"vifee-mention\" data-mention-id=\"$2\">@$1</span>");
 	let i = [];
-	r = r.replace(Z, (e, t, n) => {
+	r = r.replace(ie, (e, t, n) => {
 		if (/["']/.test(n)) return e;
 		let r = `\x01${i.length}\x01`;
 		return i.push(n), `<a href="${r}" rel="nofollow noopener">${t}</a>`;
-	}), r = r.replace(re, "<strong>$1</strong>"), r = r.replace(ie, "<em>$1</em>"), r = r.replace(ae, "<code>$1</code>"), r = r.replace(ce, (e, t) => i[Number(t)]);
+	}), r = r.replace(oe, "<strong>$1</strong>"), r = r.replace(se, "<em>$1</em>"), r = r.replace(Q, "<code>$1</code>"), r = r.replace(de, (e, t) => i[Number(t)]);
 	let a = [], o = null, s = [], c = () => {
 		s.length > 0 && (a.push(`<p>${s.join("<br>")}</p>`), s = []);
 	}, l = () => {
@@ -339,12 +348,12 @@ function le(e) {
 			c(), l();
 			continue;
 		}
-		let r = Q.exec(t);
+		let r = ue.exec(t);
 		if (r) {
 			c(), l(), a.push(n[Number(r[1])]);
 			continue;
 		}
-		let i = oe.exec(t);
+		let i = ce.exec(t);
 		if (i) {
 			c(), (!o || o.tag !== "ul") && (l(), o = {
 				tag: "ul",
@@ -352,7 +361,7 @@ function le(e) {
 			}), o.items.push(i[1]);
 			continue;
 		}
-		let u = se.exec(t);
+		let u = le.exec(t);
 		if (u) {
 			c(), (!o || o.tag !== "ol") && (l(), o = {
 				tag: "ol",
@@ -365,4 +374,4 @@ function le(e) {
 	return c(), l(), a.join("");
 }
 //#endregion
-export { E as _, F as a, i as b, O as c, N as d, A as f, ee as g, te as h, R as i, T as l, j as m, L as n, D as o, M as p, B as r, k as s, le as t, P as u, a as v, o as y };
+export { te as _, L as a, o as b, A as c, F as d, M as f, O as g, N as h, B as i, E as l, ee as m, z as n, k as o, P as p, H as r, j as s, fe as t, I as u, D as v, i as x, a as y };

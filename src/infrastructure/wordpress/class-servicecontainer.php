@@ -374,7 +374,16 @@ final class ServiceContainer {
 			$transactions,
 			$secrets,
 			$attachment_repository,
-			$activity_writer
+			$activity_writer,
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() ),
+			/**
+			 * Filters which mentioned WordPress user ids a reply may keep; the rest
+			 * become plain text. Nobody is mentionable without an add-on.
+			 *
+			 * @param list<string> $ids    Ids found in `@[Label](mention:ID)` tokens.
+			 * @param Actor        $author Author of the reply.
+			 */
+			static fn ( array $ids, Actor $author ): array => (array) apply_filters( 'vifee_allowed_mentions', array(), $ids, $author )
 		);
 
 		$this->domain_services = array(

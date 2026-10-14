@@ -75,6 +75,7 @@ class ComposerStaticInitfa0ad17fa58e97161034c8d42a88cf80
         'Vifee\\Domain\\FeedbackDraft' => __DIR__ . '/../..' . '/src/domain/class-feedbackdraft.php',
         'Vifee\\Domain\\FeedbackQuery' => __DIR__ . '/../..' . '/src/domain/class-feedbackquery.php',
         'Vifee\\Domain\\Mailer' => __DIR__ . '/../..' . '/src/domain/interface-mailer.php',
+        'Vifee\\Domain\\Mentions' => __DIR__ . '/../..' . '/src/domain/class-mentions.php',
         'Vifee\\Domain\\NormalizedImage' => __DIR__ . '/../..' . '/src/domain/class-normalizedimage.php',
         'Vifee\\Domain\\PageIdentity' => __DIR__ . '/../..' . '/src/domain/class-pageidentity.php',
         'Vifee\\Domain\\PlainReviewToken' => __DIR__ . '/../..' . '/src/domain/class-plainreviewtoken.php',

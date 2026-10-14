@@ -140,6 +140,16 @@ final class RouteSchemas {
 		);
 	}
 
+	public function update_reply(): array {
+		$content = $this->create_reply()['properties']['content'];
+		return array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'required'             => array( 'content' ),
+			'properties'           => array( 'content' => $content ),
+		);
+	}
+
 	public function create_reply(): array {
 		return array(
 			'type'                 => 'object',

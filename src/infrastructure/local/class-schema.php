@@ -77,6 +77,7 @@ final class Schema {
 			idempotency_hash char(64) NOT NULL,
 			created_at_utc datetime NOT NULL,
 			updated_at_utc datetime NOT NULL,
+			edited_at_utc datetime NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY uuid (uuid),
 			UNIQUE KEY actor_idempotency (author_reviewer_id,idempotency_hash),

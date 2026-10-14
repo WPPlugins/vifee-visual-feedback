@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDetailDrawerFields, getDetailDrawerSections } from './detail-drawer-extensions';
+import { getDetailDrawerFields, getDetailDrawerSections, getMentionProvider } from './detail-drawer-extensions';
 import type { AdminFeedback } from '../../api/admin-gateway';
 import type { FeedbackDetail } from '../../api/detail-gateway';
 
@@ -44,5 +44,21 @@ describe('getDetailDrawerFields', () => {
 
     expect(getDetailDrawerFields(item)).toBe(fields);
     expect(window.wp.hooks.applyFilters).toHaveBeenCalledWith('vifee_detail_drawer_fields', [], item);
+  });
+});
+
+describe('getMentionProvider', () => {
+  it('is null until an add-on hooks vifee_mention_provider', () => {
+    window.wp.hooks = { applyFilters: (_name: string, value: unknown) => value };
+
+    expect(getMentionProvider()).toBeNull();
+  });
+
+  it('returns the hooked provider', () => {
+    const provider = vi.fn();
+    window.wp.hooks = { applyFilters: vi.fn().mockReturnValue(provider) };
+
+    expect(getMentionProvider()).toBe(provider);
+    expect(window.wp.hooks.applyFilters).toHaveBeenCalledWith('vifee_mention_provider', null);
   });
 });

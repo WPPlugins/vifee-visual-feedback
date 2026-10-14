@@ -1,7 +1,7 @@
 import { n as e, o as t, t as n } from "./icons-DOUpQQtC.js";
-import { a as r, i, o as a, t as o } from "./hooks.module-BG45p6Fk.js";
+import { i as r, o as i, s as a, t as o } from "./hooks.module-D3JSSoiJ.js";
 import { i as s, t as c } from "./i18n-BqCdTz5j.js";
-import { _ as l, a as u, g as d, h as f, m as p, u as m } from "./render-DPWocDg7.js";
+import { _ as l, a as u, g as d, h as f, m as p, v as m } from "./render-C3q9eDxl.js";
 //#region src/ui/use-focus-trap.ts
 var h = "a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
 function g(e) {
@@ -10,8 +10,8 @@ function g(e) {
 function _(e, t = !0) {
 	let n = o(null), s = o(e);
 	s.current = e;
-	let [c, l] = i(null), u = a((e) => l(e), []);
-	return r(() => {
+	let [c, l] = r(null), u = a((e) => l(e), []);
+	return i(() => {
 		if (!c) return;
 		let e = c.getRootNode();
 		n.current = e.activeElement instanceof HTMLElement ? e.activeElement : null, (g(c)[0] ?? c).focus();
@@ -38,14 +38,14 @@ function _(e, t = !0) {
 }
 //#endregion
 //#region src/features/screenshot/attachment-gallery.tsx
-function v({ attachments: n, gateway: r, pin: a }) {
-	let [o, s] = i(null), l = n.filter((e) => e.mimeType.startsWith("image/"));
+function v({ attachments: n, gateway: i, pin: a }) {
+	let [o, s] = r(null), l = n.filter((e) => e.mimeType.startsWith("image/"));
 	return l.length === 0 ? null : /* @__PURE__ */ e(t, { children: [/* @__PURE__ */ e("ul", {
 		class: "vifee-attachment-gallery",
 		"aria-label": c("Screenshots", "vifee-visual-feedback"),
 		children: l.map((t, n) => /* @__PURE__ */ e(y, {
 			attachment: t,
-			gateway: r,
+			gateway: i,
 			onOpen: s,
 			focus: n === 0 ? a : void 0
 		}, t.uuid))
@@ -78,8 +78,8 @@ function v({ attachments: n, gateway: r, pin: a }) {
 	})] });
 }
 function y({ attachment: t, gateway: n, onOpen: a, focus: o }) {
-	let s = t.downloadUrl.startsWith("blob:") ? t.downloadUrl : null, [l, u] = i(s);
-	return r(() => {
+	let s = t.downloadUrl.startsWith("blob:") ? t.downloadUrl : null, [l, u] = r(s);
+	return i(() => {
 		if (s) return;
 		let e = !0, r = null;
 		return n.downloadAttachment(t.uuid).then((t) => {
@@ -113,7 +113,7 @@ function x(e) {
 }
 //#endregion
 //#region src/features/comments/workflow-selects.tsx
-function S({ value: t, disabled: n, onChange: r }) {
+function S({ value: t, disabled: n, options: r = m(), onChange: i }) {
 	return /* @__PURE__ */ e("label", {
 		class: "vifee-workflow-select",
 		children: [/* @__PURE__ */ e("span", {
@@ -123,21 +123,24 @@ function S({ value: t, disabled: n, onChange: r }) {
 			"aria-label": c("Status", "vifee-visual-feedback"),
 			value: t,
 			disabled: n,
-			onChange: (e) => r(e.currentTarget.value),
-			children: l().map((t) => /* @__PURE__ */ e("option", {
+			onChange: (e) => i(e.currentTarget.value),
+			children: r.map((t) => /* @__PURE__ */ e("option", {
 				value: t.key,
+				disabled: t.disabled,
 				children: t.label
 			}, t.key))
 		})]
 	});
 }
 function C({ feedback: t, busy: a, onChange: o }) {
-	let [s, l] = i(!1);
-	return r(() => {
+	let [s, l] = r(!1);
+	i(() => {
 		if (!s) return;
 		let e = window.setTimeout(() => l(!1), 2e3);
 		return () => window.clearTimeout(e);
-	}, [s]), m() && t.permissions?.canChangeStatus ? /* @__PURE__ */ e("span", {
+	}, [s]);
+	let u = p(t.status);
+	return t.permissions?.canChangeStatus && u ? /* @__PURE__ */ e("span", {
 		class: "vifee-status-control",
 		children: [
 			/* @__PURE__ */ e("span", {
@@ -146,6 +149,7 @@ function C({ feedback: t, busy: a, onChange: o }) {
 			}),
 			/* @__PURE__ */ e(S, {
 				value: t.status,
+				options: u,
 				disabled: a,
 				onChange: async (e) => {
 					l(!1), await o(e) && l(!0);
@@ -162,7 +166,7 @@ function C({ feedback: t, busy: a, onChange: o }) {
 		children: [t.status === "resolved" && /* @__PURE__ */ e(n, {
 			name: "check",
 			size: 12
-		}), p(t.status)]
+		}), f(t.status)]
 	});
 }
 function w({ value: t, disabled: n, onChange: r }) {
@@ -176,7 +180,7 @@ function w({ value: t, disabled: n, onChange: r }) {
 			value: t,
 			disabled: n,
 			onChange: (e) => r(e.currentTarget.value),
-			children: d().map((t) => /* @__PURE__ */ e("option", {
+			children: l().map((t) => /* @__PURE__ */ e("option", {
 				value: t.key,
 				children: t.label
 			}, t.key))
@@ -194,7 +198,7 @@ function T({ value: t, disabled: n, onChange: r }) {
 			value: t,
 			disabled: n,
 			onChange: (e) => r(e.currentTarget.value),
-			children: f().map((t) => /* @__PURE__ */ e("option", {
+			children: d().map((t) => /* @__PURE__ */ e("option", {
 				value: t.key,
 				children: t.label
 			}, t.key))

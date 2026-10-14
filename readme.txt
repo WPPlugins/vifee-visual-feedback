@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,15 @@ Yes. Every site keeps its own feedback, review links and settings. Activate Vife
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.4.0 =
+
+* [Feature] Replies can be edited by their author and deleted by the author or a manager in the widget. An edited reply is marked "edited"; a deleted one leaves an entry in the item's history.
+* [Feature] For add-ons: `@` mentions in replies. Without an add-on that allows them (`vifee_allowed_mentions`), a mention is saved as plain text. A mentioned person gets an e-mail, and the reply field in the admin panel suggests people from `vifee_mention_provider` as you type `@`.
+* [Changed] JavaScript errors attached to feedback have tokens, passwords and keys removed before they leave the reviewer's browser.
+* [Fixed] On phones the comment form stays inside the screen.
+* [Fixed] Keyboard pin placement reacts to the first key press.
+* [Fixed] A comment with a long run of square brackets no longer freezes the page while it is shown.
 
 = 1.3.0 =
 

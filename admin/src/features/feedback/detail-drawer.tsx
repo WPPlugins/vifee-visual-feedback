@@ -3,12 +3,13 @@ import type { AdminFeedback } from '../../api/admin-gateway';
 import type { FeedbackDetail } from '../../api/detail-gateway';
 import { createReply, fetchFeedbackDetail } from '../../api/detail-gateway';
 import { Button } from '../../components/ui/button';
-import { getDetailDrawerFields, getDetailDrawerSections } from './detail-drawer-extensions';
+import { getDetailDrawerFields, getDetailDrawerSections, getMentionProvider } from './detail-drawer-extensions';
 import { imageAttachments } from './image-attachments';
 import { formatDue, issueTypeLabel, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusLabel, userName } from '../../lib/labels';
 import { canTriage } from '../../lib/access';
 import { useFocusTrap } from '../../lib/use-focus-trap';
 import { renderMarkdown } from '../../lib/markdown/render';
+import { insertMention, mentionAt, type MentionAt, type MentionCandidate } from '../../lib/mentions';
 import './detail-drawer.scss';
 
 export interface AssignmentChanges {
@@ -353,6 +354,7 @@ function activityLabel(value: string, payload?: Record<string, unknown>): string
       assignee_changed: __('Assignee changed', 'vifee-visual-feedback'),
       due_date_changed: __('Due date changed', 'vifee-visual-feedback'),
       reply_created: __('Reply posted', 'vifee-visual-feedback'),
+      reply_deleted: __('Reply deleted', 'vifee-visual-feedback'),
       attachment_added: __('Screenshot attached', 'vifee-visual-feedback'),
       deleted: __('Feedback deleted', 'vifee-visual-feedback'),
       archived: __('Archived', 'vifee-visual-feedback'),
@@ -385,10 +387,52 @@ function activityMeta(entry: FeedbackDetail['activity'][number]): string {
 }
 
 function ReplyForm({ uuid, onPosted }: { uuid: string; onPosted: () => void }): JSX.Element {
-  const { useState } = window.wp.element;
+  const { useEffect, useRef, useState } = window.wp.element;
   const [content, setContent] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const field = useRef<HTMLTextAreaElement | null>(null);
+  const [mention, setMention] = useState<MentionAt | null>(null);
+  const [people, setPeople] = useState<MentionCandidate[]>([]);
+  const [active, setActive] = useState(0);
+  const provider = getMentionProvider();
+  const listId = `vifee-mentions-${uuid}`;
+  const suggesting = mention !== null && people.length > 0;
+
+  useEffect(() => {
+    if (!provider || !mention) {
+      setPeople([]);
+      return;
+    }
+    let live = true;
+    const timer = window.setTimeout(() => {
+      provider(mention.query, { feedbackUuid: uuid })
+        .then((found) => {
+          if (!live) return;
+          setPeople(found.slice(0, 8));
+          setActive(0);
+        })
+        .catch(() => live && setPeople([]));
+    }, 150);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [mention?.start, mention?.query, uuid]);
+
+  const track = (target: HTMLTextAreaElement) => setMention(provider ? mentionAt(target.value, target.selectionStart) : null);
+
+  const choose = (person: MentionCandidate) => {
+    const textarea = field.current;
+    if (!textarea || !mention) return;
+    const next = insertMention(content, textarea.selectionStart, mention, person);
+    setContent(next.text);
+    setMention(null);
+    window.requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(next.caret, next.caret);
+    });
+  };
 
   const submit = () => {
     const text = content.trim();
@@ -416,19 +460,68 @@ function ReplyForm({ uuid, onPosted }: { uuid: string; onPosted: () => void }): 
         {__('Reply', 'vifee-visual-feedback')}
       </label>
       <textarea
+        ref={field}
         id={`vifee-reply-${uuid}`}
         rows={3}
         value={content}
         disabled={pending}
-        placeholder={__('Write a reply… Markdown is supported.', 'vifee-visual-feedback')}
-        onChange={(event) => setContent(event.target.value)}
+        placeholder={provider ? __('Write a reply… Markdown is supported, @ mentions a teammate.', 'vifee-visual-feedback') : __('Write a reply… Markdown is supported.', 'vifee-visual-feedback')}
+        aria-autocomplete={provider ? 'list' : undefined}
+        aria-controls={suggesting ? listId : undefined}
+        aria-expanded={provider ? suggesting : undefined}
+        aria-activedescendant={suggesting ? `${listId}-${active}` : undefined}
+        onChange={(event) => {
+          setContent(event.target.value);
+          track(event.target);
+        }}
+        onSelect={(event) => track(event.currentTarget)}
+        onBlur={() => setMention(null)}
         onKeyDown={(event) => {
+          if (suggesting) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              setActive((active + (event.key === 'ArrowDown' ? 1 : people.length - 1)) % people.length);
+              return;
+            }
+            if (event.key === 'Enter' || event.key === 'Tab') {
+              event.preventDefault();
+              choose(people[active]);
+              return;
+            }
+            if (event.key === 'Escape') {
+              // Closes the list, not the drawer.
+              event.preventDefault();
+              event.stopPropagation();
+              setMention(null);
+              return;
+            }
+          }
           if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault();
             submit();
           }
         }}
       />
+      {suggesting && (
+        <ul id={listId} className="vifee-detail__mentions" role="listbox" aria-label={__('People', 'vifee-visual-feedback')}>
+          {people.map((person, index) => (
+            <li
+              key={person.id}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === active}
+              className={index === active ? 'is-active' : undefined}
+              onMouseDown={(event) => {
+                // Keeps the focus (and the caret) in the field.
+                event.preventDefault();
+                choose(person);
+              }}
+            >
+              {person.label}
+            </li>
+          ))}
+        </ul>
+      )}
       {error && (
         <p className="vifee-detail__reply-error" role="alert">
           {error}

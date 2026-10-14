@@ -471,3 +471,38 @@
 	color: var(--vifee-danger);
 	font-size: var(--vifee-font-12);
 }
+
+.vifee-detail__mentions {
+	justify-self: stretch;
+	margin: -4px 0 0;
+	padding: 4px;
+	list-style: none;
+	max-height: 220px;
+	overflow-y: auto;
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-md);
+	background: var(--vifee-surface-0);
+}
+
+.vifee-detail__mentions li {
+	display: flex;
+	align-items: center;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 8px;
+	border-radius: var(--vifee-radius-sm);
+	cursor: pointer;
+}
+
+.vifee-detail__mentions li.is-active {
+	background: var(--vifee-brand-subtle);
+	color: var(--vifee-ink-900);
+}
+
+.vifee-md .vifee-mention {
+	padding: 0 2px;
+	border-radius: var(--vifee-radius-xs);
+	background: var(--vifee-brand-subtle);
+	color: var(--vifee-ink-900);
+	font-weight: 600;
+}

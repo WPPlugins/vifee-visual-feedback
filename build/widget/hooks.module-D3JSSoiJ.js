@@ -10,11 +10,11 @@ function m(e, t) {
 	return e >= r.__.length && r.__.push({}), r.__[e];
 }
 function h(e) {
-	return a = 1, g(O, e);
+	return a = 1, g(k, e);
 }
 function g(e, r, i) {
 	var a = m(t++, 2);
-	if (a.t = e, !a.__c && (a.__ = [i ? i(r) : O(void 0, r), function(e) {
+	if (a.t = e, !a.__c && (a.__ = [i ? i(r) : k(void 0, r), function(e) {
 		var t = a.__N ? a.__N[0] : a.__[0], n = a.t(t, e);
 		t !== n && (a.__N = [n, a.__[1]], a.__c.setState({}));
 	}], a.__c = n, !n.__f)) {
@@ -47,11 +47,11 @@ function g(e, r, i) {
 }
 function _(e, r) {
 	var i = m(t++, 3);
-	!s.__s && D(i.__H, r) && (i.__ = e, i.u = r, n.__H.__h.push(i));
+	!s.__s && O(i.__H, r) && (i.__ = e, i.u = r, n.__H.__h.push(i));
 }
 function v(e, r) {
 	var i = m(t++, 4);
-	!s.__s && D(i.__H, r) && (i.__ = e, i.u = r, n.__h.push(i));
+	!s.__s && O(i.__H, r) && (i.__ = e, i.u = r, n.__h.push(i));
 }
 function y(e) {
 	return a = 5, b(function() {
@@ -60,7 +60,7 @@ function y(e) {
 }
 function b(e, n) {
 	var r = m(t++, 7);
-	return D(r.__H, n) && (r.__ = e(), r.__H = n, r.__h = e), r.__;
+	return O(r.__H, n) && (r.__ = e(), r.__H = n, r.__h = e), r.__;
 }
 function x(e, t) {
 	return a = 8, b(function() {
@@ -68,10 +68,19 @@ function x(e, t) {
 	}, t);
 }
 function S() {
+	var e = m(t++, 11);
+	if (!e.__) {
+		for (var r = n.__v; r !== null && !r.__m && r.__ !== null;) r = r.__;
+		var i = r.__m || (r.__m = [0, 0]);
+		e.__ = "P" + i[0] + "-" + i[1]++;
+	}
+	return e.__;
+}
+function C() {
 	for (var e; e = o.shift();) {
 		var t = e.__H;
 		if (e.__P && t) try {
-			t.__h.some(T), t.__h.some(E), t.__h = [];
+			t.__h.some(E), t.__h.some(D), t.__h = [];
 		} catch (n) {
 			t.__h = [], s.__e(n, e.__v);
 		}
@@ -86,18 +95,18 @@ s.__b = function(e) {
 	var i = (n = e.__c).__H;
 	i && (r === n ? (i.__h = [], n.__h = [], i.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})) : (i.__h.some(T), i.__h.some(E), i.__h = [], t = 0)), r = n;
+	})) : (i.__h.some(E), i.__h.some(D), i.__h = [], t = 0)), r = n;
 }, s.diffed = function(e) {
 	u && u(e);
 	var t = e.__c;
-	t && t.__H && (t.__H.__h.length && (o.push(t) !== 1 && i === s.requestAnimationFrame || ((i = s.requestAnimationFrame) || w)(S)), t.__H.__.some(function(e) {
+	t && t.__H && (t.__H.__h.length && (o.push(t) !== 1 && i === s.requestAnimationFrame || ((i = s.requestAnimationFrame) || T)(C)), t.__H.__.some(function(e) {
 		e.u &&= (e.__H = e.u, void 0);
 	})), r = n = null;
 }, s.__c = function(e, t) {
 	t.some(function(e) {
 		try {
-			e.__h.some(T), e.__h = e.__h.filter(function(e) {
-				return !e.__ || E(e);
+			e.__h.some(E), e.__h = e.__h.filter(function(e) {
+				return !e.__ || D(e);
 			});
 		} catch (n) {
 			t.some(function(e) {
@@ -110,34 +119,34 @@ s.__b = function(e) {
 	var t, n = e.__c;
 	n && n.__H && (n.__H.__.some(function(e) {
 		try {
-			T(e);
+			E(e);
 		} catch (e) {
 			t = e;
 		}
 	}), n.__H = void 0, t && s.__e(t, n.__v));
 };
-var C = typeof requestAnimationFrame == "function";
-function w(e) {
-	var t, n = function() {
-		clearTimeout(r), C && cancelAnimationFrame(t), setTimeout(e);
-	}, r = setTimeout(n, 35);
-	C && (t = requestAnimationFrame(n));
-}
+var w = typeof requestAnimationFrame == "function";
 function T(e) {
+	var t, n = function() {
+		clearTimeout(r), w && cancelAnimationFrame(t), setTimeout(e);
+	}, r = setTimeout(n, 35);
+	w && (t = requestAnimationFrame(n));
+}
+function E(e) {
 	var t = n, r = e.__c;
 	typeof r == "function" && (e.__c = void 0, r()), n = t;
 }
-function E(e) {
+function D(e) {
 	var t = n;
 	e.__c = e.__(), n = t;
 }
-function D(e, t) {
+function O(e, t) {
 	return !e || e.length !== t.length || t.some(function(t, n) {
 		return t !== e[n];
 	});
 }
-function O(e, t) {
+function k(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 //#endregion
-export { _ as a, h as i, b as n, x as o, v as r, y as t };
+export { S as a, h as i, b as n, _ as o, v as r, x as s, y as t };

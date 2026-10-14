@@ -54,6 +54,10 @@ final class BootstrapService {
 			if ( str_starts_with( $feature, 'manager_' ) && ! $actor->is_manager() ) {
 				$enabled = false;
 			}
+			// Only people with an account and Vifee access mention or get mentioned; a link guest does neither.
+			if ( 'mentions' === $feature && ! $actor->is_manager() && ! $actor->is_member() ) {
+				$enabled = false;
+			}
 			$capabilities[ $feature ] = $enabled;
 		}
 

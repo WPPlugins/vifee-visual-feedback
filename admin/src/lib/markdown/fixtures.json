@@ -18,5 +18,9 @@
   { "name": "two fenced blocks split surrounding text", "md": "```\na\n```\nmid\n```\nb\n```", "html": "<pre><code>a</code></pre><p>mid</p><pre><code>b</code></pre>" },
   { "name": "double quote in url survives escaping and still links", "md": "[x](https://a.b/?q=\"y\")", "html": "<p><a href=\"https://a.b/?q=&quot;y&quot;\" rel=\"nofollow noopener\">x</a></p>" },
   { "name": "uppercase scheme stays literal text", "md": "[x](HTTPS://a.b/path)", "html": "<p>[x](HTTPS://a.b/path)</p>" },
-  { "name": "link url containing emphasis markers is not corrupted", "md": "[text](http://example.com/a**b**c)", "html": "<p><a href=\"http://example.com/a**b**c\" rel=\"nofollow noopener\">text</a></p>" }
+  { "name": "link url containing emphasis markers is not corrupted", "md": "[text](http://example.com/a**b**c)", "html": "<p><a href=\"http://example.com/a**b**c\" rel=\"nofollow noopener\">text</a></p>" },
+  { "name": "mention token renders as a highlighted name", "md": "Hi @[Ann Lee](mention:7f3c2a90-1b2c-4d5e-8f90-123456789abc)", "html": "<p>Hi <span class=\"vifee-mention\" data-mention-id=\"7f3c2a90-1b2c-4d5e-8f90-123456789abc\">@Ann Lee</span></p>" },
+  { "name": "mention label markup is escaped", "md": "@[<img src=x onerror=alert(1)>](mention:42)", "html": "<p><span class=\"vifee-mention\" data-mention-id=\"42\">@&lt;img src=x onerror=alert(1)&gt;</span></p>" },
+  { "name": "mention with a quote in the id stays text", "md": "@[A](mention:\"x)", "html": "<p>@[A](mention:&quot;x)</p>" },
+  { "name": "label with ]( is not a mention nor a link", "md": "@[a](b](mention:42)", "html": "<p>@[a](b](mention:42)</p>" }
 ]

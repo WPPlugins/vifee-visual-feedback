@@ -1,4 +1,5 @@
 import type { AdminFeedback } from '../../api/admin-gateway';
+import type { MentionProvider } from '../../lib/mentions';
 import type { FeedbackDetail } from '../../api/detail-gateway';
 
 export interface DetailDrawerSection {
@@ -25,4 +26,9 @@ export interface DetailDrawerField {
 /** Extra rows for the drawer's key–value list, e.g. PRO's revision round. */
 export function getDetailDrawerFields(item: AdminFeedback): DetailDrawerField[] {
   return window.wp.hooks.applyFilters('vifee_detail_drawer_fields', [], item) as DetailDrawerField[];
+}
+
+/** PRO's `@` suggestions for the reply field; null on a board without mentions. */
+export function getMentionProvider(): MentionProvider | null {
+  return (window.wp.hooks.applyFilters('vifee_mention_provider', null) as MentionProvider | null) ?? null;
 }

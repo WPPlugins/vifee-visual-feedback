@@ -98,6 +98,32 @@ final class LocalReplyRepository implements ReplyRepository {
 		return array_map( fn ( array $row ): Reply => $this->hydrate( $row ), is_array( $rows ) ? $rows : array() );
 	}
 
+	public function update_content( Uuid $uuid, string $content ): Reply {
+		$now     = $this->clock->now()->database_value();
+		$updated = $this->wpdb->update(
+			$this->replies_table,
+			array(
+				'content'        => $content,
+				'edited_at_utc'  => $now,
+				'updated_at_utc' => $now,
+			),
+			array( 'uuid' => $uuid->value() ),
+			array( '%s', '%s', '%s' ),
+			array( '%s' )
+		);
+		$result  = false === $updated ? null : $this->find( $uuid );
+		if ( null === $result ) {
+			throw new RuntimeException( 'Reply could not be updated.' );
+		}
+		return $result;
+	}
+
+	public function delete( Uuid $uuid ): void {
+		if ( false === $this->wpdb->delete( $this->replies_table, array( 'uuid' => $uuid->value() ), array( '%s' ) ) ) {
+			throw new RuntimeException( 'Reply could not be deleted.' );
+		}
+	}
+
 	public function count_for_many_feedback( array $feedback_uuids ): array {
 		$by_uuid = array_fill_keys( array_map( fn ( Uuid $uuid ): string => $uuid->value(), $feedback_uuids ), 0 );
 		if ( array() === $by_uuid ) {
@@ -134,7 +160,7 @@ final class LocalReplyRepository implements ReplyRepository {
 		}
 	}
 
-	private function find( Uuid $uuid ): ?Reply {
+	public function find( Uuid $uuid ): ?Reply {
 		$wpdb = $this->wpdb;
 		$row  = $wpdb->get_row(
 			$wpdb->prepare(
@@ -161,7 +187,8 @@ final class LocalReplyRepository implements ReplyRepository {
 			$identity,
 			$row['display_name'],
 			UtcTimestamp::from_string( $row['created_at_utc'] ),
-			UtcTimestamp::from_string( $row['updated_at_utc'] )
+			UtcTimestamp::from_string( $row['updated_at_utc'] ),
+			empty( $row['edited_at_utc'] ) ? null : UtcTimestamp::from_string( $row['edited_at_utc'] )
 		);
 	}
 }

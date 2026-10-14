@@ -1,9 +1,9 @@
 import { a as e, n as t } from "./icons-DOUpQQtC.js";
-import { a as n, i as r, n as i } from "./hooks.module-BG45p6Fk.js";
+import { i as n, n as r, o as i } from "./hooks.module-D3JSSoiJ.js";
 import { t as a } from "./i18n-BqCdTz5j.js";
 import { t as o } from "./canvas-B0xeTW9-.js";
 import { t as s } from "./pointer-KwNxvTuC.js";
-import { bitmapScale as c } from "./annotation-editor-BUUHCv42.js";
+import { bitmapScale as c } from "./annotation-editor-CReWYIuK.js";
 //#region src/features/screenshot/region-selector.tsx
 function l(n, r, i) {
 	return new Promise((a) => {
@@ -20,8 +20,8 @@ function l(n, r, i) {
 	});
 }
 function u({ image: e, signal: l, finish: u }) {
-	let [f, p] = r(null), [m, h] = r(null), [g, _] = r(!1), v = i(() => URL.createObjectURL(e), [e]), y = d(f, m);
-	n(() => {
+	let [f, p] = n(null), [m, h] = n(null), [g, _] = n(!1), v = r(() => URL.createObjectURL(e), [e]), y = d(f, m);
+	i(() => {
 		let e = () => u(null), t = (t) => {
 			t.key === "Escape" && e();
 		};

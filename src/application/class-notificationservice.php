@@ -89,7 +89,8 @@ final class NotificationService {
 		?string $thread_author_email = null,
 		?string $thread_author_identity = null,
 		?string $author_email = null,
-		?string $wp_thread_author_email = null
+		?string $wp_thread_author_email = null,
+		array $mentioned_user_ids = array()
 	): int {
 		if ( ! $this->settings->notifies_authors_instantly() ) {
 			return 0;
@@ -119,6 +120,9 @@ final class NotificationService {
 			$this->settings->sends_immediately() ? $manager_recipients : array(),
 			$author_email
 		);
+		// The mention mail already told them; one message per reply is enough.
+		$mentioned    = array_map( 'strtolower', $this->emails_for( $mentioned_user_ids ) );
+		$manager_list = array_values( array_filter( $manager_list, static fn ( string $email ): bool => ! in_array( strtolower( $email ), $mentioned, true ) ) );
 
 		$guest_list = array();
 		if (
@@ -128,6 +132,7 @@ final class NotificationService {
 			&& $thread_author_identity !== $author->identity()
 			&& strtolower( $thread_author_email ) !== strtolower( (string) $author_email )
 			&& ! in_array( strtolower( $thread_author_email ), array_map( 'strtolower', $manager_list ), true )
+			&& ! in_array( strtolower( $thread_author_email ), $mentioned, true )
 		) {
 			$guest_list[] = $thread_author_email;
 		}
@@ -143,6 +148,7 @@ final class NotificationService {
 			&& strtolower( $wp_thread_author_email ) !== strtolower( (string) $author_email )
 			&& strtolower( $wp_thread_author_email ) !== strtolower( (string) $thread_author_email )
 			&& ! in_array( strtolower( $wp_thread_author_email ), array_map( 'strtolower', array_merge( $manager_list, $guest_list ) ), true )
+			&& ! in_array( strtolower( $wp_thread_author_email ), $mentioned, true )
 		) {
 			$wp_author_list[] = $wp_thread_author_email;
 		}
@@ -169,6 +175,53 @@ final class NotificationService {
 		}
 
 		return $sent;
+	}
+
+	/**
+	 * Tells people named in a reply, at once in every mode except off — like an
+	 * assignment, a mention names someone who must not wait for a digest.
+	 *
+	 * @param list<int> $user_ids Mentioned WordPress users; the author is skipped.
+	 * @return int Number of messages handed to the transport.
+	 */
+	public function mentioned( Reply $reply, Actor $author, array $user_ids ): int {
+		if ( NotificationSettings::MODE_OFF === $this->settings->mode() ) {
+			return 0;
+		}
+		$user_ids = array_diff( $user_ids, array( $author->wp_user_id() ) );
+		if ( array() === $user_ids ) {
+			return 0;
+		}
+		$subject = sprintf(
+			/* translators: 1: site name, 2: author display name. */
+			__( '[%1$s] %2$s mentioned you', 'vifee-visual-feedback' ),
+			$this->site_name,
+			$author->display_name()
+		);
+		$headline = sprintf(
+			/* translators: %s: author display name. */
+			__( '%s mentioned you in a feedback thread.', 'vifee-visual-feedback' ),
+			$author->display_name()
+		);
+		return $this->deliver( $this->emails_for( $user_ids ), $subject, $this->message( $headline, $reply->content() ), 'mention' );
+	}
+
+	/**
+	 * @param array<int> $user_ids
+	 * @return list<string>
+	 */
+	private function emails_for( array $user_ids ): array {
+		if ( null === $this->users ) {
+			return array();
+		}
+		$emails = array();
+		foreach ( array_unique( $user_ids ) as $user_id ) {
+			$email = $this->users->email_for( (int) $user_id );
+			if ( null !== $email && '' !== $email ) {
+				$emails[] = $email;
+			}
+		}
+		return $emails;
 	}
 
 	/**

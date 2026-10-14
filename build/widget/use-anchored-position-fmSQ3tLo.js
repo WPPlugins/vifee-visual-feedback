@@ -1,5 +1,5 @@
-import { a as e, i as t, r as n, t as r } from "./hooks.module-BG45p6Fk.js";
-import { i } from "./render-C_-40N9-.js";
+import { i as e, o as t, r as n, t as r } from "./hooks.module-D3JSSoiJ.js";
+import { i } from "./render-C3q9eDxl.js";
 //#region src/anchors/position-observer.ts
 function a(e) {
 	let t = 0, n = /* @__PURE__ */ new Map(), r = !1, a = null, o = "", u = /* @__PURE__ */ new Set(), d = typeof ResizeObserver > "u" ? null : new ResizeObserver(m), f = new MutationObserver((e) => {
@@ -77,19 +77,21 @@ function f(e, t, n = {
 		top: e.y - u
 	};
 	let r = e.x + u, i = r + t.width + d <= n.width ? r : e.x - u - t.width, a = e.y - u;
-	return i < d && (i = e.x - t.width / 2, a = e.y + u + t.height + d <= n.height ? e.y + u : e.y - u - t.height), {
+	i < d && (i = e.x - t.width / 2, a = e.y + u + t.height + d <= n.height ? e.y + u : e.y - u - t.height);
+	let o = Math.min(Math.max(a, d), Math.max(d, n.height - t.height - d));
+	return {
 		left: Math.min(Math.max(i, d), Math.max(d, n.width - t.width - d)),
-		top: Math.min(Math.max(a, d), Math.max(d, n.height - t.height - d))
+		top: Math.min(Math.max(o, e.y - u - t.height), e.y + u)
 	};
 }
 function p(i, a) {
-	let [s, c] = t(null), [l, u] = t(null), d = r(!1), p = r(null);
-	return e(() => {
+	let [s, c] = e(null), [l, u] = e(null), d = r(!1), p = r(null);
+	return t(() => {
 		if (i) return o(i, (e) => c({
 			x: e.x - window.scrollX,
 			y: e.y - window.scrollY
 		}));
-	}, [i]), e(() => () => p.current?.observer.disconnect(), []), n(() => {
+	}, [i]), t(() => () => p.current?.observer.disconnect(), []), n(() => {
 		let e = a.current;
 		if (!e) return;
 		let t = () => {

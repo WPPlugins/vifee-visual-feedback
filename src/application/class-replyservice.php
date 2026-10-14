@@ -11,9 +11,11 @@ use InvalidArgumentException;
 use Vifee\Domain\Actor;
 use Vifee\Domain\Attachment;
 use Vifee\Domain\AttachmentMix;
+use Vifee\Domain\Mentions;
 use Vifee\Domain\Reply;
 use Vifee\Domain\ReplyDraft;
 use Vifee\Domain\SecretService;
+use Vifee\Domain\StorageCleanupQueue;
 use Vifee\Domain\Uuid;
 use Vifee\Domain\Repository\ActivityWriter;
 use Vifee\Domain\Repository\FeedbackRepository;
@@ -30,7 +32,10 @@ final class ReplyService {
 		private readonly TransactionManager $transactions,
 		private readonly SecretService $secrets,
 		private readonly ?AttachmentRepository $attachments = null,
-		private readonly ?ActivityWriter $activity = null
+		private readonly ?ActivityWriter $activity = null,
+		private readonly ?StorageCleanupQueue $cleanup = null,
+		/** Which mentioned ids the author may keep: fn( list<string> $ids, Actor $author ): array. None without it. */
+		private readonly ?\Closure $mentions = null
 	) {}
 
 	public function create( Actor $actor, Uuid $feedback_uuid, ReplyDraft $draft, string $idempotency_key ): Reply {
@@ -42,6 +47,10 @@ final class ReplyService {
 		}
 		if ( '' === trim( $idempotency_key ) || 200 < strlen( $idempotency_key ) ) {
 			throw new InvalidArgumentException( __( 'Invalid idempotency key.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		$content = $this->keep_mentions( $actor, $draft->content() );
+		if ( $content !== $draft->content() ) {
+			$draft = new ReplyDraft( $content, $draft->attachment_uuids() );
 		}
 		$hash = $this->secrets->hash( $idempotency_key );
 		return $this->create_idempotently(
@@ -65,11 +74,66 @@ final class ReplyService {
 		);
 	}
 
+	/**
+	 * Only the author changes a reply, and only its text.
+	 *
+	 * @return array{0: Reply, 1: Reply} The reply before and after; the same one when the text did not change.
+	 */
+	public function update( Actor $actor, Uuid $feedback_uuid, Uuid $reply_uuid, string $content ): array {
+		$reply = $this->require_reply( $feedback_uuid, $reply_uuid );
+		if ( '' === $actor->identity() || $actor->identity() !== $reply->author_identity() ) {
+			throw new AccessDeniedException( __( 'Only the author can edit this reply.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		$content = $this->keep_mentions( $actor, ( new ReplyDraft( $content ) )->content() );
+		if ( $content === $reply->content() ) {
+			return array( $reply, $reply );
+		}
+		return array( $reply, $this->replies->update_content( $reply_uuid, $content ) );
+	}
+
+	/** The author or a manager removes a reply for good, with its files; history keeps who did it, not the text. */
+	public function delete( Actor $actor, Uuid $feedback_uuid, Uuid $reply_uuid ): Reply {
+		$reply = $this->require_reply( $feedback_uuid, $reply_uuid );
+		if ( '' === $actor->identity() || ( ! $actor->is_manager() && $actor->identity() !== $reply->author_identity() ) ) {
+			throw new AccessDeniedException( __( 'This reply cannot be deleted by this actor.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		$storage_keys = array();
+		$this->transactions->run(
+			function () use ( $actor, $feedback_uuid, $reply_uuid, &$storage_keys ): void {
+				$this->activity?->record( $feedback_uuid, $actor, 'reply_deleted', array( 'replyUuid' => $reply_uuid->value() ) );
+				$storage_keys = $this->attachments?->delete_all_for_reply( $reply_uuid ) ?? array();
+				$this->replies->delete( $reply_uuid );
+			}
+		);
+		if ( array() !== $storage_keys && null !== $this->cleanup ) {
+			$this->cleanup->enqueue( $storage_keys );
+			$this->cleanup->flush();
+		}
+		return $reply;
+	}
+
 	/** @return Reply[] */
 	public function list( Uuid $feedback_uuid ): array {
 		if ( null === $this->feedback->find( $feedback_uuid ) ) {
 			throw new NotFoundException( __( 'Feedback does not exist.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		return $this->replies->list_for_feedback( $feedback_uuid );
+	}
+
+	private function require_reply( Uuid $feedback_uuid, Uuid $reply_uuid ): Reply {
+		$reply = $this->replies->find( $reply_uuid );
+		if ( null === $reply || $reply->feedback_uuid()->value() !== $feedback_uuid->value() ) {
+			throw new NotFoundException( __( 'Reply does not exist.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		return $reply;
+	}
+
+	private function keep_mentions( Actor $actor, string $content ): string {
+		$ids = Mentions::ids( $content );
+		if ( array() === $ids ) {
+			return $content;
+		}
+		$allowed = null === $this->mentions ? array() : array_map( 'strval', (array) ( $this->mentions )( $ids, $actor ) );
+		return Mentions::keep( $content, array_values( array_intersect( $ids, $allowed ) ) );
 	}
 }

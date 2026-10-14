@@ -1,5 +1,5 @@
 import { a as e, n as t, t as n } from "./icons-DOUpQQtC.js";
-import { a as r, i, n as a, t as o } from "./hooks.module-BG45p6Fk.js";
+import { i as r, n as i, o as a, t as o } from "./hooks.module-D3JSSoiJ.js";
 import { t as s } from "./i18n-BqCdTz5j.js";
 import { n as c } from "./privacy-DiyIdotG.js";
 import { t as l } from "./canvas-B0xeTW9-.js";
@@ -223,10 +223,10 @@ var j = [
 	black: s("Black", w)
 };
 function F({ image: e, signal: c, native: p, finish: _ }) {
-	let [v, y] = i(f), [b, x] = i("arrow"), [S, C] = i("red"), [T, F] = i(null), [L, R] = i(null), [z, re] = i({
+	let [v, y] = r(f), [b, x] = r("arrow"), [S, C] = r("red"), [T, F] = r(null), [L, R] = r(null), [z, re] = r({
 		width: 0,
 		height: 0
-	}), [B, ie] = i(!1), [V, ae] = i(null), [oe, se] = i(null), [H, U] = i(!1), W = o(null), G = o(null), K = o({
+	}), [B, ie] = r(!1), [V, ae] = r(null), [oe, se] = r(null), [H, U] = r(!1), W = o(null), G = o(null), K = o({
 		typing: null,
 		draft: null
 	});
@@ -236,8 +236,8 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 	};
 	let q = o(_);
 	q.current = _;
-	let J = a(() => URL.createObjectURL(e), [e]);
-	r(() => () => URL.revokeObjectURL(J), [J]), r(() => {
+	let J = i(() => URL.createObjectURL(e), [e]);
+	a(() => () => URL.revokeObjectURL(J), [J]), a(() => {
 		let t = !1, n = null;
 		return createImageBitmap(e).then((e) => {
 			if (t) {
@@ -250,13 +250,13 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 		}), () => {
 			t = !0, n?.close(), W.current = null;
 		};
-	}, [e]), r(() => {
+	}, [e]), a(() => {
 		let e = () => re({
 			width: window.innerWidth,
 			height: window.innerHeight
 		});
 		return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
-	}, []), r(() => {
+	}, []), a(() => {
 		let e = (e) => {
 			if (e.key === "Escape" && !K.current.typing) {
 				if (K.current.draft) {
@@ -269,7 +269,7 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 		return window.addEventListener("keydown", e), c?.addEventListener("abort", t, { once: !0 }), () => {
 			window.removeEventListener("keydown", e), c?.removeEventListener("abort", t);
 		};
-	}, [c]), r(() => {
+	}, [c]), a(() => {
 		let e = G.current, t = W.current;
 		if (!e || !t || z.width <= 0 || z.height <= 0) return;
 		let n = requestAnimationFrame(() => {

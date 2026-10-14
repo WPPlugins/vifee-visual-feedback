@@ -3,7 +3,10 @@
 // Edit it there and re-run "npm run release:wp"; edits made here are overwritten.
 
 const FENCED_CODE_BLOCK = /^```[^\n]*\n([\s\S]*?)^```$/gm;
-const LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+// Labels stop at `[` too: otherwise every `[` rescans to the end of the line and a run of them is quadratic.
+const LINK = /\[([^[\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+// `@[Label](mention:ID)` (§21): a highlighted name, never a link; the label is escaped before this runs.
+const MENTION = /@\[([^[\]\n]+)\]\(mention:([A-Za-z0-9-]{1,64})\)/g;
 const BOLD = /\*\*([^*\n]+)\*\*/g;
 const ITALIC = /\*([^*\n]+)\*/g;
 const INLINE_CODE = /`([^`\n]+)`/g;
@@ -33,6 +36,7 @@ export function renderMarkdown(text: string): string {
   });
 
   working = escapeHtml(working);
+  working = working.replace(MENTION, '<span class="vifee-mention" data-mention-id="$2">@$1</span>');
   const hrefs: string[] = [];
   working = working.replace(LINK, (match: string, label: string, url: string) => {
     if (/["']/.test(url)) {

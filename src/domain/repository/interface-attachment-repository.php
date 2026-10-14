@@ -52,6 +52,9 @@ interface AttachmentRepository {
 	 */
 	public function delete_all_for_feedback( Uuid $feedback_uuid ): array;
 
+	/** @return string[] storage keys of the reply's removed attachments, for deletion after commit. */
+	public function delete_all_for_reply( Uuid $reply_uuid ): array;
+
 	/**
 	 * Uuid of the feedback thread an attachment belongs to — directly through
 	 * feedback_id or indirectly through its reply's feedback_id. Null while

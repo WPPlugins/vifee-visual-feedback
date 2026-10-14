@@ -1,9 +1,9 @@
 import { n as e } from "./icons-DOUpQQtC.js";
-import { i as t, t as n } from "./hooks.module-BG45p6Fk.js";
+import { i as t, t as n } from "./hooks.module-D3JSSoiJ.js";
 import { t as r } from "./i18n-BqCdTz5j.js";
-import { a as i, d as a, f as o, p as s, t as c } from "./render-DPWocDg7.js";
-import { t as l } from "./use-anchored-position-CTXRw3Jr.js";
-import { a as u, o as d, r as f, s as p } from "./workflow-selects-BrYeRcEe.js";
+import { a as i, d as a, f as o, p as s, t as c } from "./render-C3q9eDxl.js";
+import { t as l } from "./use-anchored-position-fmSQ3tLo.js";
+import { a as u, o as d, r as f, s as p } from "./workflow-selects-BSAigQA1.js";
 //#region src/features/comments/comment-popover.tsx
 function m({ feedback: m, gateway: h, onClose: g, onOpenDetails: _, onUpdated: v }) {
 	let [y, b] = t(!1), [x, S] = t(null), C = n(null), w = l(m.anchor, C);
@@ -29,8 +29,8 @@ function m({ feedback: m, gateway: h, onClose: g, onOpenDetails: _, onUpdated: v
 		"aria-label": r("Comment preview", "vifee-visual-feedback"),
 		tabIndex: -1,
 		style: {
-			left: w.left,
-			top: w.top
+			"--vifee-anchor-left": `${w.left}px`,
+			"--vifee-anchor-top": `${w.top}px`
 		},
 		children: [
 			/* @__PURE__ */ e("header", {

@@ -60,12 +60,13 @@ final class ReplyPresenter {
 				'displayName' => $reply->author_display_name(),
 			),
 			'permissions'  => array(
-				'canEdit'   => $manages || $is_owner,
+				'canEdit'   => $is_owner,
 				'canDelete' => $manages || $is_owner,
 			),
 			'attachments'  => $presented_attachments,
 			'createdAt'    => $reply->created_at()->iso8601(),
 			'updatedAt'    => $reply->updated_at()->iso8601(),
+			'editedAt'     => $reply->edited_at()?->iso8601(),
 		);
 
 		/**

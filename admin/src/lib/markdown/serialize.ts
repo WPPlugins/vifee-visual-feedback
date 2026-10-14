@@ -3,6 +3,8 @@
 // Edit it there and re-run "npm run release:wp"; edits made here are overwritten.
 
 const TEXT_NODE = 3;
+// The editor puts a no-break space after a mention chip; stored text keeps a plain one.
+const NBSP = /\u00a0/g;
 const ELEMENT_NODE = 1;
 const BLOCK_TAGS = new Set(['P', 'DIV', 'LI', 'PRE']);
 
@@ -25,7 +27,7 @@ function wrap(marker: string, inner: string): string {
 
 function serializeInline(node: Node): string {
   if (node.nodeType === TEXT_NODE) {
-    return node.nodeValue ?? '';
+    return (node.nodeValue ?? '').replace(NBSP, ' ');
   }
   if (node.nodeType !== ELEMENT_NODE) {
     return '';
@@ -50,6 +52,11 @@ function serializeInline(node: Node): string {
       }
       return inner;
     }
+    case 'SPAN': {
+      const id = el.dataset.mentionId ?? '';
+      const label = (el.textContent ?? '').replace(/^@/, '').replace(/[[\]\n]/g, '');
+      return /^[A-Za-z0-9-]{1,64}$/.test(id) && label.trim() !== '' ? `@[${label}](mention:${id})` : serializeChildren(el);
+    }
     default:
       return serializeChildren(el);
   }
@@ -69,7 +76,7 @@ export function serializeMarkdown(root: HTMLElement): string {
 
   for (const node of Array.from(root.childNodes)) {
     if (node.nodeType === TEXT_NODE) {
-      para.push(node.nodeValue ?? '');
+      para.push((node.nodeValue ?? '').replace(NBSP, ' '));
       continue;
     }
     if (node.nodeType !== ELEMENT_NODE) {

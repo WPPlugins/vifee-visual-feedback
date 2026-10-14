@@ -1,19 +1,19 @@
 import { n as e, t } from "./icons-DOUpQQtC.js";
-import { a as n, i as r, n as i, o as a, t as o } from "./hooks.module-BG45p6Fk.js";
+import { i as n, n as r, o as i, s as a, t as o } from "./hooks.module-D3JSSoiJ.js";
 import { i as s, t as c } from "./i18n-BqCdTz5j.js";
-import { _ as l, a as u, d, f, g as p, h as m, p as h, t as g, u as _, v } from "./render-DPWocDg7.js";
-import { a as y, i as b, o as x, r as S, t as C } from "./uuid-D5i6tzMc.js";
-import { a as w, i as T, n as E, o as D, r as O, s as k, t as A } from "./workflow-selects-BrYeRcEe.js";
+import { i as l, n as u, o as d, r as f, s as p, t as m } from "./uuid-R5GNcQPK.js";
+import { _ as h, a as g, d as _, f as v, g as y, p as b, t as x, u as S, v as C, y as w } from "./render-C3q9eDxl.js";
+import { a as T, i as E, n as D, o as O, r as k, s as A, t as j } from "./workflow-selects-BSAigQA1.js";
 //#region src/ui/action-menu.tsx
-function j({ label: i = c("More actions", "vifee-visual-feedback"), items: a }) {
-	let [s, l] = r(!1), u = o(null);
-	return n(() => {
+function M({ label: r = c("More actions", "vifee-visual-feedback"), items: a }) {
+	let [s, l] = n(!1), u = o(null);
+	return i(() => {
 		if (!s) return;
 		let e = (e) => {
 			u.current && !e.composedPath().includes(u.current) && l(!1);
 		};
 		return document.addEventListener("pointerdown", e), () => document.removeEventListener("pointerdown", e);
-	}, [s]), n(() => {
+	}, [s]), i(() => {
 		if (!s || !u.current) return;
 		let e = u.current, t = (e) => {
 			e.key === "Escape" && (e.stopPropagation(), l(!1));
@@ -25,8 +25,8 @@ function j({ label: i = c("More actions", "vifee-visual-feedback"), items: a }) 
 		children: [/* @__PURE__ */ e("button", {
 			type: "button",
 			class: "vifee-icon-button",
-			"aria-label": i,
-			title: i,
+			"aria-label": r,
+			title: r,
 			"aria-expanded": s,
 			"aria-haspopup": "menu",
 			onClick: () => l((e) => !e),
@@ -48,21 +48,25 @@ function j({ label: i = c("More actions", "vifee-visual-feedback"), items: a }) 
 }
 //#endregion
 //#region src/features/comments/reply-composer.tsx
-function M({ feedbackUuid: t, gateway: n, onCreated: i }) {
-	let [a, s] = r(""), [l, u] = r([]), [d, f] = r(!1), [p, m] = r(null), [h, g] = r(!1), _ = o(C());
-	async function v() {
-		if (!(!a.trim() || d)) {
-			f(!0), m(null);
+function N(e) {
+	let t = p("mentionProvider");
+	return t ? (n) => t(n, { feedbackUuid: e }) : void 0;
+}
+function P({ feedbackUuid: t, gateway: r, onCreated: i }) {
+	let [a, s] = n(""), [u, p] = n([]), [h, g] = n(!1), [_, v] = n(null), [y, b] = n(!1), x = o(m());
+	async function S() {
+		if (!(!a.trim() || h)) {
+			g(!0), v(null);
 			try {
-				let e = await n.createReply(t, {
+				let e = await r.createReply(t, {
 					content: a.trim(),
-					attachmentUuids: l.map((e) => e.uuid)
-				}, _.current);
-				s(""), u([]), _.current = C(), i(e);
+					attachmentUuids: u.map((e) => e.uuid)
+				}, x.current);
+				s(""), p([]), x.current = m(), i(e);
 			} catch (e) {
-				g(S(e)), m(e instanceof Error ? e.message : c("Failed to add the reply.", "vifee-visual-feedback"));
+				b(d(e)), v(e instanceof Error ? e.message : c("Failed to add the reply.", "vifee-visual-feedback"));
 			} finally {
-				f(!1);
+				g(!1);
 			}
 		}
 	}
@@ -70,88 +74,164 @@ function M({ feedbackUuid: t, gateway: n, onCreated: i }) {
 		class: "vifee-reply-composer",
 		"aria-label": c("Add reply", "vifee-visual-feedback"),
 		onSubmit: (e) => {
-			e.preventDefault(), v();
+			e.preventDefault(), S();
 		},
-		children: /* @__PURE__ */ e(y, {
+		children: /* @__PURE__ */ e(f, {
 			value: a,
 			label: c("Add a reply…", "vifee-visual-feedback"),
 			submitLabel: c("Send reply", "vifee-visual-feedback"),
-			pending: d,
-			error: p,
-			retryable: h,
+			pending: h,
+			error: _,
+			retryable: y,
 			onChange: s,
-			onSubmit: () => void v(),
-			children: /* @__PURE__ */ e(x, {
-				gateway: n,
-				attachments: l,
+			onSubmit: () => void S(),
+			mentions: N(t),
+			children: /* @__PURE__ */ e(l, {
+				gateway: r,
+				attachments: u,
 				maximum: 3,
 				uploadEnabled: !0,
-				onChange: u
+				onChange: p
 			})
+		})
+	});
+}
+function F({ reply: t, gateway: r, onSaved: i, onCancel: a }) {
+	let [o, s] = n(t.content), [l, u] = n(!1), [p, m] = n(null), [h, g] = n(!1);
+	async function _() {
+		let e = o.trim();
+		if (!(!e || l || !r.updateReply)) {
+			if (e === t.content) {
+				a();
+				return;
+			}
+			u(!0), m(null);
+			try {
+				i(await r.updateReply(t.feedbackUuid, t.uuid, e));
+			} catch (e) {
+				g(d(e)), m(e instanceof Error ? e.message : c("Failed to save the reply.", "vifee-visual-feedback"));
+			} finally {
+				u(!1);
+			}
+		}
+	}
+	return /* @__PURE__ */ e("form", {
+		class: "vifee-reply-edit",
+		"aria-label": c("Edit reply", "vifee-visual-feedback"),
+		onSubmit: (e) => {
+			e.preventDefault(), _();
+		},
+		children: /* @__PURE__ */ e(f, {
+			value: o,
+			label: c("Edit reply", "vifee-visual-feedback"),
+			submitLabel: c("Save", "vifee-visual-feedback"),
+			pending: l,
+			error: p,
+			retryable: h,
+			autoFocus: !0,
+			onChange: s,
+			onSubmit: () => void _(),
+			onCancel: a,
+			mentions: N(t.feedbackUuid)
 		})
 	});
 }
 //#endregion
 //#region src/features/comments/thread.tsx
-function N({ feedback: t, gateway: i, onReplyCountChange: a }) {
-	let [o, s] = r([]), [l, u] = r(null), [d, f] = r(!1);
-	n(() => {
+function I({ feedback: t, gateway: r, onReplyCountChange: a }) {
+	let [o, s] = n([]), [l, d] = n(null), [f, p] = n(!1), [m, h] = n(null);
+	i(() => {
 		let e = !0;
-		return i.listReplies(t.uuid).then((t) => {
+		return r.listReplies(t.uuid).then((t) => {
 			e && (s((e) => {
 				let n = new Set(t.map((e) => e.uuid)), r = [...t, ...e.filter((e) => !n.has(e.uuid))];
 				return a?.(r.length), r;
-			}), f(!0));
+			}), p(!0));
 		}).catch((t) => {
-			e && (u(P(t)), f(!0));
+			e && (d(L(t)), p(!0));
 		}), () => {
 			e = !1;
 		};
-	}, [t.uuid, i]);
-	function p(e) {
+	}, [t.uuid, r]);
+	function g(e) {
 		s((t) => {
 			let n = [...t, e];
 			return a?.(n.length), n;
 		});
 	}
+	function _(e) {
+		s((t) => t.map((t) => t.uuid === e.uuid ? e : t)), h(null);
+	}
+	async function v(e) {
+		if (!(!r.deleteReply || !window.confirm(c("Delete this reply?", "vifee-visual-feedback")))) try {
+			await r.deleteReply(t.uuid, e.uuid), s((t) => {
+				let n = t.filter((t) => t.uuid !== e.uuid);
+				return a?.(n.length), n;
+			});
+		} catch (e) {
+			d(e instanceof Error ? e.message : c("Failed to delete the reply.", "vifee-visual-feedback"));
+		}
+	}
+	let y = (e) => [...e.permissions.canEdit && r.updateReply ? [{
+		label: c("Edit reply", "vifee-visual-feedback"),
+		onSelect: () => h(e.uuid)
+	}] : [], ...e.permissions.canDelete && r.deleteReply ? [{
+		label: c("Delete", "vifee-visual-feedback"),
+		tone: "danger",
+		onSelect: () => void v(e)
+	}] : []];
 	return /* @__PURE__ */ e("div", {
 		class: "vifee-thread",
 		children: [
 			/* @__PURE__ */ e("ol", {
 				class: "vifee-thread__replies",
 				"aria-label": c("Replies", "vifee-visual-feedback"),
-				"aria-live": d ? "polite" : void 0,
+				"aria-live": f ? "polite" : void 0,
 				"aria-relevant": "additions",
 				children: o.map((t) => /* @__PURE__ */ e("li", { children: [/* @__PURE__ */ e("div", {
 					class: "vifee-chat-row",
 					children: [/* @__PURE__ */ e("div", {
 						class: "vifee-avatar",
 						"aria-hidden": "true",
-						children: T(t.author.displayName)
+						children: E(t.author.displayName)
 					}), /* @__PURE__ */ e("div", {
 						class: "vifee-chat-bubble",
-						children: [/* @__PURE__ */ e("div", {
+						children: [m === t.uuid ? /* @__PURE__ */ e(F, {
+							reply: t,
+							gateway: r,
+							onSaved: _,
+							onCancel: () => h(null)
+						}) : /* @__PURE__ */ e("div", {
 							class: "vifee-md",
-							dangerouslySetInnerHTML: { __html: g(t.content) }
-						}), /* @__PURE__ */ e(D, {
+							dangerouslySetInnerHTML: { __html: x(t.content) }
+						}), /* @__PURE__ */ e(O, {
 							attachments: t.attachments ?? [],
-							gateway: i
+							gateway: r
 						})]
 					})]
 				}), /* @__PURE__ */ e("div", {
 					class: "vifee-chat-meta",
-					children: [/* @__PURE__ */ e("span", { children: t.author.displayName }), /* @__PURE__ */ e("time", {
-						dateTime: t.createdAt,
-						children: w(t.createdAt)
-					})]
+					children: [
+						/* @__PURE__ */ e("span", { children: t.author.displayName }),
+						/* @__PURE__ */ e("time", {
+							dateTime: t.createdAt,
+							children: T(t.createdAt)
+						}),
+						t.editedAt && /* @__PURE__ */ e("span", {
+							class: "vifee-chat-meta__edited",
+							title: new Date(t.editedAt).toLocaleString(),
+							children: c("edited", "vifee-visual-feedback")
+						}),
+						m !== t.uuid && /* @__PURE__ */ e(M, { items: y(t) })
+					]
 				})] }, t.uuid))
 			}),
-			t.permissions?.canReply && /* @__PURE__ */ e(M, {
+			t.permissions?.canReply && /* @__PURE__ */ e(P, {
 				feedbackUuid: t.uuid,
-				gateway: i,
-				onCreated: p
+				gateway: r,
+				onCreated: g
 			}),
-			_() && /* @__PURE__ */ e(b, {
+			S() && /* @__PURE__ */ e(u, {
 				feedback: t,
 				compact: !0
 			}),
@@ -163,21 +243,21 @@ function N({ feedback: t, gateway: i, onReplyCountChange: a }) {
 		]
 	});
 }
-function P(e) {
+function L(e) {
 	return e instanceof Error ? e.message : c("Failed to load replies.", "vifee-visual-feedback");
 }
 //#endregion
 //#region src/features/sidebar/feedback-card.tsx
-function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: p, onShowPin: m, onUpdated: v, onRemoved: y }) {
-	let [b, x] = r(i.replyCount ?? 0), [S, C] = r(!1), [T, k] = r(i.content), [M, P] = r(i.priority), [F, I] = r(i.issueType), [L, R] = r(!1), [z, B] = r(null);
-	n(() => {
-		o || x(i.replyCount ?? 0);
-	}, [i.replyCount, o]);
+function R({ feedback: r, gateway: a, expanded: o, otherPage: l = !1, onToggle: u, onShowPin: d, onUpdated: f, onRemoved: p }) {
+	let [m, h] = n(r.replyCount ?? 0), [y, C] = n(!1), [w, E] = n(r.content), [A, N] = n(r.priority), [P, F] = n(r.issueType), [L, R] = n(!1), [z, B] = n(null);
+	i(() => {
+		o || h(r.replyCount ?? 0);
+	}, [r.replyCount, o]);
 	async function V(e) {
 		if (L) return !1;
 		R(!0), B(null);
 		try {
-			return v(await a.update(i.uuid, i.recordVersion, e)), C(!1), !0;
+			return f(await a.update(r.uuid, r.recordVersion, e)), C(!1), !0;
 		} catch (e) {
 			return B(e instanceof Error ? e.message : c("Failed to save the change.", "vifee-visual-feedback")), !1;
 		} finally {
@@ -188,37 +268,37 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 		if (!(L || !window.confirm(c("Delete this comment?", "vifee-visual-feedback")))) {
 			R(!0);
 			try {
-				await a.remove(i.uuid), y();
+				await a.remove(r.uuid), p();
 			} catch (e) {
 				B(e instanceof Error ? e.message : c("Failed to delete the comment.", "vifee-visual-feedback")), R(!1);
 			}
 		}
 	}
-	let U = [...i.permissions?.canEdit ? [{
+	let U = [...r.permissions?.canEdit ? [{
 		label: c("Edit comment", "vifee-visual-feedback"),
 		onSelect: () => {
-			k(i.content), P(i.priority), I(i.issueType), C(!0);
+			E(r.content), N(r.priority), F(r.issueType), C(!0);
 		}
-	}] : [], ...i.permissions?.canDelete ? [{
+	}] : [], ...r.permissions?.canDelete ? [{
 		label: c("Delete", "vifee-visual-feedback"),
 		tone: "danger",
 		onSelect: () => void H()
-	}] : []], W = i.author.displayName ?? i.author.identity;
+	}] : []], W = r.author.displayName ?? r.author.identity;
 	return /* @__PURE__ */ e("article", {
 		class: `vifee-feedback-card${o ? " is-expanded" : ""}`,
-		"data-feedback-uuid": i.uuid,
+		"data-feedback-uuid": r.uuid,
 		children: [/* @__PURE__ */ e("div", {
 			class: "vifee-feedback-card__summary",
 			onClick: (e) => {
-				e.target?.closest("button, select, a, textarea, input, label, [role=\"menu\"]") || p();
+				e.target?.closest("button, select, a, textarea, input, label, [role=\"menu\"]") || u();
 			},
 			children: [
 				/* @__PURE__ */ e("div", {
 					class: "vifee-feedback-card__heading",
 					children: [
-						i.ref && /* @__PURE__ */ e("span", {
+						r.ref && /* @__PURE__ */ e("span", {
 							class: "vifee-feedback-card__number",
-							children: i.ref
+							children: r.ref
 						}),
 						/* @__PURE__ */ e("div", {
 							class: "vifee-feedback-card__identity",
@@ -228,41 +308,41 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 									"aria-hidden": "true",
 									children: "·"
 								}),
-								/* @__PURE__ */ e("small", { children: w(i.createdAt) })
+								/* @__PURE__ */ e("small", { children: T(r.createdAt) })
 							]
 						}),
 						/* @__PURE__ */ e("div", {
 							class: "vifee-feedback-card__actions",
-							children: [/* @__PURE__ */ e(u, {
+							children: [/* @__PURE__ */ e(g, {
 								label: c(l ? "Open page" : "Show on page", "vifee-visual-feedback"),
 								icon: "crosshair",
-								onClick: m
-							}), /* @__PURE__ */ e(j, { items: U })]
+								onClick: d
+							}), /* @__PURE__ */ e(M, { items: U })]
 						})
 					]
 				}),
-				S ? /* @__PURE__ */ e("form", {
+				y ? /* @__PURE__ */ e("form", {
 					class: "vifee-feedback-card__edit",
 					onSubmit: (e) => {
-						e.preventDefault(), V(_() ? {
-							content: T.trim(),
-							priority: M,
-							issueType: F
-						} : { content: T.trim() });
+						e.preventDefault(), V(S() ? {
+							content: w.trim(),
+							priority: A,
+							issueType: P
+						} : { content: w.trim() });
 					},
 					children: [
 						/* @__PURE__ */ e("textarea", {
-							value: T,
-							onInput: (e) => k(e.currentTarget.value)
+							value: w,
+							onInput: (e) => E(e.currentTarget.value)
 						}),
-						_() && /* @__PURE__ */ e("div", {
+						S() && /* @__PURE__ */ e("div", {
 							class: "vifee-feedback-card__edit-workflow",
-							children: [/* @__PURE__ */ e(E, {
-								value: M,
-								onChange: P
-							}), /* @__PURE__ */ e(A, {
-								value: F,
-								onChange: I
+							children: [/* @__PURE__ */ e(D, {
+								value: A,
+								onChange: N
+							}), /* @__PURE__ */ e(j, {
+								value: P,
+								onChange: F
 							})]
 						}),
 						/* @__PURE__ */ e("div", { children: [/* @__PURE__ */ e("button", {
@@ -277,7 +357,7 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 							class: "vifee-icon-button",
 							"aria-label": c("Save comment", "vifee-visual-feedback"),
 							title: c("Save comment", "vifee-visual-feedback"),
-							disabled: L || !T.trim(),
+							disabled: L || !w.trim(),
 							children: /* @__PURE__ */ e(t, { name: "check" })
 						})] })
 					]
@@ -285,33 +365,33 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 					class: "vifee-feedback-card__content",
 					children: /* @__PURE__ */ e("div", {
 						class: "vifee-md",
-						dangerouslySetInnerHTML: { __html: g(i.content) }
+						dangerouslySetInnerHTML: { __html: x(r.content) }
 					})
 				}),
-				/* @__PURE__ */ e(D, {
-					attachments: i.attachments ?? [],
+				/* @__PURE__ */ e(O, {
+					attachments: r.attachments ?? [],
 					gateway: a,
-					pin: i.metadata.pin
+					pin: r.metadata.pin
 				}),
 				l && /* @__PURE__ */ e("small", {
 					class: "vifee-feedback-card__url",
-					children: i.page.canonicalUrl
+					children: r.page.canonicalUrl
 				}),
 				/* @__PURE__ */ e("div", {
 					class: "vifee-feedback-card__tags",
 					children: [/* @__PURE__ */ e("span", {
-						class: `vifee-priority-badge is-${i.priority}`,
-						children: h(i.priority)
-					}), i.issueType && /* @__PURE__ */ e("span", {
-						class: `vifee-issue-type-badge is-${i.issueType}`,
-						style: f(i.issueType),
-						children: d(i.issueType)
+						class: `vifee-priority-badge is-${r.priority}`,
+						children: b(r.priority)
+					}), r.issueType && /* @__PURE__ */ e("span", {
+						class: `vifee-issue-type-badge is-${r.issueType}`,
+						style: v(r.issueType),
+						children: _(r.issueType)
 					})]
 				}),
 				/* @__PURE__ */ e("div", {
 					class: "vifee-feedback-card__footer",
-					children: [/* @__PURE__ */ e(O, {
-						feedback: i,
+					children: [/* @__PURE__ */ e(k, {
+						feedback: r,
 						busy: L,
 						onChange: (e) => V({ status: e })
 					}), /* @__PURE__ */ e("button", {
@@ -319,13 +399,13 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 						class: "vifee-feedback-card__toggle",
 						"aria-label": c(o ? "Collapse comment" : "Expand comment", "vifee-visual-feedback"),
 						"aria-expanded": o,
-						onClick: p,
+						onClick: u,
 						children: [
 							/* @__PURE__ */ e(t, {
 								name: "message-circle",
 								size: 12
 							}),
-							/* @__PURE__ */ e("span", { children: s(c(b === 1 ? "%d reply" : "%d replies", "vifee-visual-feedback"), b) }),
+							/* @__PURE__ */ e("span", { children: s(c(m === 1 ? "%d reply" : "%d replies", "vifee-visual-feedback"), m) }),
 							/* @__PURE__ */ e(t, {
 								name: o ? "chevron-up" : "chevron-down",
 								size: 12,
@@ -342,22 +422,22 @@ function F({ feedback: i, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 			]
 		}), o && /* @__PURE__ */ e("div", {
 			class: "vifee-feedback-card__details",
-			children: /* @__PURE__ */ e(N, {
-				feedback: i,
+			children: /* @__PURE__ */ e(I, {
+				feedback: r,
 				gateway: a,
-				onReplyCountChange: x
+				onReplyCountChange: h
 			})
 		})]
 	});
 }
 //#endregion
 //#region src/features/sidebar/filters.ts
-function I(e, t) {
+function z(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	return e.filter((e) => e.page.pageKey !== t).forEach((e) => n.set(e.page.canonicalUrl, [...n.get(e.page.canonicalUrl) ?? [], e])), n;
 }
-function L(e, t) {
-	let n = e.filter((e) => !(t.statuses.length > 0 && !t.statuses.includes(e.status) || t.priorities.length > 0 && !t.priorities.includes(e.priority) || t.issueTypes.length > 0 && !t.issueTypes.includes(e.issueType))), r = p(), i = new Map(r.map((e, t) => [e.key, e.rank ?? r.length - 1 - t])), a = (e, t, n) => {
+function B(e, t) {
+	let n = e.filter((e) => !(t.statuses.length > 0 && !t.statuses.includes(e.status) || t.priorities.length > 0 && !t.priorities.includes(e.priority) || t.issueTypes.length > 0 && !t.issueTypes.includes(e.issueType))), r = h(), i = new Map(r.map((e, t) => [e.key, e.rank ?? r.length - 1 - t])), a = (e, t, n) => {
 		let r = i.get(e.priority), a = i.get(t.priority);
 		return r === void 0 || a === void 0 ? Number(r === void 0) - Number(a === void 0) : (r - a) * n;
 	};
@@ -365,31 +445,31 @@ function L(e, t) {
 }
 //#endregion
 //#region src/features/sidebar/sidebar.tsx
-var R = {
+var V = {
 	statuses: [],
 	priorities: [],
 	issueTypes: [],
 	sort: "newest"
 };
-function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loadingOther: g, gateway: _, actorName: y, account: b, initialExpandedUuid: x = null, onAdd: S, onLocate: C, onNavigate: w, onClose: E, onUpdated: D, onRemoved: O }) {
-	let [A, j] = r("current-page"), [M, N] = r(R), [P, z] = r(!1), [V, U] = r(x);
-	n(() => {
-		x && U(x);
-	}, [x]), n(() => {
-		t || z(!1);
+function H({ open: t, currentPageKey: l, currentFeedback: u, allFeedback: d, loadingOther: f, gateway: p, actorName: m, account: _, initialExpandedUuid: v = null, onAdd: b, onLocate: x, onNavigate: S, onClose: T, onUpdated: D, onRemoved: O }) {
+	let [k, j] = n("current-page"), [M, N] = n(V), [P, F] = n(!1), [I, L] = n(v);
+	i(() => {
+		v && L(v);
+	}, [v]), i(() => {
+		t || F(!1);
 	}, [t]);
-	let W = i(() => I(h, d), [h, d]), G = [...W.values()].reduce((e, t) => e + t.length, 0), K = L(f, M), q = new Map([...W.entries()].map(([e, t]) => [e, L(t, M)]).filter(([, e]) => e.length > 0)), J = [...q.values()].reduce((e, t) => e + t.length, 0), Y = M.statuses.length + M.priorities.length + M.issueTypes.length, X = Y > 0 || M.sort !== "newest", Z = () => N(R), Q = k(E, !1), $ = o(null), ee = a((e) => {
+	let H = r(() => z(d, l), [d, l]), W = [...H.values()].reduce((e, t) => e + t.length, 0), K = B(u, M), q = new Map([...H.entries()].map(([e, t]) => [e, B(t, M)]).filter(([, e]) => e.length > 0)), J = [...q.values()].reduce((e, t) => e + t.length, 0), Y = M.statuses.length + M.priorities.length + M.issueTypes.length, X = Y > 0 || M.sort !== "newest", Z = () => N(V), Q = A(T, !1), $ = o(null), ee = a((e) => {
 		$.current = e, Q(t ? e : null);
 	}, [t, Q]);
-	return n(() => {
-		if (!t || !x || V !== x) return;
+	return i(() => {
+		if (!t || !v || I !== v) return;
 		let e = requestAnimationFrame(() => {
-			[...$.current?.querySelectorAll("[data-feedback-uuid]") ?? []].find((e) => e.dataset.feedbackUuid === V)?.scrollIntoView({ block: "nearest" });
+			[...$.current?.querySelectorAll("[data-feedback-uuid]") ?? []].find((e) => e.dataset.feedbackUuid === I)?.scrollIntoView({ block: "nearest" });
 		});
 		return () => cancelAnimationFrame(e);
 	}, [
-		V,
-		x,
+		I,
+		v,
 		t
 	]), /* @__PURE__ */ e("aside", {
 		ref: ee,
@@ -397,7 +477,7 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 		class: "vifee-sidebar",
 		role: "dialog",
 		tabIndex: -1,
-		"aria-label": s(c("%s comments", "vifee-visual-feedback"), v()),
+		"aria-label": s(c("%s comments", "vifee-visual-feedback"), w()),
 		children: [
 			/* @__PURE__ */ e("header", {
 				class: "vifee-sidebar__header",
@@ -411,13 +491,13 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 						/* @__PURE__ */ e("span", { children: c("Comments", "vifee-visual-feedback") }),
 						/* @__PURE__ */ e("span", {
 							class: "vifee-sidebar__count",
-							children: f.length + G
+							children: u.length + W
 						})
 					]
-				}), /* @__PURE__ */ e(u, {
+				}), /* @__PURE__ */ e(g, {
 					label: c("Close comments", "vifee-visual-feedback"),
 					icon: "x",
-					onClick: E
+					onClick: T
 				})]
 			}),
 			/* @__PURE__ */ e("div", {
@@ -426,14 +506,14 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 				"aria-label": c("Comment scope", "vifee-visual-feedback"),
 				children: [/* @__PURE__ */ e("button", {
 					type: "button",
-					"aria-pressed": A === "current-page",
+					"aria-pressed": k === "current-page",
 					onClick: () => j("current-page"),
-					children: s(c("This page (%d)", "vifee-visual-feedback"), f.length)
+					children: s(c("This page (%d)", "vifee-visual-feedback"), u.length)
 				}), /* @__PURE__ */ e("button", {
 					type: "button",
-					"aria-pressed": A === "other-pages",
+					"aria-pressed": k === "other-pages",
 					onClick: () => j("other-pages"),
-					children: s(c("Other pages (%d)", "vifee-visual-feedback"), G)
+					children: s(c("Other pages (%d)", "vifee-visual-feedback"), W)
 				})]
 			}),
 			/* @__PURE__ */ e("div", {
@@ -443,7 +523,7 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 					class: "vifee-sidebar__filter-toggle",
 					"aria-expanded": P,
 					"aria-controls": "vifee-sidebar-filters",
-					onClick: () => z((e) => !e),
+					onClick: () => F((e) => !e),
 					children: [/* @__PURE__ */ e("span", { children: c("Filters", "vifee-visual-feedback") }), Y > 0 && /* @__PURE__ */ e("span", {
 						class: "vifee-sidebar__filter-count",
 						children: Y
@@ -459,28 +539,28 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 				id: "vifee-sidebar-filters",
 				class: "vifee-sidebar__filters",
 				children: [
-					/* @__PURE__ */ e(H, {
+					/* @__PURE__ */ e(G, {
 						label: c("Status", "vifee-visual-feedback"),
 						value: M.statuses[0] ?? "",
-						options: l().map((e) => e.key).filter((e) => e !== "archived"),
+						options: C().map((e) => e.key).filter((e) => e !== "archived"),
 						onChange: (e) => N({
 							...M,
 							statuses: e ? [e] : []
 						})
 					}),
-					/* @__PURE__ */ e(H, {
+					/* @__PURE__ */ e(G, {
 						label: c("Priority", "vifee-visual-feedback"),
 						value: M.priorities[0] ?? "",
-						options: [...p()].reverse().map((e) => e.key),
+						options: [...h()].reverse().map((e) => e.key),
 						onChange: (e) => N({
 							...M,
 							priorities: e ? [e] : []
 						})
 					}),
-					/* @__PURE__ */ e(H, {
+					/* @__PURE__ */ e(G, {
 						label: c("Issue type", "vifee-visual-feedback"),
 						value: M.issueTypes[0] ?? "",
-						options: m().map((e) => e.key),
+						options: y().map((e) => e.key),
 						onChange: (e) => N({
 							...M,
 							issueTypes: e ? [e] : []
@@ -516,71 +596,71 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 			}),
 			/* @__PURE__ */ e("div", {
 				class: "vifee-sidebar__content",
-				children: [A === "current-page" && (K.length > 0 ? K.map((t) => /* @__PURE__ */ e(F, {
+				children: [k === "current-page" && (K.length > 0 ? K.map((t) => /* @__PURE__ */ e(R, {
 					feedback: t,
-					gateway: _,
-					expanded: V === t.uuid,
-					onToggle: () => U(V === t.uuid ? null : t.uuid),
-					onShowPin: () => C(t.uuid),
+					gateway: p,
+					expanded: I === t.uuid,
+					onToggle: () => L(I === t.uuid ? null : t.uuid),
+					onShowPin: () => x(t.uuid),
 					onUpdated: D,
 					onRemoved: () => {
-						O(t.uuid), U(null);
+						O(t.uuid), L(null);
 					}
-				}, t.uuid)) : Y > 0 ? /* @__PURE__ */ e(B, {}) : /* @__PURE__ */ e("p", {
+				}, t.uuid)) : Y > 0 ? /* @__PURE__ */ e(U, {}) : /* @__PURE__ */ e("p", {
 					class: "vifee-sidebar__empty",
 					children: c("No comments on this page.", "vifee-visual-feedback")
-				})), A === "other-pages" && (g ? /* @__PURE__ */ e("p", {
+				})), k === "other-pages" && (f ? /* @__PURE__ */ e("p", {
 					class: "vifee-sidebar__empty",
 					children: c("Loading comments…", "vifee-visual-feedback")
 				}) : J > 0 ? [...q.entries()].map(([t, n]) => /* @__PURE__ */ e("section", {
 					class: "vifee-sidebar__page-group",
-					children: [/* @__PURE__ */ e("h3", { children: t }), n.map((n) => /* @__PURE__ */ e(F, {
+					children: [/* @__PURE__ */ e("h3", { children: t }), n.map((n) => /* @__PURE__ */ e(R, {
 						feedback: n,
-						gateway: _,
+						gateway: p,
 						otherPage: !0,
-						expanded: V === n.uuid,
-						onToggle: () => U(V === n.uuid ? null : n.uuid),
-						onShowPin: () => w(t, n.uuid),
+						expanded: I === n.uuid,
+						onToggle: () => L(I === n.uuid ? null : n.uuid),
+						onShowPin: () => S(t, n.uuid),
 						onUpdated: D,
 						onRemoved: () => {
-							O(n.uuid), U(null);
+							O(n.uuid), L(null);
 						}
 					}, n.uuid))]
-				}, t)) : Y > 0 ? /* @__PURE__ */ e(B, {}) : /* @__PURE__ */ e("p", {
+				}, t)) : Y > 0 ? /* @__PURE__ */ e(U, {}) : /* @__PURE__ */ e("p", {
 					class: "vifee-sidebar__empty",
 					children: c("No comments on other pages.", "vifee-visual-feedback")
 				}))]
 			}),
 			/* @__PURE__ */ e("footer", {
-				class: b ? "vifee-sidebar__footer vifee-sidebar__footer--account" : "vifee-sidebar__footer",
+				class: _ ? "vifee-sidebar__footer vifee-sidebar__footer--account" : "vifee-sidebar__footer",
 				children: [
 					/* @__PURE__ */ e("span", {
 						class: "vifee-sidebar__user",
 						children: [/* @__PURE__ */ e("span", {
 							class: "vifee-avatar vifee-avatar--sm",
 							"aria-hidden": "true",
-							children: T(y)
+							children: E(m)
 						}), /* @__PURE__ */ e("span", {
 							class: "vifee-sidebar__user-name",
-							children: b && !b.member ? s(c("Guest: %s", "vifee-visual-feedback"), y) : y
+							children: _ && !_.member ? s(c("Guest: %s", "vifee-visual-feedback"), m) : m
 						})]
 					}),
 					/* @__PURE__ */ e("button", {
 						type: "button",
 						class: "vifee-sidebar__add",
-						onClick: S,
+						onClick: b,
 						children: [/* @__PURE__ */ e("span", {
 							class: "vifee-sidebar__add-symbol",
 							"aria-hidden": "true",
 							children: "+"
 						}), /* @__PURE__ */ e("span", { children: c("Add comment", "vifee-visual-feedback") })]
 					}),
-					b && /* @__PURE__ */ e("nav", {
+					_ && /* @__PURE__ */ e("nav", {
 						class: "vifee-sidebar__account",
 						"aria-label": c("Account", "vifee-visual-feedback"),
 						children: [
-							b.dashboardUrl && /* @__PURE__ */ e("a", {
-								href: b.dashboardUrl,
+							_.dashboardUrl && /* @__PURE__ */ e("a", {
+								href: _.dashboardUrl,
 								target: "_blank",
 								rel: "noopener noreferrer",
 								children: [c("Open dashboard", "vifee-visual-feedback"), /* @__PURE__ */ e("span", {
@@ -588,18 +668,18 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 									children: [" ", c("(opens in a new tab)", "vifee-visual-feedback")]
 								})]
 							}),
-							b.loginUrl && /* @__PURE__ */ e("a", {
-								href: b.loginUrl,
+							_.loginUrl && /* @__PURE__ */ e("a", {
+								href: _.loginUrl,
 								children: c("Log in", "vifee-visual-feedback")
 							}),
-							b.canRegister && /* @__PURE__ */ e("button", {
+							_.canRegister && /* @__PURE__ */ e("button", {
 								type: "button",
-								onClick: b.onRegister,
+								onClick: _.onRegister,
 								children: c("Create account", "vifee-visual-feedback")
 							}),
-							b.member && /* @__PURE__ */ e("button", {
+							_.member && /* @__PURE__ */ e("button", {
 								type: "button",
-								onClick: b.onLogout,
+								onClick: _.onLogout,
 								children: c("Log out", "vifee-visual-feedback")
 							})
 						]
@@ -609,19 +689,19 @@ function z({ open: t, currentPageKey: d, currentFeedback: f, allFeedback: h, loa
 		]
 	});
 }
-function B() {
+function U() {
 	return /* @__PURE__ */ e("div", {
 		class: "vifee-sidebar__empty",
 		children: /* @__PURE__ */ e("p", { children: c("No comments match these filters.", "vifee-visual-feedback") })
 	});
 }
-function V(e) {
-	let t = l().find((t) => t.key === e);
+function W(e) {
+	let t = C().find((t) => t.key === e);
 	if (t) return t.label;
-	let n = p().find((t) => t.key === e);
-	return n ? n.label : m().find((t) => t.key === e)?.label ?? e;
+	let n = h().find((t) => t.key === e);
+	return n ? n.label : y().find((t) => t.key === e)?.label ?? e;
 }
-function H({ label: t, value: n, options: r, onChange: i }) {
+function G({ label: t, value: n, options: r, onChange: i }) {
 	return /* @__PURE__ */ e("label", { children: [/* @__PURE__ */ e("span", { children: t }), /* @__PURE__ */ e("select", {
 		"aria-label": t,
 		value: n,
@@ -631,9 +711,9 @@ function H({ label: t, value: n, options: r, onChange: i }) {
 			children: c("All", "vifee-visual-feedback")
 		}), r.map((t) => /* @__PURE__ */ e("option", {
 			value: t,
-			children: V(t)
+			children: W(t)
 		}, t))]
 	})] });
 }
 //#endregion
-export { z as Sidebar };
+export { H as Sidebar };

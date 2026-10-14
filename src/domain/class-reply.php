@@ -15,7 +15,8 @@ final class Reply {
 		private readonly string $author_identity,
 		private readonly string $author_display_name,
 		private readonly UtcTimestamp $created_at,
-		private readonly UtcTimestamp $updated_at
+		private readonly UtcTimestamp $updated_at,
+		private readonly ?UtcTimestamp $edited_at = null
 	) {}
 
 	public function uuid(): Uuid {
@@ -32,4 +33,7 @@ final class Reply {
 		return $this->created_at; }
 	public function updated_at(): UtcTimestamp {
 		return $this->updated_at; }
+	/** Set only when the text actually changed after posting. */
+	public function edited_at(): ?UtcTimestamp {
+		return $this->edited_at; }
 }

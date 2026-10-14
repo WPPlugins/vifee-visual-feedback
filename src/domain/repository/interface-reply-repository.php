@@ -15,6 +15,10 @@ use Vifee\Domain\Uuid;
 interface ReplyRepository {
 	public function create( Uuid $feedback_uuid, ReplyDraft $draft, Actor $actor, string $idempotency_hash ): Reply;
 	public function find_by_idempotency( Actor $actor, string $idempotency_hash ): ?Reply;
+	public function find( Uuid $uuid ): ?Reply;
+	/** New text; marks the reply as edited. */
+	public function update_content( Uuid $uuid, string $content ): Reply;
+	public function delete( Uuid $uuid ): void;
 	/** @return Reply[] */
 	public function list_for_feedback( Uuid $feedback_uuid ): array;
 	/**

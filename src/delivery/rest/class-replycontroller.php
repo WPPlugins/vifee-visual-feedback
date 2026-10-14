@@ -11,6 +11,7 @@ use Throwable;
 use Vifee\Application\FeedbackService;
 use Vifee\Application\ReplyService;
 use Vifee\Domain\Actor;
+use Vifee\Domain\Reply;
 use Vifee\Domain\ReplyDraft;
 use Vifee\Domain\Uuid;
 use Vifee\Infrastructure\WordPress\RequestActorResolver;
@@ -42,6 +43,22 @@ final class ReplyController {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'permission_callback' => array( $this, 'can_mutate' ),
 					'callback'            => array( $this, 'create' ),
+				),
+			)
+		);
+		register_rest_route(
+			'vifee/v1',
+			'/feedback/(?P<uuid>[0-9a-f-]{36})/replies/(?P<reply>[0-9a-f-]{36})',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'permission_callback' => array( $this, 'can_mutate' ),
+					'callback'            => array( $this, 'update' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::DELETABLE,
+					'permission_callback' => array( $this, 'can_mutate' ),
+					'callback'            => array( $this, 'delete' ),
 				),
 			)
 		);
@@ -114,5 +131,65 @@ final class ReplyController {
 		} catch ( Throwable $error ) {
 			return $this->mapped_error( $error );
 		}
+	}
+
+	public function update( \WP_REST_Request $request ): \WP_REST_Response {
+		$payload = $request->get_json_params();
+		$valid   = rest_validate_value_from_schema( $payload, $this->schemas->update_reply(), 'body' );
+		if ( is_wp_error( $valid ) ) {
+			return $this->error( 'invalid_request', $valid->get_error_message(), 400 );
+		}
+		try {
+			$actor  = $this->actors->resolve( $request, true );
+			$denial = $this->thread_denial( $request, $actor );
+			if ( null !== $denial ) {
+				return $denial;
+			}
+			[ $previous, $reply ] = $this->service->update( $actor, Uuid::from_string( $request['uuid'] ), Uuid::from_string( $request['reply'] ), $payload['content'] );
+			if ( $reply !== $previous ) {
+				/**
+				 * Fires after the author changed a reply's text.
+				 *
+				 * @param Reply $reply    Reply with the new text.
+				 * @param Actor $actor    Author.
+				 * @param Reply $previous Reply before the change.
+				 */
+				$this->emit( 'vifee_reply_updated', $reply, $actor, $previous );
+			}
+			return $this->success( $this->presenter->present( $reply, $actor ) );
+		} catch ( Throwable $error ) {
+			return $this->mapped_error( $error );
+		}
+	}
+
+	public function delete( \WP_REST_Request $request ): \WP_REST_Response {
+		try {
+			$actor  = $this->actors->resolve( $request, true );
+			$denial = $this->thread_denial( $request, $actor );
+			if ( null !== $denial ) {
+				return $denial;
+			}
+			$reply = $this->service->delete( $actor, Uuid::from_string( $request['uuid'] ), Uuid::from_string( $request['reply'] ) );
+			/**
+			 * Fires after a reply and its attachments have been deleted.
+			 *
+			 * @param Reply $reply Deleted reply.
+			 * @param Actor $actor Who deleted it.
+			 */
+			$this->emit( 'vifee_reply_deleted', $reply, $actor );
+			return new \WP_REST_Response( null, 204 );
+		} catch ( Throwable $error ) {
+			return $this->mapped_error( $error );
+		}
+	}
+
+	/** Same guards as posting: write rights, the link's page scope, no archived thread. */
+	private function thread_denial( \WP_REST_Request $request, ?Actor $actor ): ?\WP_REST_Response {
+		$denial = $this->guests->write_denial( $actor );
+		if ( null !== $denial ) {
+			return $denial;
+		}
+		$thread = $this->feedbacks->snapshot_of( Uuid::from_string( $request['uuid'] ) );
+		return $this->guests->scope_denial( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
 	}
 }

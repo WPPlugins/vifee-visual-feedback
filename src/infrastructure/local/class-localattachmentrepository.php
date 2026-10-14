@@ -107,6 +107,34 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		return $keys;
 	}
 
+	public function delete_all_for_reply( Uuid $reply_uuid ): array {
+		$wpdb = $this->wpdb;
+		$keys = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT a.storage_key FROM %i a INNER JOIN %i r ON r.id = a.reply_id WHERE r.uuid = %s',
+				$this->attachments_table,
+				$this->replies_table,
+				$reply_uuid->value()
+			)
+		);
+		$keys = array_values( array_filter( array_map( 'strval', is_array( $keys ) ? $keys : array() ) ) );
+		if ( array() === $keys ) {
+			return array();
+		}
+		$deleted = $wpdb->query(
+			$wpdb->prepare(
+				'DELETE a FROM %i a INNER JOIN %i r ON r.id = a.reply_id WHERE r.uuid = %s',
+				$this->attachments_table,
+				$this->replies_table,
+				$reply_uuid->value()
+			)
+		);
+		if ( false === $deleted ) {
+			throw new RuntimeException( 'Reply attachments could not be deleted.' );
+		}
+		return $keys;
+	}
+
 	public function parent_feedback_uuid( Uuid $attachment_uuid ): ?Uuid {
 		$wpdb  = $this->wpdb;
 		$value = $wpdb->get_var(

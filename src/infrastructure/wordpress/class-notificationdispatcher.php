@@ -19,6 +19,7 @@ use Vifee\Application\NotificationSettings;
 use Vifee\Domain\Actor;
 use Vifee\Domain\Feedback;
 use Vifee\Domain\FeedbackChanges;
+use Vifee\Domain\Mentions;
 use Vifee\Domain\Reply;
 use Vifee\Domain\Repository\FeedbackRepository;
 use Vifee\Domain\Repository\ReviewerRepository;
@@ -61,6 +62,7 @@ final class NotificationDispatcher {
 	public function register(): void {
 		add_action( 'vifee_feedback_created', array( $this, 'on_feedback_created' ), 10, 2 );
 		add_action( 'vifee_reply_created', array( $this, 'on_reply_created' ), 10, 2 );
+		add_action( 'vifee_reply_updated', array( $this, 'on_reply_updated' ), 10, 3 );
 		add_action( 'vifee_feedback_updated', array( $this, 'on_feedback_updated' ), 10, 4 );
 		// Reuses the existing daily maintenance event rather than scheduling a
 		// second one, so there is one cron entry to reason about.
@@ -195,6 +197,9 @@ final class NotificationDispatcher {
 	}
 
 	public function on_reply_created( Reply $reply, Actor $actor ): void {
+		// Stored tokens passed the mention filter on save, so every id left is a person to tell.
+		$mentioned = self::mentioned_ids( $reply->content() );
+		$this->notification_service()->mentioned( $reply, $actor, $mentioned );
 		$settings = $this->settings();
 		if ( ! $settings->notifies_authors_instantly() ) {
 			return;
@@ -209,8 +214,22 @@ final class NotificationDispatcher {
 			$guest['email'],
 			$guest['identity'],
 			$this->actor_email( $actor ),
-			NotificationSettings::MODE_SMART === $settings->mode() ? $this->wp_thread_author_email( $feedback ) : null
+			NotificationSettings::MODE_SMART === $settings->mode() ? $this->wp_thread_author_email( $feedback ) : null,
+			$mentioned
 		);
+	}
+
+	/** An edit mails only the people it newly mentions; it is not a new reply for anybody else. */
+	public function on_reply_updated( Reply $reply, Actor $actor, Reply $previous ): void {
+		$added = array_diff( self::mentioned_ids( $reply->content() ), self::mentioned_ids( $previous->content() ) );
+		if ( array() !== $added ) {
+			$this->notification_service()->mentioned( $reply, $actor, array_values( $added ) );
+		}
+	}
+
+	/** @return list<int> */
+	private static function mentioned_ids( string $content ): array {
+		return array_values( array_filter( array_map( 'intval', Mentions::ids( $content ) ) ) );
 	}
 
 	/**
