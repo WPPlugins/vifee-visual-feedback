@@ -1,5 +1,5 @@
-import { i as e, o as t, r as n, t as r } from "./hooks.module-D3JSSoiJ.js";
-import { i } from "./render-C3q9eDxl.js";
+import { i as e, o as t, r as n, t as r } from "./hooks.module-gcH7tUCZ.js";
+import { i } from "./render-Ck6R6_h8.js";
 //#region src/anchors/position-observer.ts
 function a(e) {
 	let t = 0, n = /* @__PURE__ */ new Map(), r = !1, a = null, o = "", u = /* @__PURE__ */ new Set(), d = typeof ResizeObserver > "u" ? null : new ResizeObserver(m), f = new MutationObserver((e) => {
@@ -21,17 +21,11 @@ function a(e) {
 		t ||= requestAnimationFrame(p);
 	}
 	function h(e) {
-		if (e !== r) {
-			if (r = e, e) {
-				window.addEventListener("scroll", m, !0), window.addEventListener("resize", m), f.observe(document.documentElement, {
-					childList: !0,
-					subtree: !0,
-					attributes: !0
-				});
-				return;
-			}
-			window.removeEventListener("scroll", m, !0), window.removeEventListener("resize", m), f.disconnect(), d?.disconnect(), u.clear();
-		}
+		e !== r && (r = e, e ? (window.addEventListener("scroll", m, !0), window.addEventListener("resize", m), f.observe(document.documentElement, {
+			childList: !0,
+			subtree: !0,
+			attributes: !0
+		})) : (window.removeEventListener("scroll", m, !0), window.removeEventListener("resize", m), f.disconnect(), d?.disconnect(), u.clear()));
 	}
 	return {
 		set(e) {
@@ -112,11 +106,8 @@ function p(i, a) {
 				observer: n
 			};
 		}
-		if (d.current || ["", "none"].includes(getComputedStyle(e).animationName)) {
-			t();
-			return;
-		}
-		return e.addEventListener("animationend", t, { once: !0 }), () => e.removeEventListener("animationend", t);
+		if (d.current || ["", "none"].includes(getComputedStyle(e).animationName)) t();
+		else return e.addEventListener("animationend", t, { once: !0 }), () => e.removeEventListener("animationend", t);
 	}), s ? f(s, l) : null;
 }
 //#endregion

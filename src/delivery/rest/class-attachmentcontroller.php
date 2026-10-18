@@ -92,7 +92,8 @@ final class AttachmentController {
 				$actor,
 				$bytes,
 				'' !== $filename ? $filename : 'screenshot',
-				'' !== $source ? AttachmentSource::from_string( $source, $this->extension_sources ) : AttachmentSource::viewport()
+				'' !== $source ? AttachmentSource::from_string( $source, $this->extension_sources ) : AttachmentSource::viewport(),
+				$this->guests->link_for( $actor )?->uuid()->value()
 			);
 			return $this->success( $this->presenter->present( $attachment ), 201 );
 		} catch ( Throwable $error ) {

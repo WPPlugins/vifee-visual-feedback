@@ -5,7 +5,7 @@ Tags: visual feedback, website feedback, client feedback, bug report, screenshot
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,18 @@ Yes. Every site keeps its own feedback, review links and settings. Activate Vife
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* [Feature] For add-ons: the guest actions API reads a reply as it is now and changes a status together with a reply, so a refused change leaves no reply behind.
+* [Security] A guest's e-mail address gets reply notifications only after its owner confirms it from a one-time e-mail, and one unsubscribe stops mail to that address for good. Reply e-mails stop once the guest's review link is revoked or expired, the thread is archived, or a client loses access.
+* [Security] Guests can write at most 60 times per 10 minutes and 600 times a day per review link, a thread takes up to 200 replies, and attachments stop at 1 GB in total (filter `vifee_attachment_storage_quota`).
+* [Security] Feedback must belong to a page of this site; add other domains with `vifee_allowed_page_hosts`. The admin panel links only to those hosts.
+* [Security] Erasing a person's data or deleting their account detaches and anonymizes their profile, and deleting a site on multisite removes its Vifee tables. On multisite, Settings → Access changes only members of the current site.
+* [Security] Pages with the widget cannot be framed by other sites, are not cached and do not pass review tokens on in the Referer header; guests' REST responses are not cached either. "Hidden widget" links no longer start a guest session.
+* [Security] Guest reviewers' widget requests, reads included, must carry the session's CSRF token, and API calls from pages of other sites (another subdomain, for example) are refused, so a neighbouring site cannot read a reviewer's feedback with their cookie or start a review session for them.
+* [Security] The widget's "Open page" goes only to pages of this site, stored anchor paths are used only in the form the widget writes, screenshots also hide fields inside web components, and comments or captured errors with an unexpected shape no longer break the widget for the team.
+* [Fixed] A retried request no longer sends the same notification twice, and the board loads quickly with very long comments.
 
 = 1.4.0 =
 

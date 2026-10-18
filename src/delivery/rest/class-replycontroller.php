@@ -110,23 +110,26 @@ final class ReplyController {
 			if ( null !== $denial ) {
 				return $denial;
 			}
-			$draft = new ReplyDraft(
+			$draft              = new ReplyDraft(
 				$payload['content'],
 				array_map( array( Uuid::class, 'from_string' ), $payload['attachmentUuids'] ?? array() )
 			);
-			$reply = $this->service->create(
+			[ $reply, $is_new ] = $this->service->create_or_replay(
 				$actor,
 				$target,
 				$draft,
 				(string) $request->get_header( 'Idempotency-Key' )
 			);
-			/**
-			 * Fires after a reply has been created and committed.
-			 *
-			 * @param Reply $reply Newly created reply.
-			 * @param Actor $actor Author.
-			 */
-			$this->emit( 'vifee_reply_created', $reply, $actor );
+			if ( $is_new ) {
+				/**
+				 * Fires after a reply has been created and committed — once per
+				 * reply, never again for a retried request.
+				 *
+				 * @param Reply $reply Newly created reply.
+				 * @param Actor $actor Author.
+				 */
+				$this->emit( 'vifee_reply_created', $reply, $actor );
+			}
 			return $this->success( $this->presenter->present( $reply, $actor ), 201 );
 		} catch ( Throwable $error ) {
 			return $this->mapped_error( $error );

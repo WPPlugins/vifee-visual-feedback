@@ -19,6 +19,10 @@ use Vifee\Domain\Repository\AttachmentRepository;
 
 final class AttachmentService {
 	private const MAX_PENDING = 10;
+	/** Files one review link may add per day, however many sessions it activates. */
+	public const UPLOADS_PER_LINK_DAY = 100;
+	/** Default ceiling for all stored attachments (bytes); the `vifee_attachment_storage_quota` filter changes it. */
+	public const DEFAULT_STORAGE_QUOTA = 1073741824;
 
 	public function __construct(
 		private readonly AttachmentRepository $attachments,
@@ -27,19 +31,26 @@ final class AttachmentService {
 		private readonly UuidGenerator $uuids,
 		private readonly RateLimiter $rate_limiter,
 		private readonly FeaturePolicy $features,
-		private readonly AttachmentSources $sources
+		private readonly AttachmentSources $sources,
+		private readonly int $storage_quota = self::DEFAULT_STORAGE_QUOTA
 	) {}
 
 	/**
 	 * The source decides which capability has to be enabled. Hiding a button in
 	 * the widget is a hint, not a boundary — this is the boundary.
 	 */
-	public function upload( Actor $actor, string $bytes, string $filename, AttachmentSource $source ): Attachment {
+	public function upload( Actor $actor, string $bytes, string $filename, AttachmentSource $source, ?string $quota_key = null ): Attachment {
 		$this->assert_authenticated( $actor );
 		if ( ! $this->features->enabled( $source->required_capability() ) ) {
 			throw new AccessDeniedException( __( 'This attachment source is not available on your plan.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		$this->rate_limiter->assert_allowed( 'attachment_upload', $actor->identity(), 20, 60 );
+		if ( null !== $quota_key ) {
+			$this->rate_limiter->assert_allowed( 'attachment_upload_link', $quota_key, self::UPLOADS_PER_LINK_DAY, 86400 );
+		}
+		if ( $this->storage_quota < $this->attachments->stored_bytes() + strlen( $bytes ) ) {
+			throw new RateLimitException( __( 'Attachment storage is full. Ask the site team to remove old feedback.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
 		if ( self::MAX_PENDING <= $this->attachments->count_temporary_for( $actor ) ) {
 			throw new RateLimitException( __( 'Too many unsent attachments. Send or remove some first.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}

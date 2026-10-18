@@ -75,7 +75,9 @@ final class AccessSettings {
 
 	public function set_level( int $user_id, string $level ): void {
 		$user = get_userdata( $user_id );
-		if ( ! $user instanceof \WP_User || self::is_administrator( $user ) || ! in_array( $level, AccessLevel::ALL, true ) ) {
+		// On multisite only members of this site may be given access: any other
+		// network user would be added to the site and listed with their email.
+		if ( ! $user instanceof \WP_User || self::is_administrator( $user ) || ! in_array( $level, AccessLevel::ALL, true ) || ( is_multisite() && ! is_user_member_of_blog( $user->ID ) ) ) {
 			return;
 		}
 		foreach ( Capabilities::ALL as $cap ) {

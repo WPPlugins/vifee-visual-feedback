@@ -166,8 +166,20 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 		return $args;
 	}
 
+	/** Characters of content a board card gets; the detail view loads the full text. */
+	public const EXCERPT_LENGTH = 300;
+
+	/**
+	 * `excerpt => true` (the board): content is cut to EXCERPT_LENGTH and
+	 * console errors are left out, so 500 cards stay a small response however
+	 * long guests write. Export and add-ons get full rows without it.
+	 */
 	public function search( array $filters ): array {
 		$wpdb     = $this->wpdb;
+		$excerpt  = ! empty( $filters['excerpt'] );
+		$columns  = $excerpt
+			? 'f.id, f.uuid, f.canonical_url, f.page_key, f.anchor_json, SUBSTRING(f.content, 1, ' . ( self::EXCERPT_LENGTH + 1 ) . ') AS content, f.status, f.priority, f.issue_type, f.assignee_wp_user_id, f.due_date_utc, f.metadata_json, f.record_version, f.created_at_utc, f.updated_at_utc'
+			: 'f.*';
 		$page     = max( 1, (int) ( $filters['page'] ?? 1 ) );
 		$per_page = min( 500, max( 1, (int) ( $filters['per_page'] ?? 20 ) ) );
 		$args     = $this->query_args( $filters );
@@ -199,7 +211,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 		$rows = $wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders are spread from $row_args via ...$row_args, which this sniff cannot count; $row_args always has one value per %-token above plus LIMIT/OFFSET.
 			$wpdb->prepare(
-				'SELECT f.*, r.uuid AS author_uuid, r.display_name AS author_name FROM %i f JOIN %i r ON r.id = f.author_reviewer_id
+				'SELECT ' . $columns . ', r.uuid AS author_uuid, r.display_name AS author_name FROM %i f JOIN %i r ON r.id = f.author_reviewer_id
 				WHERE ' . $where . '
 				ORDER BY ' . $order_by . '
 				LIMIT %d OFFSET %d',
@@ -215,7 +227,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 
 		return array(
 			'items'      => array_map(
-				fn ( array $row ): array => $this->present_row( $row, $reply_counts, $attachment_counts ),
+				fn ( array $row ): array => $this->present_row( $row, $reply_counts, $attachment_counts, $excerpt ),
 				$safe_rows
 			),
 			'total'      => $count,
@@ -406,7 +418,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 	 * @param array<int, int>      $reply_counts       Reply count keyed by feedback id.
 	 * @param array<int, int>      $attachment_counts  Attachment count keyed by feedback id.
 	 */
-	private function present_row( array $row, array $reply_counts = array(), array $attachment_counts = array() ): array {
+	private function present_row( array $row, array $reply_counts = array(), array $attachment_counts = array(), bool $excerpt = false ): array {
 		$metadata = json_decode( (string) $row['metadata_json'], true );
 		$anchor   = json_decode( (string) $row['anchor_json'], true );
 		$id       = (int) $row['id'];
@@ -435,7 +447,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 				'pageKey'      => (string) $row['page_key'],
 			),
 			'anchor'          => is_array( $anchor ) ? $anchor : array(),
-			'content'         => (string) $row['content'],
+			'content'         => $excerpt && self::EXCERPT_LENGTH < mb_strlen( (string) $row['content'] ) ? mb_substr( (string) $row['content'], 0, self::EXCERPT_LENGTH ) . '…' : (string) $row['content'],
 			'status'          => (string) $row['status'],
 			'priority'        => (string) $row['priority'],
 			'issueType'       => (string) $row['issue_type'],
@@ -446,7 +458,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 				'uuid'        => (string) $row['author_uuid'],
 				'displayName' => (string) $row['author_name'],
 			),
-			'metadata'        => is_array( $metadata ) ? array_intersect_key( $metadata, array_flip( array( 'browser', 'os', 'viewport', 'screen', 'scale', 'errors' ) ) ) : array(),
+			'metadata'        => is_array( $metadata ) ? array_intersect_key( $metadata, array_flip( $excerpt ? array( 'browser', 'os', 'viewport', 'screen', 'scale' ) : array( 'browser', 'os', 'viewport', 'screen', 'scale', 'errors' ) ) ) : array(),
 			'replyCount'      => $reply_counts[ $id ] ?? 0,
 			'attachmentCount' => $attachment_counts[ $id ] ?? 0,
 			'recordVersion'   => (int) $row['record_version'],

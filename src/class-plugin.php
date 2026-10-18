@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Vifee\Delivery\Rest\OriginGuard;
 use Vifee\Infrastructure\Local\Installer;
 use Vifee\Infrastructure\Local\StorageRekeyMigration;
 use Vifee\Infrastructure\WordPress\PrivacyHandler;
@@ -48,6 +49,10 @@ final class Plugin {
 		add_action( 'admin_enqueue_scripts', array( $container, 'enqueue_admin' ) );
 		add_action( 'wp_enqueue_scripts', array( $container, 'enqueue_widget' ) );
 		add_action( 'wp_head', array( $container, 'print_widget_runtime' ), 20 );
+		add_action( 'send_headers', array( $container, 'send_widget_headers' ) );
+		add_filter( 'rest_send_nocache_headers', array( ServiceContainer::class, 'nocache_for_guests' ) );
+		add_filter( 'wpmu_drop_tables', array( ServiceContainer::class, 'drop_site_tables' ), 10, 2 );
+		add_filter( 'rest_pre_dispatch', array( OriginGuard::class, 'check' ), 10, 3 );
 		add_action( 'vifee_daily_maintenance', array( $container, 'run_maintenance' ) );
 		add_action( 'vifee_record_activity', array( $container, 'record_activity' ), 10, 3 );
 		add_action( StorageRekeyMigration::HOOK, array( $container, 'rekey_storage' ) );

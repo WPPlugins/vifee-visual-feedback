@@ -39,6 +39,16 @@ final class FeedbackService {
 	) {}
 
 	public function create( Actor $actor, FeedbackDraft $draft, string $idempotency_key ): Feedback {
+		return $this->create_or_replay( $actor, $draft, $idempotency_key )[0];
+	}
+
+	/**
+	 * A repeated Idempotency-Key returns the stored item and false, so the
+	 * caller announces only real creations.
+	 *
+	 * @return array{0: Feedback, 1: bool}
+	 */
+	public function create_or_replay( Actor $actor, FeedbackDraft $draft, string $idempotency_key ): array {
 		$this->authorization->assert_can_create( $actor );
 		if ( '' === trim( $idempotency_key ) || strlen( $idempotency_key ) > 200 ) {
 			throw new InvalidArgumentException( __( 'Invalid idempotency key.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
@@ -46,10 +56,10 @@ final class FeedbackService {
 		$hash = $this->secrets->hash( $idempotency_key );
 		return $this->create_idempotently(
 			$this->transactions,
-			function () use ( $actor, $draft, $hash ): Feedback {
+			function () use ( $actor, $draft, $hash ): array {
 				$existing = $this->feedback->find_by_idempotency( $actor, $hash );
 				if ( null !== $existing ) {
-					return $existing;
+					return array( $existing, false );
 				}
 				$created = $this->feedback->create( $draft, $actor, $hash );
 				$this->activity?->record( $created->uuid(), $actor, 'created' );
@@ -59,7 +69,7 @@ final class FeedbackService {
 					$this->attachments?->claim_for_feedback( $actor, $attachment_uuids, $created->uuid() );
 					$this->activity?->record( $created->uuid(), $actor, 'attachment_added', array( 'count' => count( $attachment_uuids ) ) );
 				}
-				return $created;
+				return array( $created, true );
 			},
 			fn(): ?Feedback => $this->feedback->find_by_idempotency( $actor, $hash )
 		);

@@ -9,6 +9,10 @@ declare(strict_types=1);
 
 namespace Vifee\Infrastructure\WordPress;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use RuntimeException;
 use Vifee\Infrastructure\Local\LocalStorageCleanupQueue;
 use Vifee\Infrastructure\Local\LocalReviewerRepository;
@@ -34,6 +38,24 @@ final class PrivacyHandler {
 	public function register(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
+		// Once the account is gone, its email no longer leads to the profile:
+		// detach and anonymize it now. On multisite core fires
+		// remove_user_from_blog inside each site, deleted_user only once.
+		add_action( 'deleted_user', array( $this, 'forget_wp_user' ) );
+		add_action( 'remove_user_from_blog', array( $this, 'forget_wp_user' ) );
+	}
+
+	/**
+	 * The reviewer profile of a deleted (or removed) WordPress account keeps
+	 * its feedback but no name and no link to the numeric ID, which a later
+	 * account could otherwise inherit.
+	 */
+	public function forget_wp_user( int $user_id ): void {
+		global $wpdb;
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET display_name = %s, wp_user_id = NULL, email_hash = NULL, email_ciphertext = NULL, updated_at_utc = %s WHERE wp_user_id = %d', $tables['reviewers'], __( 'Removed reviewer', 'vifee-visual-feedback' ), gmdate( 'Y-m-d H:i:s' ), $user_id ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET assignee_wp_user_id = NULL WHERE assignee_wp_user_id = %d', $tables['feedback'], $user_id ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET actor_wp_user_id = NULL WHERE actor_wp_user_id = %d', $tables['activity'], $user_id ) );
 	}
 
 	public function register_exporter( array $exporters ): array {
@@ -244,12 +266,15 @@ final class PrivacyHandler {
 						$tables['reviewers'],
 						array(
 							'display_name'     => __( 'Removed reviewer', 'vifee-visual-feedback' ),
+							// Detached from the account: its next activity gets a
+							// fresh profile instead of renaming the erased one.
+							'wp_user_id'       => null,
 							'email_hash'       => null,
 							'email_ciphertext' => null,
 							'updated_at_utc'   => gmdate( 'Y-m-d H:i:s' ),
 						),
 						array( 'id' => (int) $row['id'] ),
-						array( '%s', '%s', '%s', '%s' ),
+						array( '%s', '%d', '%s', '%s', '%s' ),
 						array( '%d' )
 					);
 				}
@@ -274,6 +299,14 @@ final class PrivacyHandler {
 							// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- see above.
 							"DELETE FROM %i WHERE reviewer_id IN ($placeholders)",
 							array_merge( array( $tables['sessions'] ), $owner_ids )
+						)
+					);
+					// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- see above.
+					$wpdb->query(
+						$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- runtime-built replacement array; one value per %i/%d token.
+							// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- see above.
+							"UPDATE %i SET actor_wp_user_id = NULL WHERE actor_reviewer_id IN ($placeholders)",
+							array_merge( array( $tables['activity'] ), $owner_ids )
 						)
 					);
 					// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- see above.
@@ -321,15 +354,11 @@ final class PrivacyHandler {
 		$hash_key   = PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION );
 		$email_hash = hash_hmac( 'sha256', $email_address, $hash_key );
 		$user       = get_user_by( 'email', $email_address );
-		$rows       = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT id, uuid, display_name, created_at_utc FROM %i WHERE email_hash = %s OR wp_user_id = %d',
-				$tables['reviewers'],
-				$email_hash,
-				$user instanceof \WP_User ? $user->ID : 0
-			),
-			ARRAY_A
-		);
+		// Without an account only the email hash may match; binding a 0
+		// fallback would hand every request any profile stored with id 0.
+		$rows = $user instanceof \WP_User
+			? $wpdb->get_results( $wpdb->prepare( 'SELECT id, uuid, display_name, created_at_utc FROM %i WHERE email_hash = %s OR wp_user_id = %d', $tables['reviewers'], $email_hash, $user->ID ), ARRAY_A )
+			: $wpdb->get_results( $wpdb->prepare( 'SELECT id, uuid, display_name, created_at_utc FROM %i WHERE email_hash = %s', $tables['reviewers'], $email_hash ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 

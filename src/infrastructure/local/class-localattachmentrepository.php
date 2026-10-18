@@ -70,6 +70,11 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		);
 	}
 
+	public function stored_bytes(): int {
+		$wpdb = $this->wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(byte_size), 0) FROM %i', $this->attachments_table ) );
+	}
+
 	public function delete( Uuid $uuid ): void {
 		$this->wpdb->delete( $this->attachments_table, array( 'uuid' => $uuid->value() ), array( '%s' ) );
 	}

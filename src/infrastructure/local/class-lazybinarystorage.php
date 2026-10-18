@@ -35,6 +35,10 @@ final class LazyBinaryStorage implements BinaryStorage {
 		$this->inner()->delete( $storage_key );
 	}
 
+	public function exists( string $storage_key ): bool {
+		return $this->inner()->exists( $storage_key );
+	}
+
 	private function inner(): BinaryStorage {
 		return $this->inner ??= ( $this->factory )();
 	}

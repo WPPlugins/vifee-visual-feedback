@@ -78,6 +78,8 @@ final class AdminFeedbackController {
 			'dueFrom'   => $this->date( $request->get_param( 'dueFrom' ) ),
 			'dueTo'     => $this->date( $request->get_param( 'dueTo' ) ),
 			'sort'      => $this->sort( $request->get_param( 'sort' ) ),
+			// Board cards get an excerpt; the drawer loads the full item.
+			'excerpt'   => true,
 		);
 
 		/**

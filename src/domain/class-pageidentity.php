@@ -57,6 +57,15 @@ final class PageIdentity {
 		return self::from_url( 1 === preg_match( '~^https?://~i', $value ) ? $value : 'https://' . $value )->key();
 	}
 
+	/**
+	 * Whether the page lives on $host. Read from the canonical form this class
+	 * built (scheme://host[:port]/...), never from a second URL parser: PHP and
+	 * browsers disagree on authorities like `a\@b`.
+	 */
+	public function is_on_host( string $host ): bool {
+		return 1 === preg_match( '~^https?://' . preg_quote( strtolower( $host ), '~' ) . '(?::[0-9]+)?/~', $this->canonical_url );
+	}
+
 	public function canonical_url(): string {
 		return $this->canonical_url;
 	}

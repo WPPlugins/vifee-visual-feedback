@@ -16,6 +16,8 @@ interface AttachmentRepository {
 	public function create_temporary( Actor $owner, Uuid $uuid, string $storage_key, string $filename, NormalizedImage $image ): Attachment;
 	public function find( Uuid $uuid ): ?Attachment;
 	public function count_temporary_for( Actor $owner ): int;
+	/** Bytes of every stored attachment, temporary or attached. */
+	public function stored_bytes(): int;
 	public function delete( Uuid $uuid ): void;
 	/** @param Uuid[] $uuids */
 	public function claim_for_feedback( Actor $owner, array $uuids, Uuid $feedback_uuid ): void;

@@ -107,7 +107,8 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 		$params   = array();
 
 		if ( '' !== $page_key ) {
-			$where[]  = 'f.page_key = %s';
+			// BINARY: the column collation ignores case, the guest guards do not.
+			$where[]  = 'BINARY f.page_key = %s';
 			$params[] = $page_key;
 		}
 		foreach ( array(

@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use RuntimeException;
 use Vifee\Domain\Clock;
+use Vifee\Domain\ReviewLink;
 use Vifee\Domain\ReviewSession;
 use Vifee\Domain\UtcTimestamp;
 use Vifee\Domain\Uuid;
@@ -48,6 +49,34 @@ final class LocalSessionRepository implements SessionRepository {
 		);
 		if ( false === $ok ) {
 			throw new RuntimeException( 'Review session could not be saved.' ); }
+	}
+	/**
+	 * Whether the guest still holds an unexpired session on a live link that
+	 * may read the page. Mail about a thread follows the access the widget
+	 * would grant right now.
+	 */
+	public function reviewer_has_access( Uuid $reviewer, string $page_key ): bool {
+		$wpdb  = $this->wpdb;
+		$now   = $this->now()->database_value();
+		$links = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT l.scope, l.page_key, l.can_view FROM %i s INNER JOIN %i l ON l.id = s.review_link_id INNER JOIN %i r ON r.id = s.reviewer_id WHERE r.uuid = %s AND s.expires_at_utc >= %s AND l.revoked_at_utc IS NULL AND ( l.expires_at_utc IS NULL OR l.expires_at_utc >= %s )',
+				$this->table,
+				$this->review_links_table,
+				$this->reviewers_table,
+				$reviewer->value(),
+				$now,
+				$now
+			),
+			ARRAY_A
+		);
+		foreach ( (array) $links as $link ) {
+			$scoped = 'page' === ReviewLink::normalise_scope( (string) $link['scope'] ) && '' !== (string) $link['page_key'];
+			if ( 1 === (int) $link['can_view'] && ( ! $scoped || (string) $link['page_key'] === $page_key ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function find_by_secret_hash( string $secret_hash ): ?ReviewSession {

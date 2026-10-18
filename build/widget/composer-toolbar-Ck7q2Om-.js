@@ -1,4 +1,4 @@
-import { n as e, t } from "./icons-DOUpQQtC.js";
+import { n as e, t } from "./icons-BhS7eNqX.js";
 import { t as n } from "./i18n-BqCdTz5j.js";
 import { a as r, i, n as a } from "./composer-text-DmsnrAA0.js";
 //#region src/features/comments/composer-toolbar.tsx
@@ -50,13 +50,7 @@ function p(e, t) {
 }
 function m(e, t) {
 	let n = [], r = t.createDocumentFragment();
-	for (let i of Array.from(e.childNodes)) {
-		if (i.nodeName === "BR") {
-			n.push(r), r = t.createDocumentFragment();
-			continue;
-		}
-		r.appendChild(i);
-	}
+	for (let i of Array.from(e.childNodes)) i.nodeName === "BR" ? (n.push(r), r = t.createDocumentFragment()) : r.appendChild(i);
 	n.push(r);
 	let i = n.filter((e) => e.hasChildNodes());
 	return i.length > 0 ? i : n.slice(0, 1);

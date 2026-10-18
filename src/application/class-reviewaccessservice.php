@@ -133,7 +133,9 @@ final class ReviewAccessService {
 			throw new InvalidArgumentException( __( 'Reviewer name is required.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		$link = $this->link_for_token( $plain_token );
-		if ( null === $link ) {
+		// A "Hidden widget" link never mounts the widget, so a session minted
+		// from it could only be used outside the product, straight against the API.
+		if ( null === $link || 'clean' === $link->mode() ) {
 			$this->rate_limiter->assert_allowed( 'review_activation', $rate_key, 10, 900 );
 			throw new AccessDeniedException( __( 'Review link is invalid.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}

@@ -99,6 +99,27 @@ final class ServiceContainer {
 		$this->frontend_loader()->print_runtime();
 	}
 
+	public function send_widget_headers(): void {
+		$this->frontend_loader()->send_headers();
+	}
+
+	/** Core sends no-cache headers only to logged-in users; a guest session's responses are just as personal. */
+	public static function nocache_for_guests( bool $send ): bool {
+		return $send || isset( $_COOKIE[ RequestActorResolver::COOKIE ] );
+	}
+
+	/**
+	 * Deleting a site on multisite drops the tables listed here; without
+	 * Vifee's, a later site reusing the ID would inherit the old feedback.
+	 *
+	 * @param list<string> $tables
+	 * @return list<string>
+	 */
+	public static function drop_site_tables( array $tables, int $site_id ): array {
+		global $wpdb;
+		return array_merge( $tables, array_values( ( new TableRegistry() )->all( $wpdb->get_blog_prefix( $site_id ) ) ) );
+	}
+
 	public function run_maintenance(): void {
 		global $wpdb;
 		( new MaintenanceService(
@@ -236,10 +257,16 @@ final class ServiceContainer {
 			$uuids,
 			new WpRateLimiter(),
 			$features,
-			$attachment_sources
+			$attachment_sources,
+			/**
+			 * Filters the ceiling for all stored attachments, in bytes (1 GiB by default).
+			 *
+			 * @param int $bytes Storage quota.
+			 */
+			(int) apply_filters( 'vifee_attachment_storage_quota', AttachmentService::DEFAULT_STORAGE_QUOTA )
 		);
-		$guests             = new GuestAccessGuard( $review );
-		$controllers        = array(
+		$guests      = new GuestAccessGuard( $review, new WpRateLimiter() );
+		$controllers = array(
 			new ReviewController( $review, $schemas ),
 			new AttachmentController( $attachment_service, $actors, new AttachmentPresenter(), $guests, $feedback, $attachment_sources->capabilities() ),
 			new FeedbackController( $feedback, $actors, new FeedbackPresenter( $attachment_repository, new AttachmentPresenter(), $reply_repository, $guests ), $schemas, $guests ),
@@ -333,7 +360,8 @@ final class ServiceContainer {
 			$this->storage(),
 			new WpUuidGenerator(),
 			WorkflowKeys::from( $this->workflow() ),
-			fn ( string $identity, string $title, array $lines ): int => $this->notification_dispatcher()->send_guest_message( $identity, $title, $lines )
+			fn ( string $identity, string $title, array $lines ): int => $this->notification_dispatcher()->send_guest_message( $identity, $title, $lines ),
+			$domain['transactions']
 		);
 	}
 
@@ -341,7 +369,7 @@ final class ServiceContainer {
 	 * Repositories and use-case services shared by the REST controllers and
 	 * the add-on API ({@see GuestActions}), built once per request.
 	 *
-	 * @return array{attachment_repository:LocalAttachmentRepository,feedback_repository:LocalFeedbackRepository,reply_repository:LocalReplyRepository,feedback:FeedbackService,replies:ReplyService}
+	 * @return array{transactions:WpdbTransactionManager,attachment_repository:LocalAttachmentRepository,feedback_repository:LocalFeedbackRepository,reply_repository:LocalReplyRepository,feedback:FeedbackService,replies:ReplyService}
 	 */
 	private function domain_services(): array {
 		if ( null !== $this->domain_services ) {
@@ -387,6 +415,7 @@ final class ServiceContainer {
 		);
 
 		$this->domain_services = array(
+			'transactions'          => $transactions,
 			'attachment_repository' => $attachment_repository,
 			'feedback_repository'   => $feedback_repository,
 			'reply_repository'      => $reply_repository,
@@ -517,7 +546,8 @@ final class ServiceContainer {
 		if ( null === $this->notification_dispatcher ) {
 			$this->notification_dispatcher = new NotificationDispatcher(
 				fn () => $this->notification_feedback_repository(),
-				fn () => $this->notification_reviewer_repository()
+				fn () => $this->notification_reviewer_repository(),
+				fn ( Uuid $reviewer, string $page_key ): bool => $this->notification_session_repository()->reviewer_has_access( $reviewer, $page_key )
 			);
 		}
 		return $this->notification_dispatcher;
@@ -536,6 +566,13 @@ final class ServiceContainer {
 		global $wpdb;
 		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
 		return new LocalReviewerRepository( $wpdb, $tables['reviewers'], new WpPrivateDataCipher(), new WpClock(), PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION ) );
+	}
+
+	private function notification_session_repository(): LocalSessionRepository {
+		global $wpdb;
+		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
+		$links  = new LocalReviewLinkRepository( $wpdb, $tables['review_links'], $tables['sessions'] );
+		return new LocalSessionRepository( $wpdb, $tables['sessions'], $tables['review_links'], $tables['reviewers'], $links, $this->notification_reviewer_repository(), new WpClock() );
 	}
 
 	private function storage(): LazyBinaryStorage {

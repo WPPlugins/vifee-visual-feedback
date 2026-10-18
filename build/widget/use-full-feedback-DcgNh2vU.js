@@ -1,7 +1,7 @@
-import { n as e, o as t, t as n } from "./icons-DOUpQQtC.js";
-import { i as r, o as i, s as a, t as o } from "./hooks.module-D3JSSoiJ.js";
+import { n as e, o as t, t as n } from "./icons-BhS7eNqX.js";
+import { i as r, o as i, s as a, t as o } from "./hooks.module-gcH7tUCZ.js";
 import { i as s, t as c } from "./i18n-BqCdTz5j.js";
-import { _ as l, a as u, g as d, h as f, m as p, v as m } from "./render-C3q9eDxl.js";
+import { _ as l, a as u, g as d, h as f, m as p, v as m } from "./render-Ck6R6_h8.js";
 //#region src/ui/use-focus-trap.ts
 var h = "a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
 function g(e) {
@@ -206,4 +206,26 @@ function T({ value: t, disabled: n, onChange: r }) {
 	});
 }
 //#endregion
-export { b as a, x as i, w as n, v as o, C as r, _ as s, T as t };
+//#region src/features/comments/use-full-feedback.ts
+function E(e, t, n, a) {
+	let [o, s] = r(!1), [c, l] = r(0);
+	return i(() => {
+		if (!n || !e.partial || !t.getFeedback) return;
+		let r = !0;
+		return s(!1), t.getFeedback(e.uuid).then((e) => {
+			r && a(e);
+		}, () => {
+			r && s(!0);
+		}), () => {
+			r = !1;
+		};
+	}, [
+		e.uuid,
+		e.partial,
+		n,
+		t,
+		c
+	]), [o, () => l((e) => e + 1)];
+}
+//#endregion
+export { x as a, _ as c, C as i, T as n, b as o, w as r, v as s, E as t };

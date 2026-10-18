@@ -143,6 +143,25 @@ export function issueTypeStyle(key: FeedbackIssueType): Record<string, string> |
     }
   }
 
+/**
+ * A page of this site, or nothing: guest-supplied page URLs become the team's
+ * "Open pin on the page" link, so another host never gets a link.
+ */
+export function siteUrl(value: string): string | undefined {
+  const href = safeExternalUrl(value);
+  if (!href) return undefined;
+  const config = window.vifeeAdminConfig;
+  let hosts = config?.pageHosts ?? [];
+  if (hosts.length === 0 && config?.homeUrl) {
+    try {
+      hosts = [new URL(config.homeUrl).hostname];
+    } catch {
+      hosts = [];
+    }
+  }
+  return hosts.includes(new URL(href).hostname) ? href : undefined;
+}
+
 export function apiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }

@@ -80,6 +80,9 @@ final class LocalReplyRepository implements ReplyRepository {
 		return is_array( $row ) ? $this->hydrate( $row ) : null;
 	}
 
+	/** Backstop for threads older than ReplyService::MAX_REPLIES: one read never loads more. */
+	public const MAX_LISTED = 200;
+
 	public function list_for_feedback( Uuid $feedback_uuid ): array {
 		$wpdb = $this->wpdb;
 		$rows = $wpdb->get_results(
@@ -87,11 +90,12 @@ final class LocalReplyRepository implements ReplyRepository {
 				'SELECT r.*, f.uuid AS feedback_uuid, v.uuid AS reviewer_uuid, v.wp_user_id, v.display_name
 				FROM %i r INNER JOIN %i f ON f.id = r.feedback_id
 				INNER JOIN %i v ON v.id = r.author_reviewer_id
-				WHERE f.uuid = %s ORDER BY r.created_at_utc ASC, r.id ASC',
+				WHERE f.uuid = %s ORDER BY r.created_at_utc ASC, r.id ASC LIMIT %d',
 				$this->replies_table,
 				$this->feedback_table,
 				$this->reviewers_table,
-				$feedback_uuid->value()
+				$feedback_uuid->value(),
+				self::MAX_LISTED
 			),
 			ARRAY_A
 		);

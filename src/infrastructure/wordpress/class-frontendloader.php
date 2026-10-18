@@ -66,6 +66,25 @@ final class FrontendLoader {
 		}
 	}
 
+	/**
+	 * Hooked on send_headers: by wp_head the headers are already out. A page
+	 * that mounts the widget carries a token for this one visitor, so it must
+	 * not be cached or framed by another site, and a review token in its URL
+	 * must not leave through the Referer header.
+	 */
+	public function send_headers(): void {
+		$runtime = $this->runtime();
+		if ( null === $runtime ) {
+			return;
+		}
+		nocache_headers();
+		header( 'X-Frame-Options: SAMEORIGIN' );
+		header( "Content-Security-Policy: frame-ancestors 'self'" );
+		if ( isset( $runtime['activationToken'] ) ) {
+			header( 'Referrer-Policy: no-referrer' );
+		}
+	}
+
 	public function print_runtime(): void {
 		$runtime = $this->runtime();
 		if ( null === $runtime ) {
@@ -86,7 +105,6 @@ final class FrontendLoader {
 			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 				define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the fixed, unprefixed name every caching plugin (WP Rocket, W3TC, LiteSpeed, Batcache…) looks for; prefixing it would silently defeat the guard.
 			}
-			nocache_headers();
 		}
 		wp_print_inline_script_tag(
 			wp_json_encode( $runtime, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ),
@@ -103,7 +121,13 @@ final class FrontendLoader {
 		}
 		$this->resolved = true;
 		$request        = new \WP_REST_Request( 'GET', '/vifee/v1/bootstrap' );
-		$actor          = $this->actors->resolve( $request );
+		// A page load carries no header; the guest's own CSRF cookie stands in
+		// for the one the widget sends with every request.
+		$csrf = $this->actors->guest_csrf_token();
+		if ( null !== $csrf ) {
+			$request->set_header( 'X-Vifee-CSRF', $csrf );
+		}
+		$actor = $this->actors->resolve( $request );
 		if ( null !== $actor ) {
 			// Keyed off the actor, not the login state: a manager authenticates
 			// with a REST nonce, a review-link guest with their session CSRF

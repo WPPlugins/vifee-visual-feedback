@@ -5,7 +5,7 @@ import { createReply, fetchFeedbackDetail } from '../../api/detail-gateway';
 import { Button } from '../../components/ui/button';
 import { getDetailDrawerFields, getDetailDrawerSections, getMentionProvider } from './detail-drawer-extensions';
 import { imageAttachments } from './image-attachments';
-import { formatDue, issueTypeLabel, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusLabel, userName } from '../../lib/labels';
+import { formatDue, issueTypeLabel, pageLabel, PRIORITY_LABELS, siteUrl, statusLabel, userName } from '../../lib/labels';
 import { canTriage } from '../../lib/access';
 import { useFocusTrap } from '../../lib/use-focus-trap';
 import { renderMarkdown } from '../../lib/markdown/render';
@@ -88,7 +88,8 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
               <time className="vifee-detail__original-author-date" dateTime={item.createdAt}>{date(item.createdAt)}</time>
             </div>
           </div>
-          <div className="vifee-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(item.content) }} />
+          {/* Board items carry an excerpt; the full text arrives with the details. */}
+          <div className="vifee-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(detail?.feedback.content ?? item.content) }} />
         </div>
 
         {!detail && !error && <p role="status">{__('Loading details…', 'vifee-visual-feedback')}</p>}
@@ -261,8 +262,8 @@ export function DetailDrawer({ item, onClose, onChangeAssignment, assignmentPend
               )}
             </section>
 
-            {item.status !== 'archived' && (
-              <a className="button button-primary vifee-detail__open-btn" href={safeExternalUrl(detail.openUrl)} target="_blank" rel="noreferrer">
+            {item.status !== 'archived' && siteUrl(detail.openUrl) && (
+              <a className="button button-primary vifee-detail__open-btn" href={siteUrl(detail.openUrl)} target="_blank" rel="noreferrer">
                 {__('Open pin on the page', 'vifee-visual-feedback')}
               </a>
             )}

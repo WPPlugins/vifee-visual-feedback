@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Vifee\Delivery\Rest\RouteSchemas;
+use Vifee\Delivery\Rest\SiteHosts;
 use Vifee\Domain\Repository\WorkflowRepository;
 use Vifee\Infrastructure\Local\FixedWorkflowRepository;
 use Vifee\Infrastructure\WordPress\Branding;
@@ -166,6 +167,7 @@ final class AdminPage {
 				array(
 					'apiPath'       => '/vifee/v1/admin/feedback',
 					'homeUrl'       => home_url( '/' ),
+					'pageHosts'     => SiteHosts::allowed(),
 					'logoUrl'       => Branding::current()->logo_url(),
 					'brandName'     => Branding::current()->name(),
 					'users'         => array_values( $users ),

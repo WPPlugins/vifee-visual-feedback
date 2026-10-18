@@ -5,7 +5,7 @@ import type { AdminFeedback } from '../../api/admin-gateway';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { EmptyState } from '../../components/ui/empty-state';
-import { formatDue, isOverdue, pageLabel, PRIORITY_LABELS, safeExternalUrl, statusChipStyle, statusLabel, userName } from '../../lib/labels';
+import { formatDue, isOverdue, pageLabel, PRIORITY_LABELS, siteUrl, statusChipStyle, statusLabel, userName } from '../../lib/labels';
 
 export function Pager({
   page,
@@ -68,9 +68,13 @@ export function FeedbackTable({
                 <button type="button" className="vifee-admin__row-button" onClick={() => onOpen(item)}>
                   {item.content}
                 </button>
-                <a href={safeExternalUrl(item.page.canonicalUrl)} target="_blank" rel="noreferrer">
-                  {pageLabel(item.page.canonicalUrl)}
-                </a>
+                {siteUrl(item.page.canonicalUrl) ? (
+                  <a href={siteUrl(item.page.canonicalUrl)} target="_blank" rel="noreferrer">
+                    {pageLabel(item.page.canonicalUrl)}
+                  </a>
+                ) : (
+                  <span>{pageLabel(item.page.canonicalUrl)}</span>
+                )}
                 {getCardBadges(item).map((badge) => (
                   <span key={badge.key} className="vifee-card-badge" title={badge.title}>{badge.label}</span>
                 ))}

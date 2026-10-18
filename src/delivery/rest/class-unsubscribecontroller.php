@@ -1,6 +1,6 @@
 <?php
 /**
- * One-click unsubscribe for reviewer notifications.
+ * One-click unsubscribe from, and confirmation of, reviewer notifications.
  *
  * @package Vifee
  */
@@ -42,6 +42,26 @@ final class UnsubscribeController {
 	) {}
 
 	public function register(): void {
+		$args = array(
+			'reviewer' => array(
+				'required' => true,
+				'type'     => 'string',
+			),
+			'token'    => array(
+				'required' => true,
+				'type'     => 'string',
+			),
+		);
+		register_rest_route(
+			'vifee/v1',
+			'/notifications/confirm',
+			array(
+				'methods'             => array( \WP_REST_Server::READABLE, \WP_REST_Server::CREATABLE ),
+				'permission_callback' => '__return_true',
+				'callback'            => array( $this, 'confirm' ),
+				'args'                => $args,
+			)
+		);
 		register_rest_route(
 			'vifee/v1',
 			'/notifications/unsubscribe',
@@ -49,16 +69,7 @@ final class UnsubscribeController {
 				'methods'             => array( \WP_REST_Server::READABLE, \WP_REST_Server::CREATABLE ),
 				'permission_callback' => '__return_true',
 				'callback'            => array( $this, 'unsubscribe' ),
-				'args'                => array(
-					'reviewer' => array(
-						'required' => true,
-						'type'     => 'string',
-					),
-					'token'    => array(
-						'required' => true,
-						'type'     => 'string',
-					),
-				),
+				'args'                => $args,
 			)
 		);
 	}
@@ -77,6 +88,49 @@ final class UnsubscribeController {
 		$this->render_confirmation_page( $this->notifications->unsubscribe_token_matches( $reviewer, $token ), $reviewer, $token );
 	}
 
+	/** Same shape as unsubscribe: GET asks, only POST changes anything. */
+	public function confirm( \WP_REST_Request $request ): \WP_REST_Response {
+		$reviewer = (string) $request->get_param( 'reviewer' );
+		$token    = (string) $request->get_param( 'token' );
+		$valid    = 1 === preg_match( '/^[0-9a-f-]{36}$/', $reviewer ) && $this->notifications->confirmation_token_matches( $reviewer, $token );
+
+		if ( \WP_REST_Server::CREATABLE === $request->get_method() ) {
+			if ( $valid ) {
+				try {
+					$this->reviewers->confirm_email( Uuid::from_string( $reviewer ) );
+				} catch ( Throwable ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- a vanished reviewer has nothing left to confirm.
+				}
+			}
+			$message = $valid
+				? __( 'Thanks. You will get an email when somebody replies to your feedback.', 'vifee-visual-feedback' )
+				: __( 'This confirmation link is not valid.', 'vifee-visual-feedback' );
+			if ( ! wp_is_json_request() ) {
+				$this->render_done_page( $message, __( 'Confirm your email address', 'vifee-visual-feedback' ) );
+			}
+			return $valid ? $this->success( array( 'message' => $message ) ) : $this->error( 'invalid_token', $message, 400 );
+		}
+
+		status_header( 200 );
+		nocache_headers();
+		header( 'Content-Type: text/html; charset=utf-8' );
+		if ( ! $valid ) {
+			wp_die( esc_html__( 'This confirmation link is not valid.', 'vifee-visual-feedback' ), esc_html__( 'Confirm your email address', 'vifee-visual-feedback' ), array( 'response' => 200 ) );
+		}
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every interpolated value is escaped inline.
+		wp_die(
+			'<p>' . esc_html__( 'Get an email when somebody replies to your feedback on this site?', 'vifee-visual-feedback' ) . '</p>'
+			. '<form method="post" action="">'
+			. '<input type="hidden" name="reviewer" value="' . esc_attr( $reviewer ) . '">'
+			. '<input type="hidden" name="token" value="' . esc_attr( $token ) . '">'
+			. '<button type="submit">' . esc_html__( 'Confirm my address', 'vifee-visual-feedback' ) . '</button>'
+			. '</form>',
+			esc_html__( 'Confirm your email address', 'vifee-visual-feedback' ),
+			array( 'response' => 200 )
+		);
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
 	private function handle_confirmation( string $reviewer, string $token ): \WP_REST_Response {
 		if ( $this->notifications->unsubscribe_token_matches( $reviewer, $token ) ) {
 			try {
@@ -92,11 +146,11 @@ final class UnsubscribeController {
 	}
 
 	/** The confirmation form posts url-encoded from a browser, so it gets a page, not the JSON envelope. */
-	private function render_done_page( string $message ): never {
+	private function render_done_page( string $message, string $title = '' ): never {
 		nocache_headers();
 		wp_die(
 			esc_html( $message ),
-			esc_html__( 'Unsubscribe from feedback notifications', 'vifee-visual-feedback' ),
+			esc_html( '' !== $title ? $title : __( 'Unsubscribe from feedback notifications', 'vifee-visual-feedback' ) ),
 			array( 'response' => 200 )
 		);
 		exit;

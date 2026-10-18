@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Closure;
 use InvalidArgumentException;
 use Vifee\Application\FeedbackService;
+use Vifee\Application\NotFoundException;
 use Vifee\Application\ReplyService;
 use Vifee\Delivery\Rest\DomainEvent;
 use Vifee\Domain\Actor;
@@ -19,6 +20,7 @@ use Vifee\Domain\FeedbackChanges;
 use Vifee\Domain\Reply;
 use Vifee\Domain\ReplyDraft;
 use Vifee\Domain\Repository\AttachmentRepository;
+use Vifee\Domain\Repository\TransactionManager;
 use Vifee\Domain\Repository\WorkflowRepository;
 use Vifee\Domain\Reviewer;
 use Vifee\Domain\Uuid;
@@ -45,7 +47,8 @@ final class GuestActions {
 		private readonly BinaryStorage $storage,
 		private readonly UuidGenerator $uuids,
 		private readonly WorkflowKeys $workflow,
-		private readonly Closure $mailer
+		private readonly Closure $mailer,
+		private readonly TransactionManager $transactions
 	) {}
 
 	/** The guest who left this address before, or a new one. */
@@ -90,15 +93,46 @@ final class GuestActions {
 	}
 
 	public function change_status( Actor $actor, string $feedback_uuid, string $status, int $expected_version ): Feedback {
+		return $this->change_status_with_reply( $actor, $feedback_uuid, $status, $expected_version, '' );
+	}
+
+	/**
+	 * Changes the status and, when $content is not empty, adds the reply in
+	 * the same transaction: a stale version leaves both untouched.
+	 */
+	public function change_status_with_reply( Actor $actor, string $feedback_uuid, string $status, int $expected_version, string $content ): Feedback {
 		if ( WorkflowRepository::ARCHIVED_STATUS === $status && ! $actor->is_integration() ) {
 			throw new InvalidArgumentException( 'Guests cannot archive feedback.' );
 		}
-		$uuid     = Uuid::from_string( $feedback_uuid );
-		$previous = $this->feedback->snapshot_of( $uuid );
-		$changes  = new FeedbackChanges( null, $status, null, null, null, null, false, false, $this->workflow );
-		$item     = $this->feedback->change_status_on_behalf( $actor, $uuid, $expected_version, $changes );
+		$uuid             = Uuid::from_string( $feedback_uuid );
+		$previous         = $this->feedback->snapshot_of( $uuid );
+		$changes          = new FeedbackChanges( null, $status, null, null, null, null, false, false, $this->workflow );
+		[ $item, $reply ] = $this->transactions->run(
+			fn (): array => array(
+				$this->feedback->change_status_on_behalf( $actor, $uuid, $expected_version, $changes ),
+				'' === $content ? null : $this->replies->create( $actor, $uuid, new ReplyDraft( $content ), wp_generate_uuid4() ),
+			)
+		);
 		$this->emit( 'vifee_feedback_updated', $item, $changes, $actor, $previous );
+		if ( null !== $reply ) {
+			$this->emit( 'vifee_reply_created', $reply, $actor );
+		}
 		return $item;
+	}
+
+	/** A reply as it is now (edited or redacted), or null once it is gone. */
+	public function find_reply( string $feedback_uuid, string $reply_uuid ): ?Reply {
+		try {
+			$replies = $this->replies->list( Uuid::from_string( $feedback_uuid ) );
+		} catch ( NotFoundException | InvalidArgumentException ) {
+			return null;
+		}
+		foreach ( $replies as $reply ) {
+			if ( $reply->uuid()->value() === $reply_uuid ) {
+				return $reply;
+			}
+		}
+		return null;
 	}
 
 	/** @return array{mime:string,bytes:string}|null A file attached to a feedback item that is not archived. */

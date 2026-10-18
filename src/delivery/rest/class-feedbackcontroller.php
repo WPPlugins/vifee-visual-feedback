@@ -163,24 +163,32 @@ final class FeedbackController {
 				return $write_denial;
 			}
 			$draft = new FeedbackDraft( PageIdentity::from_url( $payload['page']['canonicalUrl'] ), CommentAnchor::from_array( $payload['anchor'] ), $payload['content'], $payload['priority'], $payload['issueType'] ?? '', array_map( array( Uuid::class, 'from_string' ), $payload['attachmentUuids'] ?? array() ), $payload['metadata'], $this->schemas->workflow_keys() );
+			// The page becomes the team's "Open pin on the page" link, so it
+			// must be a page of this site, never an arbitrary host.
+			if ( ! $this->on_site( $draft->page() ) ) {
+				return $this->error( 'invalid_page', __( 'Feedback must belong to a page of this site.', 'vifee-visual-feedback' ), 400 );
+			}
 			// A page-scoped link cannot create on another page; the 404 shape
 			// mirrors a missing row so nothing about other pages leaks.
 			$scope_denial = $this->guests->scope_denial( $actor, $draft->page()->key() );
 			if ( null !== $scope_denial ) {
 				return $scope_denial;
 			}
-			$created = $this->service->create( $actor, $draft, (string) $request->get_header( 'Idempotency-Key' ) );
-			/**
-			 * Fires after a feedback item has been created and committed.
-			 *
-			 * Fired outside the transaction, so a listener that fails (a mail
-			 * server refusing a connection, an integration timing out) can never
-			 * roll back the reviewer's feedback.
-			 *
-			 * @param Feedback $created Newly created feedback.
-			 * @param Actor    $actor   Author.
-			 */
-			$this->emit( 'vifee_feedback_created', $created, $actor );
+			[ $created, $is_new ] = $this->service->create_or_replay( $actor, $draft, (string) $request->get_header( 'Idempotency-Key' ) );
+			if ( $is_new ) {
+				/**
+				 * Fires after a feedback item has been created and committed —
+				 * once per item, never again for a retried request.
+				 *
+				 * Fired outside the transaction, so a listener that fails (a mail
+				 * server refusing a connection, an integration timing out) can never
+				 * roll back the reviewer's feedback.
+				 *
+				 * @param Feedback $created Newly created feedback.
+				 * @param Actor    $actor   Author.
+				 */
+				$this->emit( 'vifee_feedback_created', $created, $actor );
+			}
 			return $this->success( $this->presenter->present( $created, $actor ), 201 );
 		} catch ( Throwable $error ) {
 			return $this->mapped_error( $error ); }
@@ -261,5 +269,14 @@ final class FeedbackController {
 			return $this->success( null );
 		} catch ( Throwable $error ) {
 			return $this->mapped_error( $error ); }
+	}
+
+	private function on_site( PageIdentity $page ): bool {
+		foreach ( SiteHosts::allowed() as $host ) {
+			if ( $page->is_on_host( $host ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

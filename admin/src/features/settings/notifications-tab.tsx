@@ -82,9 +82,9 @@ export function NotificationsTab({
       <Checkbox
         checked={draft.guestReplies}
         onChange={(next) => onChange({ guestReplies: next })}
-        label={__('Allow guest replies', 'vifee-visual-feedback')}
+        label={__('Email guests about replies', 'vifee-visual-feedback')}
         description={__(
-          'Reviewers without a WordPress account may answer notification emails into the thread.',
+          'Reviewers without a WordPress account get new replies to their feedback by email, once they confirm their address from a one-time confirmation email.',
           'vifee-visual-feedback'
         )}
       />

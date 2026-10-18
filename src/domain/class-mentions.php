@@ -9,11 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The `@[Label](mention:ID)` token shared with the widget and the cloud. The
- * pattern is as wide as the widget's renderer, so every token that would be
- * highlighted goes through keep().
+ * pattern is exactly the widget renderer's, so every token that would be
+ * highlighted goes through keep(). A label never holds `[`: each match start
+ * then scans only to the next bracket, which keeps keep() linear per pass.
  */
 final class Mentions {
-	private const TOKEN = '/@\[([^\]\n]+)\]\(mention:([A-Za-z0-9-]{1,64})\)/u';
+	private const TOKEN = '/@\[([^[\]\n]+)\]\(mention:([A-Za-z0-9-]{1,64})\)/u';
 
 	/** @return list<string> */
 	public static function ids( string $text ): array {

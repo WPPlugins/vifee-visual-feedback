@@ -22,7 +22,8 @@ final class FeedbackDraft {
 	) {
 		$this->workflow = $workflow ?? WorkflowKeys::fixed();
 
-		$this->content = CommentText::normalize( $content );
+		// Feedback has no mentions; a token here would render as a real teammate chip.
+		$this->content = Mentions::plain( CommentText::normalize( $content ) );
 		if ( ! CommentText::is_within_limits( $this->content ) ) {
 			throw new InvalidArgumentException( __( 'Feedback content must contain 1 to 10000 characters.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
@@ -31,6 +32,10 @@ final class FeedbackDraft {
 		}
 		if ( '' !== $issue_type && ! $this->workflow->allows_issue_type( $issue_type ) ) {
 			throw new InvalidArgumentException( __( 'Unknown feedback issue type.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		// WP's rest_is_array() accepts " " for a list, and the widget reads errors as one.
+		if ( isset( $metadata['errors'] ) && ! ( is_array( $metadata['errors'] ) && array_is_list( $metadata['errors'] ) ) ) {
+			throw new InvalidArgumentException( __( 'Captured errors must be a list.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		if ( count( $attachment_uuids ) > 4 || array_filter( $attachment_uuids, static fn ( $uuid ): bool => ! $uuid instanceof Uuid ) ) {
 			throw new InvalidArgumentException( __( 'Feedback accepts at most four attachment UUIDs.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.

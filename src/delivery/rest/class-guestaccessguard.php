@@ -7,9 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Vifee\Application\RateLimitException;
 use Vifee\Application\ReviewAccessService;
 use Vifee\Domain\Actor;
 use Vifee\Domain\Feedback;
+use Vifee\Domain\RateLimiter;
 use Vifee\Domain\Repository\WorkflowRepository;
 use Vifee\Domain\ReviewLink;
 
@@ -24,7 +26,14 @@ use Vifee\Domain\ReviewLink;
 final class GuestAccessGuard {
 	use EnvelopeResponse;
 
-	public function __construct( private readonly ReviewAccessService $review_access ) {}
+	/** Writes one guest identity may make per 10 minutes, and one review link per day. */
+	public const WRITES_PER_IDENTITY = 60;
+	public const WRITES_PER_LINK_DAY = 600;
+
+	public function __construct(
+		private readonly ReviewAccessService $review_access,
+		private readonly ?RateLimiter $limits = null
+	) {}
 
 	/**
 	 * The review link behind a guest session actor, or null when the actor is
@@ -34,14 +43,26 @@ final class GuestAccessGuard {
 		return $this->review_access->link_for_session_actor( $actor ); }
 
 	/**
-	 * 403 envelope when the actor's link forbids writes, else null.
+	 * 403 envelope when the actor's link forbids writes, 429 once the guest or
+	 * the link spent its write budget, else null. Every guest mutation route
+	 * calls this, so one budget bounds what a link can add however many
+	 * sessions it activates.
 	 */
 	public function write_denial( Actor $actor ): ?\WP_REST_Response {
 		$link = $this->link_for( $actor );
-		if ( null === $link || $link->allows_comment() ) {
+		if ( null === $link ) {
 			return null;
 		}
-		return $this->error( 'vifee_guest_read_only', __( 'Your review link allows viewing only.', 'vifee-visual-feedback' ), 403 );
+		if ( ! $link->allows_comment() ) {
+			return $this->error( 'vifee_guest_read_only', __( 'Your review link allows viewing only.', 'vifee-visual-feedback' ), 403 );
+		}
+		try {
+			$this->limits?->assert_allowed( 'guest_write', $actor->identity(), self::WRITES_PER_IDENTITY, 600 );
+			$this->limits?->assert_allowed( 'guest_write_link', $link->uuid()->value(), self::WRITES_PER_LINK_DAY, 86400 );
+		} catch ( RateLimitException $error ) {
+			return $this->error( 'rate_limited', $error->getMessage(), 429 );
+		}
+		return null;
 	}
 
 	/**

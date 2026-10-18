@@ -45,8 +45,64 @@ final class NotificationService {
 		private readonly string $unsubscribe_base_url = '',
 		private readonly ?UserDirectory $users = null,
 		private readonly string $board_url = '',
-		private readonly ?EmailBrand $brand = null
+		private readonly ?EmailBrand $brand = null,
+		private readonly string $confirm_base_url = ''
 	) {}
+
+	/**
+	 * Asks the owner of an address a guest typed in whether they want reply
+	 * mail at all. Anybody holding a review link can enter any address, so
+	 * until this link is followed the address gets this one message and no
+	 * feedback text.
+	 *
+	 * @return int Number of messages handed to the transport.
+	 */
+	public function email_confirmation( string $email, string $reviewer_identity ): int {
+		$uuid = str_starts_with( $reviewer_identity, 'reviewer:' ) ? substr( $reviewer_identity, 9 ) : $reviewer_identity;
+		if ( '' === $uuid || '' === $this->confirm_base_url ) {
+			return 0;
+		}
+		$url   = add_query_arg(
+			array(
+				'reviewer' => rawurlencode( $uuid ),
+				'token'    => rawurlencode( $this->confirmation_token( $uuid ) ),
+			),
+			$this->confirm_base_url
+		);
+		$title = __( 'Confirm your email address', 'vifee-visual-feedback' );
+
+		return $this->deliver(
+			array( $email ),
+			sprintf(
+				/* translators: 1: site name, 2: message title. */
+				__( '[%1$s] %2$s', 'vifee-visual-feedback' ),
+				$this->site_name,
+				$title
+			),
+			new NotificationEmail(
+				$this->site_name,
+				$title,
+				'',
+				array(),
+				array(
+					/* translators: %s: site name. */
+					sprintf( __( 'This address was entered while leaving feedback on %s. Confirm it to get an email when somebody replies.', 'vifee-visual-feedback' ), $this->site_name ),
+					__( 'If it was not you, ignore this message: nothing more will be sent.', 'vifee-visual-feedback' ),
+				),
+				$url,
+				__( 'Confirm my address', 'vifee-visual-feedback' )
+			),
+			'confirm'
+		);
+	}
+
+	public function confirmation_token( string $reviewer_uuid ): string {
+		return $this->secrets->hash( 'confirm:' . $reviewer_uuid );
+	}
+
+	public function confirmation_token_matches( string $reviewer_uuid, string $token ): bool {
+		return $this->secrets->matches( 'confirm:' . $reviewer_uuid, $token );
+	}
 
 	/**
 	 * @param list<string> $manager_recipients Resolved manager addresses.
@@ -537,7 +593,8 @@ final class NotificationService {
 			try {
 				// Bounded per recipient rather than globally, so one noisy page
 				// cannot exhaust everybody else's allowance.
-				$this->rate_limiter->assert_allowed( 'vifee_notify_' . $bucket, $recipient, 30, 3600 );
+				// Canonical, so FOO@example.com and foo@example.com share one allowance.
+				$this->rate_limiter->assert_allowed( 'vifee_notify_' . $bucket, strtolower( trim( $recipient ) ), 30, 3600 );
 			} catch ( RateLimitException ) {
 				continue;
 			}

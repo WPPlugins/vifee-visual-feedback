@@ -38,7 +38,20 @@ final class ReplyService {
 		private readonly ?\Closure $mentions = null
 	) {}
 
+	/** A thread stays readable in one request: beyond this nobody (guest or team) adds to it. */
+	public const MAX_REPLIES = 200;
+
 	public function create( Actor $actor, Uuid $feedback_uuid, ReplyDraft $draft, string $idempotency_key ): Reply {
+		return $this->create_or_replay( $actor, $feedback_uuid, $draft, $idempotency_key )[0];
+	}
+
+	/**
+	 * A repeated Idempotency-Key returns the stored reply and false, so the
+	 * caller announces only real creations.
+	 *
+	 * @return array{0: Reply, 1: bool}
+	 */
+	public function create_or_replay( Actor $actor, Uuid $feedback_uuid, ReplyDraft $draft, string $idempotency_key ): array {
 		if ( '' === $actor->identity() ) {
 			throw new AccessDeniedException( __( 'Authentication is required.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
@@ -55,10 +68,18 @@ final class ReplyService {
 		$hash = $this->secrets->hash( $idempotency_key );
 		return $this->create_idempotently(
 			$this->transactions,
-			function () use ( $actor, $feedback_uuid, $draft, $hash ): Reply {
+			function () use ( $actor, $feedback_uuid, $draft, $hash ): array {
 				$existing = $this->replies->find_by_idempotency( $actor, $hash );
 				if ( null !== $existing ) {
-					return $existing;
+					// The key belongs to one reply in one thread; reusing it
+					// elsewhere must not resurface that reply (e.g. an archived one).
+					if ( $existing->feedback_uuid()->value() !== $feedback_uuid->value() ) {
+						throw new ConflictException( __( 'This idempotency key was already used for another thread.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+					}
+					return array( $existing, false );
+				}
+				if ( self::MAX_REPLIES <= ( $this->replies->count_for_many_feedback( array( $feedback_uuid ) )[ $feedback_uuid->value() ] ?? 0 ) ) {
+					throw new RateLimitException( __( 'This thread has reached its reply limit.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 				}
 				$created = $this->replies->create( $feedback_uuid, $draft, $actor, $hash );
 				$this->activity?->record( $feedback_uuid, $actor, 'reply_created', array( 'replyUuid' => $created->uuid()->value() ) );
@@ -68,7 +89,7 @@ final class ReplyService {
 					$this->attachments?->claim_for_reply( $actor, $attachment_uuids, $created->uuid() );
 					$this->activity?->record( $feedback_uuid, $actor, 'attachment_added', array( 'count' => count( $attachment_uuids ) ) );
 				}
-				return $created;
+				return array( $created, true );
 			},
 			fn(): ?Reply => $this->replies->find_by_idempotency( $actor, $hash )
 		);

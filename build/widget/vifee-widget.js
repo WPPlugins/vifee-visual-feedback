@@ -1,59 +1,59 @@
-import { a as e, c as t, i as n, n as r, o as i, r as a, s as o, t as s } from "./icons-DOUpQQtC.js";
-import { i as c, n as l, o as u, r as d, t as f } from "./hooks.module-D3JSSoiJ.js";
+import { a as e, c as t, i as n, n as r, o as i, r as a, s as o, t as s } from "./icons-BhS7eNqX.js";
+import { i as c, n as l, o as u, r as d, t as f } from "./hooks.module-gcH7tUCZ.js";
 import { i as p, n as m, r as h, t as g } from "./i18n-BqCdTz5j.js";
-import { a as _, c as v, i as y, l as b, o as x, r as S, s as C, t as w, u as T } from "./uuid-R5GNcQPK.js";
+import { a as _, c as v, i as y, l as b, o as x, r as S, s as C, t as w, u as T } from "./uuid-Dn4sGBxm.js";
 import { n as E, t as D } from "./privacy-DiyIdotG.js";
-import { _ as O, a as k, b as A, c as ee, g as j, h as M, i as N, l as P, n as te, o as ne, r as F, s as re, u as ie, x as I, y as ae } from "./render-C3q9eDxl.js";
-import { n as oe, t as se } from "./use-anchored-position-fmSQ3tLo.js";
-import { t as ce } from "./pointer-KwNxvTuC.js";
-//#region node_modules/preact/compat/dist/compat.module.js
-function le(e, t) {
+import { _ as O, a as k, b as A, c as ee, g as j, h as M, i as N, l as P, n as te, o as ne, r as F, s as re, u as ie, x as I, y as L } from "./render-Ck6R6_h8.js";
+import { n as ae, t as oe } from "./use-anchored-position-B51a34z0.js";
+import { t as se } from "./pointer-KwNxvTuC.js";
+//#region node_modules/.pnpm/preact@10.29.8/node_modules/preact/compat/dist/compat.module.js
+function ce(e, t) {
 	for (var n in t) e[n] = t[n];
 	return e;
 }
-function ue(e, t) {
+function le(e, t) {
 	for (var n in e) if (n !== "__source" && !(n in t)) return !0;
 	for (var r in t) if (r !== "__source" && e[r] !== t[r]) return !0;
 	return !1;
 }
-function de(e, t) {
+function ue(e, t) {
 	this.props = e, this.context = t;
 }
-(de.prototype = new a()).isPureReactComponent = !0, de.prototype.shouldComponentUpdate = function(e, t) {
-	return ue(this.props, e) || ue(this.state, t);
+(ue.prototype = new a()).isPureReactComponent = !0, ue.prototype.shouldComponentUpdate = function(e, t) {
+	return le(this.props, e) || le(this.state, t);
 };
-var fe = t.__b;
+var de = t.__b;
 t.__b = function(e) {
-	e.type && e.type.__f && e.ref && (e.props.ref = e.ref, e.ref = null), fe && fe(e);
+	e.type && e.type.__f && e.ref && (e.props.ref = e.ref, e.ref = null), de && de(e);
 }, typeof Symbol < "u" && Symbol.for;
-var pe = t.__e;
+var fe = t.__e;
 t.__e = function(e, t, n, r) {
 	if (e.then) {
 		for (var i, a = t; a = a.__;) if ((i = a.__c) && i.__c) return t.__e ?? (t.__e = n.__e, t.__k = n.__k || []), i.__c(e, t);
 	}
-	pe(e, t, n, r);
+	fe(e, t, n, r);
 };
-var me = t.unmount;
-function he(e, t, n) {
+var pe = t.unmount;
+function me(e, t, n) {
 	return e && (e.__c && e.__c.__H && (e.__c.__H.__.forEach(function(e) {
 		typeof e.__c == "function" && e.__c();
-	}), e.__c.__H = null), (e = le({}, e)).__c != null && (e.__c.__P === n && (e.__c.__P = t), e.__c.__e = !0, e.__c = null), e.__k = e.__k && e.__k.map(function(e) {
-		return he(e, t, n);
+	}), e.__c.__H = null), (e = ce({}, e)).__c != null && (e.__c.__P === n && (e.__c.__P = t), e.__c.__e = !0, e.__c = null), e.__k = e.__k && e.__k.map(function(e) {
+		return me(e, t, n);
 	})), e;
 }
-function ge(e, t, n) {
+function he(e, t, n) {
 	return e && n && (e.__v = null, e.__k = e.__k && e.__k.map(function(e) {
-		return ge(e, t, n);
+		return he(e, t, n);
 	}), e.__c && e.__c.__P === t && (e.__e && n.appendChild(e.__e), e.__c.__e = !0, e.__c.__P = n)), e;
 }
-function L() {
+function R() {
 	this.__u = 0, this.o = null, this.__b = null;
 }
-function _e(e) {
+function ge(e) {
 	var t = e.__ && e.__.__c;
 	return t && t.__a && t.__a(e);
 }
-function ve(e) {
+function _e(e) {
 	var t, n, r, i = null;
 	function a(a) {
 		if (t || (t = e()).then(function(e) {
@@ -66,16 +66,16 @@ function ve(e) {
 	}
 	return a.displayName = "Lazy", a.__f = !0, a;
 }
-function R() {
+function z() {
 	this.i = null, this.l = null;
 }
 t.unmount = function(e) {
 	var t = e.__c;
-	t && (t.__z = !0), t && t.__R && t.__R(), t && 32 & e.__u && (e.type = null), me && me(e);
-}, (L.prototype = new a()).__c = function(e, t) {
+	t && (t.__z = !0), t && t.__R && t.__R(), t && 32 & e.__u && (e.type = null), pe && pe(e);
+}, (R.prototype = new a()).__c = function(e, t) {
 	var n = t.__c, r = this;
 	r.o ??= [], r.o.push(n);
-	var i = _e(r.__v), a = !1, o = function() {
+	var i = ge(r.__v), a = !1, o = function() {
 		a || r.__z || (a = !0, n.__R = null, i ? i(c) : c());
 	};
 	n.__R = o;
@@ -85,42 +85,42 @@ t.unmount = function(e) {
 		if (!--r.__u) {
 			if (r.state.__a) {
 				var e = r.state.__a;
-				r.__v.__k[0] = ge(e, e.__c.__P, e.__c.__O);
+				r.__v.__k[0] = he(e, e.__c.__P, e.__c.__O);
 			}
 			var t;
 			for (r.setState({ __a: r.__b = null }); t = r.o.pop();) t.__P = s, t.forceUpdate();
 		}
 	};
 	r.__u++ || 32 & t.__u || r.setState({ __a: r.__b = r.__v.__k[0] }), e.then(o, o);
-}, L.prototype.componentWillUnmount = function() {
+}, R.prototype.componentWillUnmount = function() {
 	this.o = [];
-}, L.prototype.render = function(e, t) {
+}, R.prototype.render = function(e, t) {
 	if (this.__b) {
 		if (this.__v.__k) {
 			var n = document.createElement("div"), r = this.__v.__k[0].__c;
-			this.__v.__k[0] = he(this.__b, n, r.__O = r.__P);
+			this.__v.__k[0] = me(this.__b, n, r.__O = r.__P);
 		}
 		this.__b = null;
 	}
 	var a = t.__a && o(i, null, e.fallback);
 	return a && (a.__u &= -33), [o(i, null, t.__a ? null : e.children), a];
 };
-var ye = function(e, t, n) {
+var ve = function(e, t, n) {
 	if (++n[1] === n[0] && e.l.delete(t), e.props.revealOrder && (e.props.revealOrder[0] !== "t" || !e.l.size)) for (n = e.i; n;) {
 		for (; n.length > 3;) n.pop()();
 		if (n[1] < n[0]) break;
 		e.i = n = n[2];
 	}
 };
-(R.prototype = new a()).__a = function(e) {
-	var t = this, n = _e(t.__v), r = t.l.get(e);
+(z.prototype = new a()).__a = function(e) {
+	var t = this, n = ge(t.__v), r = t.l.get(e);
 	return r[0]++, function(i) {
 		var a = function() {
-			t.props.revealOrder ? (r.push(i), ye(t, e, r)) : i();
+			t.props.revealOrder ? (r.push(i), ve(t, e, r)) : i();
 		};
 		n ? n(a) : a();
 	};
-}, R.prototype.render = function(e) {
+}, z.prototype.render = function(e) {
 	this.i = null, this.l = /* @__PURE__ */ new Map();
 	var t = n(e.children);
 	e.revealOrder && e.revealOrder[0] === "b" && t.reverse();
@@ -130,13 +130,13 @@ var ye = function(e, t, n) {
 		this.i
 	]);
 	return e.children;
-}, R.prototype.componentDidUpdate = R.prototype.componentDidMount = function() {
+}, z.prototype.componentDidUpdate = z.prototype.componentDidMount = function() {
 	var e = this;
 	this.l.forEach(function(t, n) {
-		ye(e, n, t);
+		ve(e, n, t);
 	});
 };
-var be = typeof Symbol < "u" && Symbol.for && Symbol.for("react.element") || 60103, xe = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, Se = /^on(Ani|Tra|Tou|BeforeInp|Compo)/, Ce = /[A-Z0-9]/g, we = typeof document < "u", Te = function(e) {
+var ye = typeof Symbol < "u" && Symbol.for && Symbol.for("react.element") || 60103, be = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, xe = /^on(Ani|Tra|Tou|BeforeInp|Compo)/, Se = /[A-Z0-9]/g, Ce = typeof document < "u", we = function(e) {
 	return (typeof Symbol < "u" && typeof Symbol() == "symbol" ? /fil|che|rad/ : /fil|che|ra/).test(e);
 };
 a.prototype.isReactComponent = !0, [
@@ -158,50 +158,50 @@ a.prototype.isReactComponent = !0, [
 		}
 	});
 });
-var Ee = t.event;
+var Te = t.event;
 t.event = function(e) {
-	return Ee && (e = Ee(e)), e.persist = function() {}, e.isPropagationStopped = function() {
+	return Te && (e = Te(e)), e.persist = function() {}, e.isPropagationStopped = function() {
 		return this.cancelBubble;
 	}, e.isDefaultPrevented = function() {
 		return this.defaultPrevented;
 	}, e.nativeEvent = e;
 };
-var De = {
+var Ee = {
 	configurable: !0,
 	get: function() {
 		return this.class;
 	}
-}, Oe = t.vnode;
+}, De = t.vnode;
 t.vnode = function(e) {
 	typeof e.type == "string" && function(e) {
 		var t = e.props, r = e.type, i = {}, a = r.indexOf("-") == -1;
 		for (var o in t) {
 			var s = t[o];
-			if (!(o === "value" && "defaultValue" in t && s == null || we && o === "children" && r === "noscript" || o === "class" || o === "className")) {
+			if (!(o === "value" && "defaultValue" in t && s == null || Ce && o === "children" && r === "noscript" || o === "class" || o === "className")) {
 				var c = o.toLowerCase();
-				o === "defaultValue" && "value" in t && t.value == null ? o = "value" : o === "download" && !0 === s ? s = "" : c === "translate" && s === "no" ? s = !1 : c[0] === "o" && c[1] === "n" ? c === "ondoubleclick" ? o = "ondblclick" : c !== "onchange" || r !== "input" && r !== "textarea" || Te(t.type) ? c === "onfocus" ? o = "onfocusin" : c === "onblur" ? o = "onfocusout" : Se.test(o) && (o = c) : c = o = "oninput" : a && xe.test(o) ? o = o.replace(Ce, "-$&").toLowerCase() : s === null && (s = void 0), c === "oninput" && i[o = c] && (o = "oninputCapture"), i[o] = s;
+				o === "defaultValue" && "value" in t && t.value == null ? o = "value" : o === "download" && !0 === s ? s = "" : c === "translate" && s === "no" ? s = !1 : c[0] === "o" && c[1] === "n" ? c === "ondoubleclick" ? o = "ondblclick" : c !== "onchange" || r !== "input" && r !== "textarea" || we(t.type) ? c === "onfocus" ? o = "onfocusin" : c === "onblur" ? o = "onfocusout" : xe.test(o) && (o = c) : c = o = "oninput" : a && be.test(o) ? o = o.replace(Se, "-$&").toLowerCase() : s === null && (s = void 0), c === "oninput" && i[o = c] && (o = "oninputCapture"), i[o] = s;
 			}
 		}
 		r == "select" && (i.multiple && Array.isArray(i.value) && (i.value = n(t.children).forEach(function(e) {
 			e.props.selected = i.value.indexOf(e.props.value) != -1;
 		})), i.defaultValue != null && (i.value = n(t.children).forEach(function(e) {
 			e.props.selected = i.multiple ? i.defaultValue.indexOf(e.props.value) != -1 : i.defaultValue == e.props.value;
-		}))), t.class && !t.className ? (i.class = t.class, Object.defineProperty(i, "className", De)) : t.className && (i.class = i.className = t.className), e.props = i;
-	}(e), e.$$typeof = be, Oe && Oe(e);
+		}))), t.class && !t.className ? (i.class = t.class, Object.defineProperty(i, "className", Ee)) : t.className && (i.class = i.className = t.className), e.props = i;
+	}(e), e.$$typeof = ye, De && De(e);
 };
-var ke = t.__r;
+var Oe = t.__r;
 t.__r = function(e) {
-	ke && ke(e), e.__c;
+	Oe && Oe(e), e.__c;
 };
-var Ae = t.diffed;
+var ke = t.diffed;
 t.diffed = function(e) {
-	Ae && Ae(e);
+	ke && ke(e);
 	var t = e.props, n = e.__e;
 	n != null && e.type === "textarea" && "value" in t && t.value !== n.value && (n.value = t.value == null ? "" : t.value);
 };
 //#endregion
 //#region src/core/page-identity.ts
-var je = /* @__PURE__ */ new Set([
+var Ae = /* @__PURE__ */ new Set([
 	"gclid",
 	"fbclid",
 	"msclkid",
@@ -209,6 +209,15 @@ var je = /* @__PURE__ */ new Set([
 	"vifee_feedback",
 	"_wpnonce"
 ]);
+function je(e, t) {
+	let n;
+	try {
+		n = new URL(e, window.location.href);
+	} catch {
+		return null;
+	}
+	return n.protocol !== "http:" && n.protocol !== "https:" || t && n.origin !== window.location.origin ? null : n.href;
+}
 function Me(e) {
 	let t = new URL(e, window.location.href);
 	if (t.protocol !== "http:" && t.protocol !== "https:") throw TypeError("Page URL must be HTTP or HTTPS.");
@@ -226,7 +235,7 @@ function Me(e) {
 		};
 	}).filter(({ key: e }) => {
 		let t = e.toLowerCase();
-		return !t.startsWith("utm_") && !je.has(t);
+		return !t.startsWith("utm_") && !Ae.has(t);
 	}).sort((e, t) => e.key < t.key ? -1 : e.key > t.key ? 1 : e.position - t.position), i = t.port ? `:${t.port}` : "", a = r.length > 0 ? `?${r.map(({ pair: e }) => e).join("&")}` : "", o = `${t.hostname.toLowerCase()}${i}${n}${a}`;
 	return {
 		canonicalUrl: `${t.protocol}//${o}`,
@@ -235,7 +244,7 @@ function Me(e) {
 }
 //#endregion
 //#region src/core/navigation-observer.ts
-var z = /* @__PURE__ */ new Set(), B = null, V = null, H = null;
+var B = /* @__PURE__ */ new Set(), V = null, H = null, U = null;
 function Ne() {
 	try {
 		return Me(window.location.href);
@@ -243,25 +252,25 @@ function Ne() {
 		return null;
 	}
 }
-function U() {
+function W() {
 	let e = Ne();
-	!e || e.pageKey === H || (H = e.pageKey, z.forEach((t) => t(e)));
+	e && e.pageKey !== U && (U = e.pageKey, B.forEach((t) => t(e)));
 }
 function Pe() {
-	B || (H = Ne()?.pageKey ?? null, B = history.pushState, V = history.replaceState, history.pushState = function(...e) {
-		B?.apply(this, e), U();
+	V || (U = Ne()?.pageKey ?? null, V = history.pushState, H = history.replaceState, history.pushState = function(...e) {
+		V?.apply(this, e), W();
 	}, history.replaceState = function(...e) {
-		V?.apply(this, e), U();
-	}, window.addEventListener("popstate", U));
+		H?.apply(this, e), W();
+	}, window.addEventListener("popstate", W));
 }
 function Fe() {
-	!B || !V || (history.pushState = B, history.replaceState = V, B = null, V = null, H = null, window.removeEventListener("popstate", U));
+	V && H && (history.pushState = V, history.replaceState = H, V = null, H = null, U = null, window.removeEventListener("popstate", W));
 }
 function Ie(e) {
-	z.add(e), Pe();
+	B.add(e), Pe();
 	let t = !0;
 	return () => {
-		t && (t = !1, z.delete(e), z.size === 0 && Fe());
+		t && (t = !1, B.delete(e), B.size === 0 && Fe());
 	};
 }
 //#endregion
@@ -283,9 +292,9 @@ function ze(e, t) {
 		e().removeItem(t);
 	} catch {}
 }
-var W = () => window.sessionStorage, Be = (e) => Le(W, e), Ve = (e, t) => Re(W, e, t), He = (e) => ze(W, e), Ue = "vifee:replay-notice";
+var G = () => window.sessionStorage, Be = (e) => Le(G, e), Ve = (e, t) => Re(G, e, t), He = (e) => ze(G, e), Ue = "vifee:replay-notice";
 function We({ draft: e, anchor: t, pending: n, error: i, retryable: a = !1, onChange: o, onSubmit: l, onCancel: d, gateway: m, screenshotEnabled: h, regionScreenshotEnabled: _, imageUploadEnabled: v, attachmentLimit: b, autoScreenshot: x = !1, replaySeconds: C }) {
-	let w = f(null), T = se(t, w), [E] = c(() => C !== void 0 && Le(() => localStorage, Ue) === null);
+	let w = f(null), T = oe(t, w), [E] = c(() => C !== void 0 && Le(() => localStorage, Ue) === null);
 	return u(() => {
 		E && Re(() => localStorage, Ue, "1");
 	}, [E]), /* @__PURE__ */ r("form", {
@@ -377,14 +386,14 @@ function We({ draft: e, anchor: t, pending: n, error: i, retryable: a = !1, onCh
 }
 //#endregion
 //#region src/core/error-collector.ts
-var Ge = 10, Ke = 300, qe = 300, G = [], Je = !1;
+var Ge = 10, Ke = 300, qe = 300, K = [], Je = !1;
 function Ye(e, t) {
 	let n = String(e ?? "").trim();
 	return n.length > t ? `${n.slice(0, t)}…` : n;
 }
-var K = "[redacted]";
+var q = "[redacted]";
 function Xe(e) {
-	return e.replace(/(https?:\/\/[^\s?#"'<>]+)[?#][^\s"'<>]*/gi, "$1").replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, K).replace(/\b(Bearer)\s+[\w.~+/-]+=*/gi, `$1 ${K}`).replace(/\b([A-Za-z_-]*(?:key|token|secret|password))=[^\s&#"',;]+/gi, `$1=${K}`).replace(/(^|[^\w+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{32,}={0,2}/g, `$1${K}`);
+	return e.replace(/(https?:\/\/[^\s?#"'<>]+)[?#][^\s"'<>]*/gi, "$1").replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, q).replace(/\b(Bearer)\s+[\w.~+/-]+=*/gi, `$1 ${q}`).replace(/\b([A-Za-z_-]*(?:key|token|secret|password))=[^\s&#"',;]+/gi, `$1=${q}`).replace(/(^|[^\w+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{32,}={0,2}/g, `$1${q}`);
 }
 function Ze(e) {
 	if (e = {
@@ -392,8 +401,8 @@ function Ze(e) {
 		message: Ye(Xe(e.message), Ke),
 		source: e.source === void 0 ? void 0 : Ye(Xe(e.source), qe)
 	}, e.message === "") return;
-	let t = G[G.length - 1];
-	t && t.message === e.message && t.line === e.line || (G.push(e), G.length > Ge && G.shift());
+	let t = K[K.length - 1];
+	t && t.message === e.message && t.line === e.line || (K.push(e), K.length > Ge && K.shift());
 }
 function Qe(e) {
 	Ze({
@@ -410,7 +419,7 @@ function et(e = window) {
 	Je || (Je = !0, e.addEventListener("error", Qe), e.addEventListener("unhandledrejection", $e));
 }
 function tt() {
-	return G.slice();
+	return K.slice();
 }
 //#endregion
 //#region src/core/technical-metadata.ts
@@ -518,7 +527,7 @@ function st({ onSelect: e, onCancel: t }) {
 			}
 		}), /* @__PURE__ */ r("div", {
 			class: "vifee-picker__hint",
-			children: [/* @__PURE__ */ r("span", { children: ce() ? g("Tap the spot to place a pin", "vifee-visual-feedback") : g("Click the spot, or press Tab then Enter to select the focused element", "vifee-visual-feedback") }), /* @__PURE__ */ r("button", {
+			children: [/* @__PURE__ */ r("span", { children: se() ? g("Tap the spot to place a pin", "vifee-visual-feedback") : g("Click the spot, or press Tab then Enter to select the focused element", "vifee-visual-feedback") }), /* @__PURE__ */ r("button", {
 				type: "button",
 				onClick: t,
 				children: [
@@ -574,9 +583,9 @@ function ut({ feedback: e, position: t, active: n, onOpen: i }) {
 }
 function dt(e) {
 	let t = M(e.status);
-	return e.ref ? p(g("%s, %s: %s", "vifee-visual-feedback"), e.ref, t, q(e.content)) : p(g("Comment, %s: %s", "vifee-visual-feedback"), t, q(e.content));
+	return e.ref ? p(g("%s, %s: %s", "vifee-visual-feedback"), e.ref, t, J(e.content)) : p(g("Comment, %s: %s", "vifee-visual-feedback"), t, J(e.content));
 }
-function q(e) {
+function J(e) {
 	let t = e.replace(/^```[^\n]*$/gm, "").replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`\n]+)`/g, "$1").replace(/^(- |\d+\. )/gm, "").replace(/\s+/g, " ").trim();
 	return t.length > lt ? `${t.slice(0, lt).trimEnd()}…` : t;
 }
@@ -591,7 +600,7 @@ function ft({ items: e, position: t, open: n, active: a, onToggle: o, onOpen: s,
 		return window.addEventListener("pointerdown", e, !0), () => window.removeEventListener("pointerdown", e, !0);
 	}, [n, o]);
 	let h = (e) => {
-		e.key !== "Escape" || !n || (e.stopPropagation(), o(), l.current?.focus());
+		e.key === "Escape" && n && (e.stopPropagation(), o(), l.current?.focus());
 	};
 	return /* @__PURE__ */ r(i, { children: [/* @__PURE__ */ r("button", {
 		ref: l,
@@ -626,7 +635,7 @@ function ft({ items: e, position: t, open: n, active: a, onToggle: o, onOpen: s,
 				e.ref && /* @__PURE__ */ r("strong", { children: e.ref }),
 				/* @__PURE__ */ r("span", {
 					class: "vifee-pin-cluster__excerpt",
-					children: q(e.content)
+					children: J(e.content)
 				}),
 				e.status === "resolved" && /* @__PURE__ */ r("span", {
 					class: "vifee-pin-cluster__state",
@@ -649,7 +658,7 @@ function ft({ items: e, position: t, open: n, active: a, onToggle: o, onOpen: s,
 var pt = "vifee:draft";
 function mt({ feedback: e, openUuid: t, draft: n = null, draftPriority: i, inert: a = !1, onOpen: o, onShowAll: s }) {
 	let [l, d] = c(/* @__PURE__ */ new Map()), [p, m] = c(null), h = f(null);
-	u(() => (h.current = oe(d), () => {
+	u(() => (h.current = ae(d), () => {
 		h.current?.destroy(), h.current = null;
 	}), []), u(() => {
 		let t = new Map(e.map((e) => [e.uuid, e.anchor]));
@@ -904,14 +913,10 @@ var ht = () => ({
 		this.setState({ openFeedbackUuid: null });
 	}
 	replaceFeedback(e) {
-		if (e.status === "archived") {
-			this.removeFeedback(e.uuid);
-			return;
-		}
-		this.feedbackVersion += 1, this.setState({
+		e.status === "archived" ? this.removeFeedback(e.uuid) : (this.state.feedback.find((t) => t.uuid === e.uuid)?.recordVersion !== e.recordVersion && (this.feedbackVersion += 1), this.setState({
 			feedback: this.state.feedback.map((t) => t.uuid === e.uuid ? e : t),
 			allFeedback: this.state.allFeedback.map((t) => t.uuid === e.uuid ? e : t)
-		});
+		}));
 	}
 	removeFeedback(e) {
 		this.feedbackVersion += 1, this.setState({
@@ -930,7 +935,7 @@ var ht = () => ({
 		}, this.listeners.forEach((e) => e());
 	}
 }, _t = 80, vt = 160;
-function J(e) {
+function Y(e) {
 	let t = N(e), n = t.y - window.scrollY;
 	(n < _t || n > window.innerHeight - vt) && window.scrollTo({
 		top: Math.max(0, t.y - window.innerHeight / 3),
@@ -987,7 +992,7 @@ function bt({ label: e, caption: t, count: n = 0, onClick: i, icon: a, iconSize:
 }
 //#endregion
 //#region src/app.tsx
-var xt = "vifee:pins-hidden", St = ve(() => import("./comment-popover-W2SffGL3.js").then((e) => ({ default: e.CommentPopover }))), Ct = ve(() => import("./sidebar-kTjqvi6N.js").then((e) => ({ default: e.Sidebar })));
+var xt = "vifee:pins-hidden", St = _e(() => import("./comment-popover-CmqJu8UW.js").then((e) => ({ default: e.CommentPopover }))), Ct = _e(() => import("./sidebar-CyUpF-nX.js").then((e) => ({ default: e.Sidebar })));
 function wt({ bootstrap: e, gateway: t }) {
 	let n = l(() => new gt(t), [t]), [a, o] = c(n.snapshot()), [s, d] = c(!1), [m, h] = c(!1), [_, v] = c(null), [y, b] = c(() => Be(xt) !== "1"), [x, S] = c(!1), [w] = c(() => {
 		let t = C("sessionRecorder"), n = document.getElementById("vifee-widget-root");
@@ -1018,7 +1023,7 @@ function wt({ bootstrap: e, gateway: t }) {
 		if (e && a.feedback.some((t) => t.uuid === e)) {
 			He("vifee:pending-feedback");
 			let t = a.feedback.find((t) => t.uuid === e)?.anchor;
-			t && J(t), n.openFeedback(e);
+			t && Y(t), n.openFeedback(e);
 		}
 	}, [a.feedback, n]), u(() => {
 		let e = new URLSearchParams(window.location.search), t = e.get("vifee_feedback");
@@ -1027,7 +1032,7 @@ function wt({ bootstrap: e, gateway: t }) {
 			let r = e.toString(), i = new URL(window.location.href);
 			i.search = r ? `?${r}` : "", window.history.replaceState(window.history.state, "", i.toString());
 			let o = a.feedback.find((e) => e.uuid === t)?.anchor;
-			o && J(o), n.openFeedback(t);
+			o && Y(o), n.openFeedback(t);
 		}
 	}, [a.feedback, n]), u(() => {
 		let e = (e) => {
@@ -1095,7 +1100,7 @@ function wt({ bootstrap: e, gateway: t }) {
 			autoScreenshot: e.privacy?.autoScreenshot === !0,
 			replaySeconds: w?.seconds
 		}),
-		j && /* @__PURE__ */ r(L, {
+		j && /* @__PURE__ */ r(R, {
 			fallback: null,
 			children: /* @__PURE__ */ r(St, {
 				feedback: j,
@@ -1107,7 +1112,7 @@ function wt({ bootstrap: e, gateway: t }) {
 				}
 			})
 		}),
-		m && /* @__PURE__ */ r(L, {
+		m && /* @__PURE__ */ r(R, {
 			fallback: /* @__PURE__ */ r("div", {
 				class: "vifee-sidebar-loading",
 				children: g("Loading comments…", "vifee-visual-feedback")
@@ -1126,10 +1131,11 @@ function wt({ bootstrap: e, gateway: t }) {
 				onLocate: (e) => {
 					v(null);
 					let t = a.feedback.find((t) => t.uuid === e)?.anchor;
-					t && J(t), n.openFeedback(e), d(!1);
+					t && Y(t), n.openFeedback(e), d(!1);
 				},
-				onNavigate: (e, t) => {
-					Ve("vifee:pending-feedback", t), window.location.assign(e);
+				onNavigate: (t, n) => {
+					let r = je(t, !e.links);
+					r && (Ve("vifee:pending-feedback", n), window.location.assign(r));
 				},
 				onClose: () => d(!1),
 				onUpdated: (e) => n.replaceFeedback(e),
@@ -1221,7 +1227,7 @@ function Dt({ gateway: e, token: t, valid: n = !0, originBlocked: a = !1, onActi
 		w ? O.current?.focus() : (S ? E.current : D.current)?.focus();
 	}, [w, S]);
 	async function k(n) {
-		if (n.preventDefault(), !(!e.activateReview || !u.trim() || v)) {
+		if (n.preventDefault(), e.activateReview && u.trim() && !v) {
 			y(!0), x(null);
 			try {
 				o(await e.activateReview(t, {
@@ -1264,7 +1270,7 @@ function Dt({ gateway: e, token: t, valid: n = !0, originBlocked: a = !1, onActi
 				children: g(S === "dead" ? "This review link no longer works" : S === "origin" ? "Comments are not switched on for this address" : "Leave comments on this page", "vifee-visual-feedback")
 			}), /* @__PURE__ */ r("p", {
 				class: "vifee-activation__brand",
-				children: ae() === "Vifee" ? "Vifee Visual Feedback" : ae()
+				children: L() === "Vifee" ? "Vifee Visual Feedback" : L()
 			})] })]
 		}), S ? /* @__PURE__ */ r(i, { children: [/* @__PURE__ */ r("p", { children: g(S === "dead" ? "It may have expired or been switched off. Ask the person who sent it for a new link." : "The link works, but this site address has not been added to the review yet. Let the person who sent it know so they can add it.", "vifee-visual-feedback") }), /* @__PURE__ */ r("div", {
 			class: "vifee-activation__actions",
@@ -1326,17 +1332,79 @@ function Dt({ gateway: e, token: t, valid: n = !0, originBlocked: a = !1, onActi
 		})]
 	});
 }
-b(), typeof window < "u" && et();
-var Ot = "vifee-widget-root", Y = null, X = null;
-function Z(e) {
-	return Y ? Promise.resolve(Y) : X || (I(e.branding), X = At(e).finally(() => {
-		X = null;
-	}), X);
+//#endregion
+//#region src/features/review/handoff-prompt.tsx
+function Ot({ member: e, onContinue: t, onCancel: n }) {
+	let [i, a] = c(!1), [o, l] = c(null), u = f(null);
+	d(() => u.current?.focus(), []);
+	async function m() {
+		a(!0), l(null);
+		try {
+			await t();
+		} catch (e) {
+			l(e instanceof Error ? e.message : g("Failed to activate the link.", "vifee-visual-feedback")), a(!1);
+		}
+	}
+	return /* @__PURE__ */ r("section", {
+		class: "vifee-activation",
+		role: "dialog",
+		"aria-labelledby": "vifee-handoff-title",
+		children: [
+			/* @__PURE__ */ r("div", {
+				class: "vifee-activation__header",
+				children: [/* @__PURE__ */ r("span", {
+					class: "vifee-activation__icon",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ r(s, {
+						name: "message-circle",
+						size: 24
+					})
+				}), /* @__PURE__ */ r("div", { children: [/* @__PURE__ */ r("h2", {
+					id: "vifee-handoff-title",
+					children: e ? p(g("Continue as %s?", "vifee-visual-feedback"), e.displayName) : g("Sign in to leave comments?", "vifee-visual-feedback")
+				}), /* @__PURE__ */ r("p", {
+					class: "vifee-activation__brand",
+					children: L() === "Vifee" ? "Vifee Visual Feedback" : L()
+				})] })]
+			}),
+			e?.email && /* @__PURE__ */ r("p", { children: /* @__PURE__ */ r("strong", { children: e.email }) }),
+			/* @__PURE__ */ r("p", { children: g("This link signs you in to comment on this site. If it is not your account, cancel.", "vifee-visual-feedback") }),
+			/* @__PURE__ */ r("div", {
+				class: "vifee-activation__actions",
+				children: [/* @__PURE__ */ r("button", {
+					class: "vifee-button",
+					type: "button",
+					disabled: i,
+					onClick: n,
+					children: g("Cancel", "vifee-visual-feedback")
+				}), /* @__PURE__ */ r("button", {
+					ref: u,
+					class: "vifee-button vifee-button--primary",
+					type: "button",
+					disabled: i,
+					onClick: () => void m(),
+					children: g(i ? "Starting…" : "Continue", "vifee-visual-feedback")
+				})]
+			}),
+			o && /* @__PURE__ */ r("p", {
+				class: "vifee-form-error",
+				role: "alert",
+				children: o
+			})
+		]
+	});
 }
-function kt() {
-	document.getElementById(Ot)?.remove();
+b(), typeof window < "u" && et();
+var kt = "vifee-widget-root", X = null, Z = null;
+function At(e) {
+	return X ? Promise.resolve(X) : Z || (I(e.branding), Z = Mt(e).finally(() => {
+		Z = null;
+	}), Z);
+}
+function jt() {
+	document.getElementById(kt)?.remove();
 	let t = document.createElement("div");
-	t.id = Ot, t.dataset.vifeeOwned = "true";
+	t.id = kt, t.dataset.vifeeOwned = "true";
 	let n = t.attachShadow({ mode: "open" }), r = document.createElement("style");
 	r.dataset.vifeeStyles = "true", r.textContent = Et;
 	let i = document.createElement("div");
@@ -1348,32 +1416,31 @@ function kt() {
 	}
 	n.append(i), document.documentElement.append(t);
 	let o = { destroy() {
-		e(null, i), t.remove(), Y === o && (Y = null);
+		e(null, i), t.remove(), X === o && (X = null);
 	} };
-	return Y = o, {
+	return X = o, {
 		root: i,
 		handle: o
 	};
 }
-async function At(t) {
+async function Mt(t) {
 	let n = await Tt(t.gateway);
 	if (!n) {
 		let e = t.activationToken;
 		if (!e || !t.gateway.activateReview) return { destroy: () => void 0 };
-		if (e.startsWith("hc_")) return Mt(t, e);
 		let n = await t.gateway.checkReview?.(e) ?? { valid: !0 };
-		return n.branding && I(n.branding), jt(t, n);
+		return n.branding && I(n.branding), e.startsWith("hc_") && n.valid ? Pt(t, e, n) : Nt(t, n);
 	}
 	if (n.mode === "clean") return { destroy: () => void 0 };
-	t.activationToken && Nt(), I(n.branding ?? t.branding), P(n), D(n.privacy), v(n);
-	let { root: i, handle: a } = kt();
+	t.activationToken && Q(), I(n.branding ?? t.branding), P(n), D(n.privacy), v(n);
+	let { root: i, handle: a } = jt();
 	return T(), e(/* @__PURE__ */ r(wt, {
 		bootstrap: n,
 		gateway: t.gateway
 	}), i), a;
 }
-function jt(t, n) {
-	let { root: i, handle: a } = kt();
+function Nt(t, n) {
+	let { root: i, handle: a } = jt();
 	return e(/* @__PURE__ */ r(Dt, {
 		gateway: t.gateway,
 		token: t.activationToken ?? "",
@@ -1382,54 +1449,67 @@ function jt(t, n) {
 		onClose: () => a.destroy(),
 		onActivated: (e) => {
 			let n = t.onActivated?.(e) ?? t.gateway;
-			a.destroy(), Nt(), Z({
+			a.destroy(), Q(), At({
 				gateway: n,
 				branding: t.branding
 			});
 		}
 	}), i), a;
 }
-async function Mt(e, t) {
-	let n = await e.gateway.activateReview?.(t, {});
-	if (!n) return { destroy: () => void 0 };
-	Nt();
-	let r = e.onActivated?.(n) ?? e.gateway;
-	return At({
+function Pt(t, n, i) {
+	let { root: a, handle: o } = jt();
+	return e(/* @__PURE__ */ r(Ot, {
+		member: i.member,
+		onContinue: async () => {
+			await Ft(t, n, () => o.destroy());
+		},
+		onCancel: () => {
+			o.destroy(), Q(), window.location.reload();
+		}
+	}), a), o;
+}
+async function Ft(e, t, n) {
+	let r = await e.gateway.activateReview?.(t, {});
+	if (!r) return { destroy: () => void 0 };
+	n(), Q();
+	let i = e.onActivated?.(r) ?? e.gateway;
+	return Mt({
 		...e,
-		gateway: r,
+		gateway: i,
 		activationToken: void 0
 	});
 }
-function Nt() {
+function Q() {
 	let e = new URL(window.location.href);
 	e.searchParams.delete("vifee_token"), window.history.replaceState(window.history.state, "", e.toString());
 }
 //#endregion
 //#region src/adapters/wordpress/wp-i18n.ts
-function Q() {
-	return typeof window < "u" ? window.wp?.i18n : void 0;
+function $() {
+	let e = typeof window < "u" ? window.wp?.i18n : void 0;
+	return typeof e?.__ == "function" && typeof e._n == "function" && typeof e._x == "function" && typeof e.sprintf == "function" ? e : void 0;
 }
-var Pt = {
-	__: (e, t) => Q()?.__(e, t) ?? e,
+var It = {
+	__: (e, t) => $()?.__(e, t) ?? e,
 	_n: (e, t, n, r) => {
-		let i = Q();
+		let i = $();
 		return i ? i._n(e, t, n, r) : n === 1 ? e : t;
 	},
-	_x: (e, t, n) => Q()?._x(e, t, n) ?? e,
+	_x: (e, t, n) => $()?._x(e, t, n) ?? e,
 	sprintf: (e, ...t) => {
-		let n = Q();
+		let n = $();
 		return n ? n.sprintf(e, ...t) : m(e, ...t);
 	}
 };
-function Ft() {
-	h(Pt);
+function Lt() {
+	h(It);
 }
 //#endregion
 //#region src/adapters/base-gateway.ts
-function It(e) {
+function Rt(e) {
 	return typeof e.code == "string" && typeof e.message == "string" && e.message !== "" ? e.message : void 0;
 }
-var Lt = class {
+var zt = class {
 	fetcher;
 	constructor(e) {
 		this.fetcher = e ?? globalThis.fetch.bind(globalThis);
@@ -1545,13 +1625,13 @@ var Lt = class {
 		} catch {
 			throw r.status === 403 ? new _("forbidden", g("The server firewall blocked this request. The site owner can ask the hosting provider to allow it.", "vifee-visual-feedback"), 403) : new _("network", g("The server returned an invalid response.", "vifee-visual-feedback"), r.status);
 		}
-		if (!r.ok || i.error) throw new _(this.errorKind(r.status), i.error?.message ?? It(i) ?? g("The request could not be completed.", "vifee-visual-feedback"), r.status, i.error?.fields, i.error?.code ?? i.code);
+		if (!r.ok || i.error) throw new _(this.errorKind(r.status), i.error?.message ?? Rt(i) ?? g("The request could not be completed.", "vifee-visual-feedback"), r.status, i.error?.fields, i.error?.code ?? i.code);
 		return i;
 	}
 	errorKind(e) {
 		return e === 400 || e === 422 ? "validation" : e === 401 ? "auth" : e === 403 ? "forbidden" : e === 409 ? "conflict" : e === 429 ? "rate-limit" : "network";
 	}
-}, $ = class extends Lt {
+}, Bt = class extends zt {
 	options;
 	credentialsMode = "same-origin";
 	nonce;
@@ -1596,7 +1676,7 @@ var Lt = class {
 		return Promise.resolve({ valid: this.options.reviewLinkValid !== !1 });
 	}
 	applyAuthHeaders(e, t) {
-		this.nonce && e.set("X-WP-Nonce", this.nonce), !this.nonce && t !== "GET" && t !== "HEAD" && this.options.csrfToken && e.set("X-Vifee-CSRF", this.options.csrfToken);
+		this.nonce && e.set("X-WP-Nonce", this.nonce), !this.nonce && this.options.csrfToken && e.set("X-Vifee-CSRF", this.options.csrfToken);
 	}
 	refreshAuth(e) {
 		return e.code !== "rest_cookie_invalid_nonce" || !this.options.nonceEndpoint || !this.nonce ? Promise.resolve(!1) : (this.refreshing ??= this.fetchNonce(this.options.nonceEndpoint).finally(() => {
@@ -1620,8 +1700,8 @@ var Lt = class {
 };
 //#endregion
 //#region src/adapters/wordpress/entry.ts
-Ft();
-function Rt() {
+Lt();
+function Vt() {
 	let e = document.getElementById("vifee-runtime-config");
 	if (!e?.textContent) return null;
 	try {
@@ -1630,14 +1710,14 @@ function Rt() {
 		return null;
 	}
 }
-var zt = typeof document < "u" ? Rt() : null;
-if (zt) {
-	let { activationToken: e, branding: t, ...n } = zt;
-	Z({
-		gateway: new $(n),
+var Ht = typeof document < "u" ? Vt() : null;
+if (Ht) {
+	let { activationToken: e, branding: t, ...n } = Ht;
+	At({
+		gateway: new Bt(n),
 		activationToken: e,
 		branding: t,
-		onActivated: (e) => new $({
+		onActivated: (e) => new Bt({
 			...n,
 			csrfToken: e.csrfToken
 		})
@@ -1646,4 +1726,4 @@ if (zt) {
 	});
 }
 //#endregion
-export { $ as WordPressGateway, Z as mountVifee };
+export { Bt as WordPressGateway, At as mountVifee };

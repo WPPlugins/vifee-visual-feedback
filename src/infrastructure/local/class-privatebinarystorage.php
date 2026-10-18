@@ -20,6 +20,8 @@ final class PrivateBinaryStorage implements BinaryStorage {
 		if ( ! is_string( $bytes ) ) {
 			throw new RuntimeException( 'Private attachment could not be read.' );
 		} return $bytes; }
+	public function exists( string $storage_key ): bool {
+		return $this->filesystem->exists( $this->path( $storage_key ) ); }
 	public function delete( string $storage_key ): void {
 		$path = $this->path( $storage_key );
 		if ( $this->filesystem->exists( $path ) && ! $this->filesystem->delete( $path, false, 'f' ) ) {

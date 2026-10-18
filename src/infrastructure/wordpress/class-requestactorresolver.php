@@ -61,7 +61,10 @@ final class RequestActorResolver {
 		$secret = $this->cookie_secret();
 		if ( '' === $secret ) {
 			return null; }
-		if ( $mutation && ! $this->review_access->validate_csrf( $secret, (string) $request->get_header( 'X-Vifee-CSRF' ) ) ) {
+		// Reads too: the cookie alone also rides along on requests from
+		// same-site sibling hosts and on <script> (JSONP) loads, and neither
+		// can send this header.
+		if ( ! $this->review_access->validate_csrf( $secret, (string) $request->get_header( 'X-Vifee-CSRF' ) ) ) {
 			return null; }
 		return $this->review_access->resolve_session( $secret );
 	}
@@ -89,6 +92,11 @@ final class RequestActorResolver {
 	 */
 	private function cookie_secret(): string {
 		if ( ! isset( $_COOKIE[ self::COOKIE ] ) || ! is_string( $_COOKIE[ self::COOKIE ] ) ) {
+			return ''; }
+		// A sibling subdomain can plant a second cookie of this name and PHP
+		// keeps only one of the two: trust neither.
+		$header = isset( $_SERVER['HTTP_COOKIE'] ) ? (string) $_SERVER['HTTP_COOKIE'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only counted, never used.
+		if ( 1 < preg_match_all( '/(?:^|;)\s*' . self::COOKIE . '=/', $header ) ) {
 			return ''; }
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- deliberately not sanitize_text_field()ed (see above); control characters are removed outright on the next line.
 		$secret = preg_replace( '/[\x00-\x1F\x7F]/', '', trim( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) );

@@ -39,6 +39,8 @@ interface Window {
     apiPath: string;
     /** home_url('/'): the review link form's "Homepage" shortcut. */
     homeUrl?: string;
+    /** Hosts feedback may be left on (`vifee_allowed_page_hosts`); only these get page links. */
+    pageHosts?: string[];
     logoUrl: string | null;
     brandName?: string;
     users: Array<{ id: number; name: string; initials: string }>;

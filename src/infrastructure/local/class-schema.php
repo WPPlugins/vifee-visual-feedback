@@ -94,6 +94,8 @@ final class Schema {
 			email_hash char(64) NULL,
 			email_ciphertext text NULL,
 			unsubscribed_at_utc datetime NULL,
+			email_confirmation_sent_at_utc datetime NULL,
+			email_confirmed_at_utc datetime NULL,
 			created_at_utc datetime NOT NULL,
 			updated_at_utc datetime NOT NULL,
 			PRIMARY KEY  (id),

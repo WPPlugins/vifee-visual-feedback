@@ -23,6 +23,7 @@ use Vifee\Domain\Mentions;
 use Vifee\Domain\Reply;
 use Vifee\Domain\Repository\FeedbackRepository;
 use Vifee\Domain\Repository\ReviewerRepository;
+use Vifee\Domain\Repository\WorkflowRepository;
 
 /**
  * Recipient resolution belongs here, not in the service: working out who holds
@@ -45,18 +46,20 @@ final class NotificationDispatcher {
 	public const OPTION_GUEST       = 'vifee_notification_guest_replies';
 	public const OPTION_LAST_DIGEST = 'vifee_last_digest_sent';
 
-	/**
-	 * @param \Closure(): FeedbackRepository $feedback_repository
-	 * @param \Closure(): ReviewerRepository $reviewer_repository
-	 */
 	private ?DeferredMailer $mailer = null;
 
 	/** @var list<string>|null */
 	private ?array $manager_recipients = null;
 
+	/**
+	 * @param \Closure(): FeedbackRepository                      $feedback_repository
+	 * @param \Closure(): ReviewerRepository                      $reviewer_repository
+	 * @param (\Closure(\Vifee\Domain\Uuid, string): bool)|null  $guest_access Whether a guest may still read a page.
+	 */
 	public function __construct(
 		private readonly \Closure $feedback_repository,
-		private readonly \Closure $reviewer_repository
+		private readonly \Closure $reviewer_repository,
+		private readonly ?\Closure $guest_access = null
 	) {}
 
 	public function register(): void {
@@ -94,7 +97,7 @@ final class NotificationDispatcher {
 			} catch ( \Throwable ) {
 				continue;
 			}
-			if ( null === $feedback || ! str_starts_with( $feedback->author_identity(), 'reviewer:' ) ) {
+			if ( null === $feedback || ! str_starts_with( $feedback->author_identity(), 'reviewer:' ) || ! $this->guest_can_read( $feedback->author_identity(), $feedback ) ) {
 				continue;
 			}
 			$group = in_array( $feedback->status(), $done_statuses, true ) ? 'done' : 'open';
@@ -134,15 +137,41 @@ final class NotificationDispatcher {
 		if ( NotificationSettings::MODE_OFF === $this->settings()->mode() || ! str_starts_with( $reviewer_identity, 'reviewer:' ) ) {
 			return 0;
 		}
+		// No session check here: add-ons send this right after the guest's own
+		// action, and PRO's portal guests never hold a review-link session.
 		$email = $this->guest_thread_author_email( $reviewer_identity );
 		return null === $email ? 0 : $this->notification_service()->guest_message( $email, $reviewer_identity, $title, $lines );
 	}
 
+	/**
+	 * A guest's address once its owner confirmed it. Before that the address
+	 * gets only the confirmation link, at most once a week, and the caller
+	 * mails nothing.
+	 */
 	private function guest_thread_author_email( string $identity ): ?string {
 		try {
-			return ( $this->reviewer_repository )()->notifiable_email( \Vifee\Domain\Uuid::from_string( substr( $identity, 9 ) ) );
+			$uuid      = \Vifee\Domain\Uuid::from_string( substr( $identity, 9 ) );
+			$reviewers = ( $this->reviewer_repository )();
+			$email     = $reviewers->notifiable_email( $uuid );
+			$pending   = null === $email ? $reviewers->claim_confirmation( $uuid ) : null;
+			if ( null !== $pending ) {
+				$this->notification_service()->email_confirmation( $pending, $identity );
+			}
+			return $email;
 		} catch ( \Throwable ) {
 			return null;
+		}
+	}
+
+	/** Archived threads and guests whose link is gone or no longer reaches the page get no mail. */
+	private function guest_can_read( string $identity, Feedback $feedback ): bool {
+		if ( WorkflowRepository::ARCHIVED_STATUS === $feedback->status() ) {
+			return false;
+		}
+		try {
+			return null === $this->guest_access || ( $this->guest_access )( \Vifee\Domain\Uuid::from_string( substr( $identity, 9 ) ), $feedback->page()->key() );
+		} catch ( \Throwable ) {
+			return false;
 		}
 	}
 
@@ -298,19 +327,14 @@ final class NotificationDispatcher {
 	 * @return array{email:?string,identity:?string}
 	 */
 	private function guest_thread_author( ?Feedback $feedback ): array {
-		if ( null === $feedback || ! str_starts_with( $feedback->author_identity(), 'reviewer:' ) ) {
+		if ( null === $feedback || ! str_starts_with( $feedback->author_identity(), 'reviewer:' ) || ! $this->guest_can_read( $feedback->author_identity(), $feedback ) ) {
 			return array(
 				'email'    => null,
 				'identity' => null,
 			);
 		}
-		try {
-			$email = ( $this->reviewer_repository )()->notifiable_email( \Vifee\Domain\Uuid::from_string( substr( $feedback->author_identity(), 9 ) ) );
-		} catch ( \Throwable ) {
-			$email = null;
-		}
 		return array(
-			'email'    => $email,
+			'email'    => $this->guest_thread_author_email( $feedback->author_identity() ),
 			'identity' => $feedback->author_identity(),
 		);
 	}
@@ -327,7 +351,13 @@ final class NotificationDispatcher {
 		if ( null === $feedback || ! str_starts_with( $feedback->author_identity(), 'wp:' ) ) {
 			return null;
 		}
-		return ( new WpUserDirectory() )->email_for( (int) substr( $feedback->author_identity(), 3 ) );
+		// Access is checked now, not when the thread was opened: a Client whose
+		// role was taken away stops hearing about it.
+		$user_id = (int) substr( $feedback->author_identity(), 3 );
+		if ( ! user_can( $user_id, Capabilities::READ_FEEDBACK ) && ! user_can( $user_id, Capabilities::MANAGE_FEEDBACK ) ) {
+			return null;
+		}
+		return ( new WpUserDirectory() )->email_for( $user_id );
 	}
 
 	public function settings(): NotificationSettings {
@@ -349,7 +379,8 @@ final class NotificationDispatcher {
 			rest_url( 'vifee/v1/notifications/unsubscribe' ),
 			new WpUserDirectory(),
 			admin_url( 'admin.php?page=vifee' ),
-			$this->email_brand()
+			$this->email_brand(),
+			rest_url( 'vifee/v1/notifications/confirm' )
 		);
 	}
 

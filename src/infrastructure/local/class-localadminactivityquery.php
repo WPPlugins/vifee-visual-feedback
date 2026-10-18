@@ -24,16 +24,22 @@ final class LocalAdminActivityQuery implements AdminActivityQueryRepository {
 		private readonly string $feedback_table
 	) {}
 
+	/** Guests can add history without limit over time; the drawer shows only the latest entries. */
+	public const MAX_ENTRIES = 200;
+
 	public function list_for_feedback( Uuid $feedback_uuid ): array {
 		$wpdb = $this->wpdb;
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT a.uuid, a.actor_reviewer_id, a.actor_wp_user_id, a.event_type, a.payload_json, a.created_at_utc
-				FROM %i a INNER JOIN %i f ON f.id = a.feedback_id
-				WHERE f.uuid = %s ORDER BY a.created_at_utc ASC, a.id ASC',
+				'SELECT * FROM (
+					SELECT a.id, a.uuid, a.actor_reviewer_id, a.actor_wp_user_id, a.event_type, a.payload_json, a.created_at_utc
+					FROM %i a INNER JOIN %i f ON f.id = a.feedback_id
+					WHERE f.uuid = %s ORDER BY a.created_at_utc DESC, a.id DESC LIMIT %d
+				) latest ORDER BY latest.created_at_utc ASC, latest.id ASC',
 				$this->activity_table,
 				$this->feedback_table,
-				$feedback_uuid->value()
+				$feedback_uuid->value(),
+				self::MAX_ENTRIES
 			),
 			ARRAY_A
 		);

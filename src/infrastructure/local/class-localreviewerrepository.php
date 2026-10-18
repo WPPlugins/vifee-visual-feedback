@@ -81,15 +81,64 @@ final class LocalReviewerRepository implements ReviewerRepository {
 	}
 
 	public function notifiable_email( Uuid $uuid ): ?string {
-		$wpdb = $this->wpdb;
-		$row  = $wpdb->get_row(
-			$wpdb->prepare( 'SELECT email_ciphertext, unsubscribed_at_utc FROM %i WHERE uuid = %s', $this->table, $uuid->value() ),
-			ARRAY_A
-		);
-		if ( ! is_array( $row ) || null !== ( $row['unsubscribed_at_utc'] ?? null ) ) {
+		$address = $this->address( $uuid );
+		if ( null === $address || null !== $address['unsubscribed'] || null === $address['confirmed'] ) {
 			return null;
 		}
-		$ciphertext = (string) ( $row['email_ciphertext'] ?? '' );
+		return $this->decrypt( $address['ciphertext'] );
+	}
+
+	public function claim_confirmation( Uuid $uuid ): ?string {
+		$address = $this->address( $uuid );
+		$now     = $this->clock->now()->database_value();
+		if ( null === $address || null !== $address['unsubscribed'] || null !== $address['confirmed'] ) {
+			return null;
+		}
+		if ( null !== $address['sent'] && strtotime( $address['sent'] . ' UTC' ) > strtotime( $now . ' UTC' ) - WEEK_IN_SECONDS ) {
+			return null;
+		}
+		$email = $this->decrypt( $address['ciphertext'] );
+		if ( null !== $email ) {
+			$this->wpdb->update( $this->table, array( 'email_confirmation_sent_at_utc' => $now ), array( 'uuid' => $uuid->value() ), array( '%s' ), array( '%s' ) );
+		}
+		return $email;
+	}
+
+	public function confirm_email( Uuid $uuid ): void {
+		$wpdb = $this->wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET email_confirmed_at_utc = %s WHERE uuid = %s AND email_confirmed_at_utc IS NULL', $this->table, $this->clock->now()->database_value(), $uuid->value() ) );
+	}
+
+	/**
+	 * Confirmation and opt-out belong to the address, not the reviewer row:
+	 * every link activation mints a new row, and each must not ask, or mail,
+	 * the same person again.
+	 *
+	 * @return array{ciphertext:string,confirmed:?string,unsubscribed:?string,sent:?string}|null
+	 */
+	private function address( Uuid $uuid ): ?array {
+		$wpdb = $this->wpdb;
+		$row  = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT r.email_ciphertext AS ciphertext, MAX(a.email_confirmed_at_utc) AS confirmed, MAX(a.unsubscribed_at_utc) AS unsubscribed, MAX(a.email_confirmation_sent_at_utc) AS sent FROM %i r INNER JOIN %i a ON a.email_hash = r.email_hash WHERE r.uuid = %s GROUP BY r.id, r.email_ciphertext',
+				$this->table,
+				$this->table,
+				$uuid->value()
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $row ) || '' === (string) $row['ciphertext'] ) {
+			return null;
+		}
+		return array(
+			'ciphertext'   => (string) $row['ciphertext'],
+			'confirmed'    => $row['confirmed'],
+			'unsubscribed' => $row['unsubscribed'],
+			'sent'         => $row['sent'],
+		);
+	}
+
+	private function decrypt( string $ciphertext ): ?string {
 		if ( '' === $ciphertext ) {
 			return null;
 		}

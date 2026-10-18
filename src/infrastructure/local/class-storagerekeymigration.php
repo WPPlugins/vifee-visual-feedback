@@ -54,6 +54,15 @@ final class StorageRekeyMigration {
 		try {
 			$bytes = $this->storage->read( $old_key );
 		} catch ( Throwable ) {
+			// Only a file that is really gone may be repointed without a copy;
+			// one that is there but unreadable waits for the next run.
+			try {
+				if ( $this->storage->exists( $old_key ) ) {
+					return false;
+				}
+			} catch ( Throwable ) {
+				return false;
+			}
 			$bytes = null;
 		}
 		try {

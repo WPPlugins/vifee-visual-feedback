@@ -29,7 +29,7 @@ final class FeedbackChanges {
 	) {
 		$workflow ??= WorkflowKeys::fixed();
 
-		$this->content = null === $content ? null : CommentText::normalize( $content );
+		$this->content = null === $content ? null : Mentions::plain( CommentText::normalize( $content ) );
 		if ( null !== $this->content && ! CommentText::is_within_limits( $this->content ) ) {
 			throw new InvalidArgumentException( __( 'Invalid feedback content.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
