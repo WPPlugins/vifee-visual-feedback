@@ -1,9 +1,9 @@
-import { a as e, n as t } from "./icons-BhS7eNqX.js";
-import { i as n, n as r, o as i } from "./hooks.module-gcH7tUCZ.js";
+import { a as e, n as t } from "./icons-DOUpQQtC.js";
+import { i as n, n as r, o as i } from "./hooks.module-D3JSSoiJ.js";
 import { t as a } from "./i18n-BqCdTz5j.js";
-import { t as o } from "./canvas-B0xeTW9-.js";
+import { t as o } from "./canvas-C2y1hQ9x.js";
 import { t as s } from "./pointer-KwNxvTuC.js";
-import { bitmapScale as c } from "./annotation-editor-fNof1zxx.js";
+import { bitmapScale as c } from "./annotation-editor-CoidU4I9.js";
 //#region src/features/screenshot/region-selector.tsx
 function l(n, r, i) {
 	return new Promise((a) => {
@@ -43,14 +43,18 @@ function u({ image: e, signal: l, finish: u }) {
 		let s = i.getContext("2d");
 		if (!s) throw n.close(), Error(a("Failed to prepare the selection.", "vifee-visual-feedback"));
 		s.drawImage(n, t.left * r.x, t.top * r.y, t.width * r.x, t.height * r.y, 0, 0, i.width, i.height), n.close();
-		let l = await o(i, "image/webp", .86);
-		u(l ? {
+		let l = await o(i);
+		if (!l) {
+			u(null);
+			return;
+		}
+		u({
 			blob: l,
 			cssWidth: Math.round(t.width),
 			cssHeight: Math.round(t.height),
 			left: t.left,
 			top: t.top
-		} : null);
+		});
 	}
 	return /* @__PURE__ */ t("div", {
 		class: "vifee-region-selector",

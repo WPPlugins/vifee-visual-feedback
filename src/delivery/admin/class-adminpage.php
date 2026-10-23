@@ -135,13 +135,17 @@ final class AdminPage {
 		wp_enqueue_script( 'vifee-admin', VIFEE_URL . 'build/admin/vifee-admin.js', array( 'wp-api-fetch', 'wp-element', 'wp-i18n', 'wp-hooks' ), (string) filemtime( $script_path ), true );
 		wp_set_script_translations( 'vifee-admin', 'vifee-visual-feedback', VIFEE_PATH . 'languages' );
 
-		$managers = get_users(
-			array(
-				'capability' => Capabilities::MANAGE_FEEDBACK,
-				'orderby'    => 'display_name',
-				'order'      => 'ASC',
-				'fields'     => array( 'ID', 'display_name' ),
-			)
+		// The capability query reads roles in SQL and misses AccessSettings::filter_caps().
+		$managers = array_filter(
+			get_users(
+				array(
+					'capability' => Capabilities::MANAGE_FEEDBACK,
+					'orderby'    => 'display_name',
+					'order'      => 'ASC',
+					'fields'     => array( 'ID', 'display_name' ),
+				)
+			),
+			static fn ( $user ): bool => user_can( (int) $user->ID, Capabilities::MANAGE_FEEDBACK )
 		);
 		$users    = array_map(
 			function ( $user ): array {
@@ -203,7 +207,7 @@ final class AdminPage {
 
 	/** @return array{level:string,routes:list<string>} */
 	private static function access(): array {
-		$admin  = current_user_can( 'manage_options' );
+		$admin  = current_user_can( Capabilities::ADMINISTER );
 		$links  = current_user_can( Capabilities::MANAGE_REVIEW_LINKS );
 		$routes = array( 'board' );
 		if ( $links ) {

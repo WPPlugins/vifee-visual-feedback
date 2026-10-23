@@ -1,4 +1,4 @@
-import { n as e, t } from "./icons-BhS7eNqX.js";
+import { n as e, t } from "./icons-DOUpQQtC.js";
 import { t as n } from "./i18n-BqCdTz5j.js";
 //#region src/core/branding.ts
 var r = null;
@@ -158,7 +158,7 @@ function A() {
 }
 function j(e) {
 	let t = C.find((t) => t.key === e)?.color;
-	if (t && s(t)) return {
+	if (!(!t || !s(t))) return {
 		"--vifee-issue-type-color": t,
 		"--vifee-issue-type-ink": f(t, m(t))
 	};
@@ -363,10 +363,14 @@ function pe(e) {
 			continue;
 		}
 		let u = ue.exec(t);
-		u ? (c(), (!o || o.tag !== "ol") && (l(), o = {
-			tag: "ol",
-			items: []
-		}), o.items.push(u[1])) : (l(), s.push(t));
+		if (u) {
+			c(), (!o || o.tag !== "ol") && (l(), o = {
+				tag: "ol",
+				items: []
+			}), o.items.push(u[1]);
+			continue;
+		}
+		l(), s.push(t);
 	}
 	return c(), l(), a.join("");
 }

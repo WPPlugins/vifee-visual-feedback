@@ -411,7 +411,8 @@ final class NotificationDispatcher {
 		}
 		$addresses = array();
 		foreach ( get_users( array( 'capability' => Capabilities::MANAGE_FEEDBACK ) ) as $user ) {
-			if ( $user instanceof \WP_User && is_email( $user->user_email ) ) {
+			// The capability query misses AccessSettings::filter_caps(): re-check.
+			if ( $user instanceof \WP_User && is_email( $user->user_email ) && user_can( $user, Capabilities::MANAGE_FEEDBACK ) ) {
 				$addresses[] = $user->user_email;
 			}
 		}

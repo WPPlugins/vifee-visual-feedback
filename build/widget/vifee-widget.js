@@ -1,12 +1,12 @@
-import { a as e, c as t, i as n, n as r, o as i, r as a, s as o, t as s } from "./icons-BhS7eNqX.js";
-import { i as c, n as l, o as u, r as d, t as f } from "./hooks.module-gcH7tUCZ.js";
+import { a as e, c as t, i as n, n as r, o as i, r as a, s as o, t as s } from "./icons-DOUpQQtC.js";
+import { i as c, n as l, o as u, r as d, t as f } from "./hooks.module-D3JSSoiJ.js";
 import { i as p, n as m, r as h, t as g } from "./i18n-BqCdTz5j.js";
-import { a as _, c as v, i as y, l as b, o as x, r as S, s as C, t as w, u as T } from "./uuid-Dn4sGBxm.js";
+import { a as _, c as v, i as y, l as b, o as x, r as S, s as C, t as w, u as T } from "./uuid-BUOcfM7g.js";
 import { n as E, t as D } from "./privacy-DiyIdotG.js";
-import { _ as O, a as k, b as A, c as ee, g as j, h as M, i as N, l as P, n as te, o as ne, r as F, s as re, u as ie, x as I, y as L } from "./render-Ck6R6_h8.js";
-import { n as ae, t as oe } from "./use-anchored-position-B51a34z0.js";
+import { _ as O, a as k, b as A, c as ee, g as j, h as M, i as N, l as P, n as te, o as ne, r as F, s as re, u as ie, x as I, y as L } from "./render-B_ZpNLxo.js";
+import { n as ae, t as oe } from "./use-anchored-position-D946B5cC.js";
 import { t as se } from "./pointer-KwNxvTuC.js";
-//#region node_modules/.pnpm/preact@10.29.8/node_modules/preact/compat/dist/compat.module.js
+//#region node_modules/preact/compat/dist/compat.module.js
 function ce(e, t) {
 	for (var n in t) e[n] = t[n];
 	return e;
@@ -254,7 +254,7 @@ function Ne() {
 }
 function W() {
 	let e = Ne();
-	e && e.pageKey !== U && (U = e.pageKey, B.forEach((t) => t(e)));
+	!e || e.pageKey === U || (U = e.pageKey, B.forEach((t) => t(e)));
 }
 function Pe() {
 	V || (U = Ne()?.pageKey ?? null, V = history.pushState, H = history.replaceState, history.pushState = function(...e) {
@@ -264,7 +264,7 @@ function Pe() {
 	}, window.addEventListener("popstate", W));
 }
 function Fe() {
-	V && H && (history.pushState = V, history.replaceState = H, V = null, H = null, U = null, window.removeEventListener("popstate", W));
+	!V || !H || (history.pushState = V, history.replaceState = H, V = null, H = null, U = null, window.removeEventListener("popstate", W));
 }
 function Ie(e) {
 	B.add(e), Pe();
@@ -600,7 +600,7 @@ function ft({ items: e, position: t, open: n, active: a, onToggle: o, onOpen: s,
 		return window.addEventListener("pointerdown", e, !0), () => window.removeEventListener("pointerdown", e, !0);
 	}, [n, o]);
 	let h = (e) => {
-		e.key === "Escape" && n && (e.stopPropagation(), o(), l.current?.focus());
+		e.key !== "Escape" || !n || (e.stopPropagation(), o(), l.current?.focus());
 	};
 	return /* @__PURE__ */ r(i, { children: [/* @__PURE__ */ r("button", {
 		ref: l,
@@ -832,7 +832,9 @@ var ht = () => ({
 	async uploadReplay(e) {
 		try {
 			let t = await e();
-			return t ? (await this.gateway.uploadTemporaryAttachment(t, "replay")).uuid : null;
+			if (!t) return null;
+			let n = await this.gateway.uploadTemporaryAttachment(t, "replay");
+			return URL.revokeObjectURL(n.downloadUrl), n.uuid;
 		} catch {
 			return null;
 		}
@@ -913,10 +915,14 @@ var ht = () => ({
 		this.setState({ openFeedbackUuid: null });
 	}
 	replaceFeedback(e) {
-		e.status === "archived" ? this.removeFeedback(e.uuid) : (this.state.feedback.find((t) => t.uuid === e.uuid)?.recordVersion !== e.recordVersion && (this.feedbackVersion += 1), this.setState({
+		if (e.status === "archived") {
+			this.removeFeedback(e.uuid);
+			return;
+		}
+		this.state.feedback.find((t) => t.uuid === e.uuid)?.recordVersion !== e.recordVersion && (this.feedbackVersion += 1), this.setState({
 			feedback: this.state.feedback.map((t) => t.uuid === e.uuid ? e : t),
 			allFeedback: this.state.allFeedback.map((t) => t.uuid === e.uuid ? e : t)
-		}));
+		});
 	}
 	removeFeedback(e) {
 		this.feedbackVersion += 1, this.setState({
@@ -992,7 +998,7 @@ function bt({ label: e, caption: t, count: n = 0, onClick: i, icon: a, iconSize:
 }
 //#endregion
 //#region src/app.tsx
-var xt = "vifee:pins-hidden", St = _e(() => import("./comment-popover-CmqJu8UW.js").then((e) => ({ default: e.CommentPopover }))), Ct = _e(() => import("./sidebar-CyUpF-nX.js").then((e) => ({ default: e.Sidebar })));
+var xt = "vifee:pins-hidden", St = _e(() => import("./comment-popover-BQoXGS3H.js").then((e) => ({ default: e.CommentPopover }))), Ct = _e(() => import("./sidebar-D6TA53T6.js").then((e) => ({ default: e.Sidebar })));
 function wt({ bootstrap: e, gateway: t }) {
 	let n = l(() => new gt(t), [t]), [a, o] = c(n.snapshot()), [s, d] = c(!1), [m, h] = c(!1), [_, v] = c(null), [y, b] = c(() => Be(xt) !== "1"), [x, S] = c(!1), [w] = c(() => {
 		let t = C("sessionRecorder"), n = document.getElementById("vifee-widget-root");
@@ -1227,7 +1233,7 @@ function Dt({ gateway: e, token: t, valid: n = !0, originBlocked: a = !1, onActi
 		w ? O.current?.focus() : (S ? E.current : D.current)?.focus();
 	}, [w, S]);
 	async function k(n) {
-		if (n.preventDefault(), e.activateReview && u.trim() && !v) {
+		if (n.preventDefault(), !(!e.activateReview || !u.trim() || v)) {
 			y(!0), x(null);
 			try {
 				o(await e.activateReview(t, {
@@ -1509,7 +1515,10 @@ function Lt() {
 function Rt(e) {
 	return typeof e.code == "string" && typeof e.message == "string" && e.message !== "" ? e.message : void 0;
 }
-var zt = class {
+function zt(e) {
+	return e.type === "image/webp" ? "screenshot.webp" : e.type === "image/jpeg" ? "screenshot.jpg" : "screenshot.png";
+}
+var Bt = class {
 	fetcher;
 	constructor(e) {
 		this.fetcher = e ?? globalThis.fetch.bind(globalThis);
@@ -1527,9 +1536,16 @@ var zt = class {
 		};
 	}
 	create(e, t) {
+		let n = e.anchor.elementXPath, r = n ? {
+			...e,
+			anchor: {
+				...e.anchor,
+				elementXPath: n.replace(/\[(\d+)\]/g, "($1)")
+			}
+		} : e;
 		return this.request("/feedback", {
 			method: "POST",
-			body: JSON.stringify(e),
+			body: JSON.stringify(r),
 			headers: { "Idempotency-Key": t }
 		});
 	}
@@ -1537,7 +1553,10 @@ var zt = class {
 		return this.request(`/feedback/${encodeURIComponent(e)}`, {
 			method: "PATCH",
 			body: JSON.stringify(n),
-			headers: { "If-Match": String(t) }
+			headers: {
+				"If-Match": String(t),
+				"X-Vifee-Version": String(t)
+			}
 		});
 	}
 	async remove(e) {
@@ -1571,7 +1590,7 @@ var zt = class {
 			body: e,
 			headers: {
 				"Content-Type": e.type,
-				"X-Vifee-Filename": e.type === "image/webp" ? "screenshot.webp" : "screenshot.png",
+				"X-Vifee-Filename": zt(e),
 				"X-Vifee-Source": t
 			}
 		}).then((t) => ({
@@ -1631,7 +1650,7 @@ var zt = class {
 	errorKind(e) {
 		return e === 400 || e === 422 ? "validation" : e === 401 ? "auth" : e === 403 ? "forbidden" : e === 409 ? "conflict" : e === 429 ? "rate-limit" : "network";
 	}
-}, Bt = class extends zt {
+}, Vt = class extends Bt {
 	options;
 	credentialsMode = "same-origin";
 	nonce;
@@ -1640,21 +1659,15 @@ var zt = class {
 		super(e.fetch), this.options = e, this.nonce = e.restNonce;
 	}
 	create(e, t) {
-		let { pin: n, ...r } = e.metadata, i = {
+		let { pin: n, ...r } = e.metadata;
+		return super.create({
 			...e,
 			metadata: r
-		}, a = e.anchor.elementXPath;
-		return a ? super.create({
-			...i,
-			anchor: {
-				...e.anchor,
-				elementXPath: a.replace(/\[(\d+)\]/g, "($1)")
-			}
-		}, t) : super.create(i, t);
+		}, t);
 	}
 	uploadTemporaryAttachment(e, t = "viewport") {
 		let n = new FormData();
-		return n.append("file", e, t === "replay" ? "replay.json.gz" : e.type === "image/webp" ? "screenshot.webp" : "screenshot.png"), this.request("/attachments", {
+		return n.append("file", e, t === "replay" ? "replay.json.gz" : zt(e)), this.request("/attachments", {
 			method: "POST",
 			body: n,
 			headers: { "X-Vifee-Source": t }
@@ -1701,7 +1714,7 @@ var zt = class {
 //#endregion
 //#region src/adapters/wordpress/entry.ts
 Lt();
-function Vt() {
+function Ht() {
 	let e = document.getElementById("vifee-runtime-config");
 	if (!e?.textContent) return null;
 	try {
@@ -1710,14 +1723,14 @@ function Vt() {
 		return null;
 	}
 }
-var Ht = typeof document < "u" ? Vt() : null;
-if (Ht) {
-	let { activationToken: e, branding: t, ...n } = Ht;
+var Ut = typeof document < "u" ? Ht() : null;
+if (Ut) {
+	let { activationToken: e, branding: t, ...n } = Ut;
 	At({
-		gateway: new Bt(n),
+		gateway: new Vt(n),
 		activationToken: e,
 		branding: t,
-		onActivated: (e) => new Bt({
+		onActivated: (e) => new Vt({
 			...n,
 			csrfToken: e.csrfToken
 		})
@@ -1726,4 +1739,4 @@ if (Ht) {
 	});
 }
 //#endregion
-export { Bt as WordPressGateway, At as mountVifee };
+export { Vt as WordPressGateway, At as mountVifee };

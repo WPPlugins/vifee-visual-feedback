@@ -1,8 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
-import type { Access, AccessLevel, AccessPerson, AccessRole, FoundPerson } from '../../api/access-gateway';
+import type { Access, AccessLevel, AccessPerson, AccessRole, AdminChoice, AdministratorRow, FoundPerson } from '../../api/access-gateway';
 import { fetchAccess, saveAccess, searchPeople } from '../../api/access-gateway';
 import { Button } from '../../components/ui/button';
 import { useToast } from '../../components/ui/toast';
+import { choiceOf, isLockedOwner } from './administrators';
 
 const LEVELS: Array<{ value: AccessLevel; label: string }> = [
   { value: 'none', label: __('No access', 'vifee-visual-feedback') },
@@ -23,11 +24,21 @@ function LevelSelect({ value, label, onChange }: { value: AccessLevel; label: st
   );
 }
 
+function levelLabel(level: AccessLevel): string {
+  return LEVELS.find((row) => row.value === level)?.label ?? level;
+}
+
 export function AccessTab(): JSX.Element {
   const { useEffect, useState } = window.wp.element;
   const toast = useToast();
+  const you = window.vifeeAdminConfig.currentUser?.id ?? 0;
   const [roles, setRoles] = useState<AccessRole[]>([]);
   const [people, setPeople] = useState<AccessPerson[]>([]);
+  const [admins, setAdmins] = useState<AdministratorRow[]>([]);
+  const [choices, setChoices] = useState<Record<number, AdminChoice>>({});
+  const [ownersChosen, setOwnersChosen] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [adminDefault, setAdminDefault] = useState<AccessLevel>('client');
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [term, setTerm] = useState('');
@@ -37,6 +48,11 @@ export function AccessTab(): JSX.Element {
   const apply = (access: Access): void => {
     setRoles(access.roles);
     setPeople(access.people);
+    setAdmins(access.administrators.people);
+    setChoices(Object.fromEntries(access.administrators.people.map((row) => [row.id, choiceOf(row)])));
+    setOwnersChosen(access.administrators.owners);
+    setRecovery(access.administrators.recovery);
+    setAdminDefault(access.administrators.default);
     setLoaded(true);
   };
 
@@ -73,13 +89,23 @@ export function AccessTab(): JSX.Element {
     });
     saveAccess(
       roles.filter((role) => role.client).map((role) => role.key),
-      levels
+      levels,
+      choices,
+      adminDefault
     )
       .then((access) => {
+        // Lowering yourself takes Settings away: start over on the board.
+        if (access.administrators.people.some((row) => row.id === you && row.level !== 'owner')) {
+          window.location.hash = '#/';
+          window.location.reload();
+          return;
+        }
         apply(access);
         toast.notify(__('Access saved.', 'vifee-visual-feedback'), 'success');
       })
-      .catch(() => toast.notify(__('Access could not be saved.', 'vifee-visual-feedback'), 'error'))
+      .catch((error: { message?: string; error?: { message?: string } }) =>
+        toast.notify(error?.error?.message ?? error?.message ?? __('Access could not be saved.', 'vifee-visual-feedback'), 'error')
+      )
       .finally(() => setSaving(false));
   };
 
@@ -89,9 +115,67 @@ export function AccessTab(): JSX.Element {
 
   return (
     <section className="vifee-settings__section vifee-access">
+      <h2>{__('Administrators', 'vifee-visual-feedback')}</h2>
+      <p className="vifee-settings__hint">
+        {recovery
+          ? __('Recovery mode is on: every administrator has full access until VIFEE_RECOVERY is removed from wp-config.php. The levels below apply after that.', 'vifee-visual-feedback')
+          : ownersChosen
+            ? __('Owners have full access, including settings and export. Other administrators get the level chosen here.', 'vifee-visual-feedback')
+            : __('Every administrator owns Vifee until you give someone a lower level.', 'vifee-visual-feedback')}
+      </p>
+      <table className="widefat vifee-admin__table">
+        <thead>
+          <tr>
+            <th>{__('Name', 'vifee-visual-feedback')}</th>
+            <th>{__('Email', 'vifee-visual-feedback')}</th>
+            <th>{__('Access', 'vifee-visual-feedback')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {admins.map((admin) => {
+            const locked = isLockedOwner(admin.id, choices);
+            return (
+              <tr key={admin.id}>
+                <td>
+                  {admin.name}
+                  {admin.id === you && <span className="vifee-settings__hint vifee-access__via">{__('You', 'vifee-visual-feedback')}</span>}
+                </td>
+                <td>{admin.email}</td>
+                <td>
+                  <select
+                    className="vifee-input"
+                    // translators: %s: person's name.
+                    aria-label={sprintf(__('Access for %s', 'vifee-visual-feedback'), admin.name)}
+                    value={choices[admin.id]}
+                    disabled={locked}
+                    title={locked ? __('At least one owner is needed.', 'vifee-visual-feedback') : undefined}
+                    onChange={(event) => setChoices({ ...choices, [admin.id]: (event.currentTarget as HTMLSelectElement).value as AdminChoice })}
+                  >
+                    <option value="owner">{__('Owner', 'vifee-visual-feedback')}</option>
+                    {/* translators: %s: access level, e.g. Client. */}
+                    <option value="default">{sprintf(__('Default (%s)', 'vifee-visual-feedback'), levelLabel(adminDefault))}</option>
+                    {LEVELS.map((level) => (
+                      <option key={level.value} value={level.value}>
+                        {level.label}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="vifee-access__default">
+        <label>
+          {__('Default for administrators', 'vifee-visual-feedback')}{' '}
+          <LevelSelect label={__('Default for administrators', 'vifee-visual-feedback')} value={adminDefault} onChange={setAdminDefault} />
+        </label>
+      </p>
+
       <h2>{__('Roles with Client access', 'vifee-visual-feedback')}</h2>
       <p className="vifee-settings__hint">
-        {__('Clients see all feedback, reply and change its status. They do not see assignments or internal notes. Administrators always have full access.', 'vifee-visual-feedback')}
+        {__('Clients see all feedback, reply and change its status. They do not see assignments or internal notes.', 'vifee-visual-feedback')}
       </p>
       <div className="vifee-access__roles">
         {roles.map((role) => (

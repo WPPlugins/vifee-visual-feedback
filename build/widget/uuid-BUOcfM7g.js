@@ -1,9 +1,9 @@
-import { n as e, o as t, t as n } from "./icons-BhS7eNqX.js";
-import { a as r, i, o as a, r as o, t as s } from "./hooks.module-gcH7tUCZ.js";
+import { n as e, o as t, t as n } from "./icons-DOUpQQtC.js";
+import { a as r, i, o as a, r as o, t as s } from "./hooks.module-D3JSSoiJ.js";
 import { i as c, t as l } from "./i18n-BqCdTz5j.js";
 import { n as u } from "./privacy-DiyIdotG.js";
-import { a as d, i as f, t as p } from "./render-Ck6R6_h8.js";
-import { t as m } from "./canvas-B0xeTW9-.js";
+import { a as d, i as f, t as p } from "./render-B_ZpNLxo.js";
+import { t as m } from "./canvas-C2y1hQ9x.js";
 import { i as h, n as g, o as _, r as v, t as y } from "./composer-text-DmsnrAA0.js";
 //#region src/core/extension-registry.ts
 var b = {
@@ -47,7 +47,7 @@ function E(e) {
 	}
 }
 function D() {
-	typeof window < "u" && (window.vifee = {
+	typeof window > "u" || (window.vifee = {
 		...window.vifee ?? {},
 		registerExtension: C
 	});
@@ -75,11 +75,9 @@ async function j(e, t = 2560) {
 	let a = i.getContext("2d");
 	if (!a) throw Error(l("The browser does not support image processing.", "vifee-visual-feedback"));
 	a.drawImage(n, 0, 0, i.width, i.height), n.close();
-	let o = await m(i, "image/webp", .86);
-	if (o?.type === "image/webp") return o;
-	let s = await m(i, "image/png");
-	if (!s) throw Error(l("Failed to prepare the image.", "vifee-visual-feedback"));
-	return s;
+	let o = await m(i);
+	if (!o) throw Error(l("Failed to prepare the image.", "vifee-visual-feedback"));
+	return o;
 }
 //#endregion
 //#region src/features/screenshot/pin-position.ts
@@ -102,7 +100,7 @@ var P = 2e4, F = 15e3, I = 12e4;
 async function L(e, t, n) {
 	let r = document.getElementById("vifee-widget-root")?.shadowRoot;
 	if (!r) throw Error(l("Unable to open the annotation editor.", "vifee-visual-feedback"));
-	let { openAnnotationEditor: i } = await import("./annotation-editor-fNof1zxx.js");
+	let { openAnnotationEditor: i } = await import("./annotation-editor-CoidU4I9.js");
 	return z(n ? i(e, r, t.signal, n) : i(e, r, t.signal), I, t, l("Preparing the image took too long.", "vifee-visual-feedback"));
 }
 function R({ gateway: t, attachments: r, maximum: o, excludeRoot: c, regionEnabled: f = !1, uploadEnabled: p = !1, onChange: m, anchor: h, onPinChange: g, autoCapture: _ = !1, priority: v }) {
@@ -113,7 +111,7 @@ function R({ gateway: t, attachments: r, maximum: o, excludeRoot: c, regionEnabl
 		let t = new AbortController();
 		C.current = t, b(e), S(null);
 		try {
-			let n = h && g ? N(h) : null, r = c ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: i } = await import("./capture-viewport-JgeWX671.js"), a = await z(i({
+			let n = h && g ? N(h) : null, r = c ?? document.getElementById("vifee-widget-root") ?? document.documentElement, { captureViewport: i } = await import("./capture-viewport-BZvZcrai.js"), a = await z(i({
 				privacy: u(),
 				excludeRoot: r,
 				signal: t.signal
@@ -121,7 +119,7 @@ function R({ gateway: t, attachments: r, maximum: o, excludeRoot: c, regionEnabl
 			if (e === "region") {
 				let e = document.getElementById("vifee-widget-root")?.shadowRoot;
 				if (!e) throw Error(l("Unable to start area selection.", "vifee-visual-feedback"));
-				let { selectImageRegion: n } = await import("./region-selector-t_qDGyeC.js"), r = await n(a, e, t.signal);
+				let { selectImageRegion: n } = await import("./region-selector-KmNIJOCF.js"), r = await n(a, e, t.signal);
 				if (!r) return;
 				a = r.blob;
 				let i = await L(a, t, {
@@ -138,7 +136,7 @@ function R({ gateway: t, attachments: r, maximum: o, excludeRoot: c, regionEnabl
 				return;
 			}
 			if (e === "auto") {
-				let { burnPin: e } = await import("./burn-pin-C5Pkr_5h.js");
+				let { burnPin: e } = await import("./burn-pin-B3i5-3SU.js");
 				await k(n ? await e(a, n, v) : a, t, "viewport", n, !!n);
 				return;
 			}
@@ -175,7 +173,11 @@ function R({ gateway: t, attachments: r, maximum: o, excludeRoot: c, regionEnabl
 	}
 	async function k(e, n, i, a = null, o = !1) {
 		let s = await z(t.uploadTemporaryAttachment(e, i), F, n, l("Uploading the image took too long.", "vifee-visual-feedback"));
-		n.signal.aborted ? (t.deleteTemporaryAttachment(s.uuid).catch(() => void 0), URL.revokeObjectURL(s.downloadUrl)) : (w.current.set(s.uuid, a), o && T.current.add(s.uuid), m([...r, s]), r.length === 0 && g?.(o ? null : a));
+		if (n.signal.aborted) {
+			t.deleteTemporaryAttachment(s.uuid).catch(() => void 0), URL.revokeObjectURL(s.downloadUrl);
+			return;
+		}
+		w.current.set(s.uuid, a), o && T.current.add(s.uuid), m([...r, s]), r.length === 0 && g?.(o ? null : a);
 	}
 	async function A(e) {
 		try {
@@ -343,11 +345,15 @@ function Y(e) {
 				r !== "" && n.push(e.tagName === "UL" ? `- ${r}` : `${n.length + 1}. ${r}`);
 			}
 			n.length > 0 && t.push(n.join("\n"));
-		} else if (W.has(e.tagName)) {
+			continue;
+		}
+		if (W.has(e.tagName)) {
 			r();
 			let n = K(e).trim();
 			n !== "" && t.push(n);
-		} else n.push(J(e));
+			continue;
+		}
+		n.push(J(e));
 	}
 	return r(), t.join("\n\n");
 }
@@ -379,7 +385,7 @@ function Q(e, t, n) {
 }
 //#endregion
 //#region src/features/comments/composer.tsx
-var $ = null, ee = () => import("./composer-toolbar-Ck7q2Om-.js").then((e) => $ = e.ComposerToolbar);
+var $ = null, ee = () => import("./composer-toolbar-D8LbFP1y.js").then((e) => $ = e.ComposerToolbar);
 function te({ value: n, label: c, submitLabel: u, pending: d, error: f, retryable: m = !1, autoFocus: h = !1, onChange: g, onSubmit: b, onCancel: x, mentions: S, children: C }) {
 	let w = s(null), [T, E] = i(() => $);
 	a(() => {
@@ -426,7 +432,7 @@ function te({ value: n, label: c, submitLabel: u, pending: d, error: f, retryabl
 		}, 150);
 	}, I = (e) => {
 		let t = w.current, n = t && Z(t);
-		P(), t && n && (Q(t, n, e), D());
+		P(), !(!t || !n) && (Q(t, n, e), D());
 	}, L = k !== null;
 	a(() => {
 		N.current?.querySelector(".is-active")?.scrollIntoView?.({ block: "nearest" });
@@ -458,7 +464,7 @@ function te({ value: n, label: c, submitLabel: u, pending: d, error: f, retryabl
 		}
 		D();
 	}, z = (e) => {
-		e.inputType === "insertText" && w.current && _(Y(w.current).length) && e.preventDefault();
+		e.inputType !== "insertText" || !w.current || _(Y(w.current).length) && e.preventDefault();
 	}, B = (e) => {
 		if (k && !e.isComposing) {
 			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -479,7 +485,11 @@ function te({ value: n, label: c, submitLabel: u, pending: d, error: f, retryabl
 				return;
 			}
 		}
-		e.key === "Escape" && x ? (e.stopPropagation(), x()) : (e.ctrlKey || e.metaKey) && e.key === "Enter" && !d && n.trim() && (e.preventDefault(), b());
+		if (e.key === "Escape" && x) {
+			e.stopPropagation(), x();
+			return;
+		}
+		(e.ctrlKey || e.metaKey) && e.key === "Enter" && !d && n.trim() && (e.preventDefault(), b());
 	};
 	return /* @__PURE__ */ e(t, { children: [
 		T ? /* @__PURE__ */ e(T, {

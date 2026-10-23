@@ -1,9 +1,9 @@
-import { n as e } from "./icons-BhS7eNqX.js";
-import { i as t, t as n } from "./hooks.module-gcH7tUCZ.js";
+import { n as e } from "./icons-DOUpQQtC.js";
+import { i as t, t as n } from "./hooks.module-D3JSSoiJ.js";
 import { t as r } from "./i18n-BqCdTz5j.js";
-import { a as i, d as a, f as o, p as s, t as c } from "./render-Ck6R6_h8.js";
-import { t as l } from "./use-anchored-position-B51a34z0.js";
-import { c as u, i as d, o as f, s as p, t as m } from "./use-full-feedback-DcgNh2vU.js";
+import { a as i, d as a, f as o, p as s, t as c } from "./render-B_ZpNLxo.js";
+import { t as l } from "./use-anchored-position-D946B5cC.js";
+import { c as u, i as d, o as f, s as p, t as m } from "./use-full-feedback-BkSt3HOu.js";
 //#region src/features/comments/comment-popover.tsx
 function h({ feedback: h, gateway: g, onClose: _, onOpenDetails: v, onUpdated: y }) {
 	let [b, x] = t(!1), [S, C] = t(null), [w] = m(h, g, !0, y), T = n(null), E = l(h.anchor, T);

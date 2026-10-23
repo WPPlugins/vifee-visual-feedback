@@ -33,7 +33,11 @@ final class Installer {
 	 */
 	public function activate( bool $network_wide = false ): void {
 		if ( ! is_multisite() || ! $network_wide ) {
+			$fresh = false === get_option( 'vifee_db_version' );
 			$this->ensure_site();
+			if ( $fresh ) {
+				AccessSettings::seed_owner( get_current_user_id() );
+			}
 			return;
 		}
 		foreach ( get_sites(

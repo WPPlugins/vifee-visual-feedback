@@ -12,7 +12,7 @@ use Vifee\Application\UnsupportedEnvironmentException;
 use Vifee\Domain\NormalizedImage;
 
 final class ImageNormalizer implements AttachmentContent {
-	private const MAX_BYTES = 10485760;
+	private const MAX_BYTES = 5242880;
 	// A decoded truecolor GD buffer costs ~4 bytes per pixel PLUS the encoded
 	// source and destination buffers. 12M px ≈ 48 MB of working memory — the
 	// largest size that still fits WordPress's default WP_MEMORY_LIMIT (40M)
@@ -28,7 +28,7 @@ final class ImageNormalizer implements AttachmentContent {
 			throw new UnsupportedEnvironmentException( __( 'The server is missing the fileinfo PHP extension required to process image attachments.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		if ( '' === $bytes || self::MAX_BYTES < strlen( $bytes ) ) {
-			throw new InvalidArgumentException( __( 'Image must not exceed 10 MB.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+			throw new InvalidArgumentException( __( 'Image must not exceed 5 MB.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		$detected_mime = ( new \finfo( FILEINFO_MIME_TYPE ) )->buffer( $bytes );
 		if ( ! in_array( $detected_mime, array( 'image/png', 'image/jpeg', 'image/webp' ), true ) ) {

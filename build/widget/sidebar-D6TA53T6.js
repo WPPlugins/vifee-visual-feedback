@@ -1,9 +1,9 @@
-import { n as e, t } from "./icons-BhS7eNqX.js";
-import { i as n, n as r, o as i, s as a, t as o } from "./hooks.module-gcH7tUCZ.js";
+import { n as e, t } from "./icons-DOUpQQtC.js";
+import { i as n, n as r, o as i, s as a, t as o } from "./hooks.module-D3JSSoiJ.js";
 import { i as s, t as c } from "./i18n-BqCdTz5j.js";
-import { i as l, n as u, o as d, r as f, s as p, t as m } from "./uuid-Dn4sGBxm.js";
-import { _ as h, a as g, d as _, f as v, g as y, p as b, t as x, u as S, v as C, y as w } from "./render-Ck6R6_h8.js";
-import { a as T, c as E, i as D, n as O, o as k, r as A, s as j, t as M } from "./use-full-feedback-DcgNh2vU.js";
+import { i as l, n as u, o as d, r as f, s as p, t as m } from "./uuid-BUOcfM7g.js";
+import { _ as h, a as g, d as _, f as v, g as y, p as b, t as x, u as S, v as C, y as w } from "./render-B_ZpNLxo.js";
+import { a as T, c as E, i as D, n as O, o as k, r as A, s as j, t as M } from "./use-full-feedback-BkSt3HOu.js";
 //#region src/ui/action-menu.tsx
 function N({ label: r = c("More actions", "vifee-visual-feedback"), items: a }) {
 	let [s, l] = n(!1), u = o(null);
@@ -55,7 +55,7 @@ function P(e) {
 function F({ feedbackUuid: t, gateway: r, onCreated: i }) {
 	let [a, s] = n(""), [u, p] = n([]), [h, g] = n(!1), [_, v] = n(null), [y, b] = n(!1), x = o(m());
 	async function S() {
-		if (a.trim() && !h) {
+		if (!(!a.trim() || h)) {
 			g(!0), v(null);
 			try {
 				let e = await r.createReply(t, {
@@ -100,17 +100,18 @@ function I({ reply: t, gateway: r, onSaved: i, onCancel: a }) {
 	let [o, s] = n(t.content), [l, u] = n(!1), [p, m] = n(null), [h, g] = n(!1);
 	async function _() {
 		let e = o.trim();
-		if (e && !l && r.updateReply) {
-			if (e === t.content) a();
-			else {
-				u(!0), m(null);
-				try {
-					i(await r.updateReply(t.feedbackUuid, t.uuid, e));
-				} catch (e) {
-					g(d(e)), m(e instanceof Error ? e.message : c("Failed to save the reply.", "vifee-visual-feedback"));
-				} finally {
-					u(!1);
-				}
+		if (!(!e || l || !r.updateReply)) {
+			if (e === t.content) {
+				a();
+				return;
+			}
+			u(!0), m(null);
+			try {
+				i(await r.updateReply(t.feedbackUuid, t.uuid, e));
+			} catch (e) {
+				g(d(e)), m(e instanceof Error ? e.message : c("Failed to save the reply.", "vifee-visual-feedback"));
+			} finally {
+				u(!1);
 			}
 		}
 	}
@@ -162,7 +163,7 @@ function L({ feedback: t, gateway: r, onReplyCountChange: a }) {
 		s((t) => t.map((t) => t.uuid === e.uuid ? e : t)), h(null);
 	}
 	async function v(e) {
-		if (r.deleteReply && window.confirm(c("Delete this reply?", "vifee-visual-feedback"))) try {
+		if (!(!r.deleteReply || !window.confirm(c("Delete this reply?", "vifee-visual-feedback")))) try {
 			await r.deleteReply(t.uuid, e.uuid), s((t) => {
 				let n = t.filter((t) => t.uuid !== e.uuid);
 				return a?.(n.length), n;
@@ -254,7 +255,7 @@ function z({ feedback: r, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 	}, [r.replyCount, o]);
 	let [H, U] = n(!1), [W, G] = M(r, a, o || y, f);
 	i(() => {
-		H && !r.partial && (U(!1), T(r.content));
+		!H || r.partial || (U(!1), T(r.content));
 	}, [r.partial]);
 	async function K(e) {
 		if (R) return !1;
@@ -268,7 +269,7 @@ function z({ feedback: r, gateway: a, expanded: o, otherPage: l = !1, onToggle: 
 		}
 	}
 	async function q() {
-		if (!R && window.confirm(c("Delete this comment?", "vifee-visual-feedback"))) {
+		if (!(R || !window.confirm(c("Delete this comment?", "vifee-visual-feedback")))) {
 			z(!0);
 			try {
 				await a.remove(r.uuid), p();

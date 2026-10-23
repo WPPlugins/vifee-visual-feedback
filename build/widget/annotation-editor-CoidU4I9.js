@@ -1,8 +1,8 @@
-import { a as e, n as t, t as n } from "./icons-BhS7eNqX.js";
-import { i as r, n as i, o as a, t as o } from "./hooks.module-gcH7tUCZ.js";
+import { a as e, n as t, t as n } from "./icons-DOUpQQtC.js";
+import { i as r, n as i, o as a, t as o } from "./hooks.module-D3JSSoiJ.js";
 import { t as s } from "./i18n-BqCdTz5j.js";
 import { n as c } from "./privacy-DiyIdotG.js";
-import { t as l } from "./canvas-B0xeTW9-.js";
+import { t as l } from "./canvas-C2y1hQ9x.js";
 import { t as u } from "./pointer-KwNxvTuC.js";
 //#region src/features/annotations/state.ts
 var d = {
@@ -240,7 +240,11 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 	a(() => () => URL.revokeObjectURL(J), [J]), a(() => {
 		let t = !1, n = null;
 		return createImageBitmap(e).then((e) => {
-			t ? e.close() : (n = e, W.current = e, ie(!0));
+			if (t) {
+				e.close();
+				return;
+			}
+			n = e, W.current = e, ie(!0);
 		}).catch(() => {
 			t || ae(s("Could not open the image for editing.", w));
 		}), () => {
@@ -254,7 +258,13 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 		return e(), window.addEventListener("resize", e), () => window.removeEventListener("resize", e);
 	}, []), a(() => {
 		let e = (e) => {
-			e.key === "Escape" && (K.current.typing || (K.current.draft ? F(null) : q.current(null)));
+			if (e.key === "Escape" && !K.current.typing) {
+				if (K.current.draft) {
+					F(null);
+					return;
+				}
+				q.current(null);
+			}
 		}, t = () => q.current(null);
 		return window.addEventListener("keydown", e), c?.addEventListener("abort", t, { once: !0 }), () => {
 			window.removeEventListener("keydown", e), c?.removeEventListener("abort", t);
@@ -306,10 +316,10 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 	}
 	async function ue() {
 		let e = W.current;
-		if (e && !H) {
+		if (!(!e || H)) {
 			U(!0);
 			try {
-				let t = g(e, v.shapes), n = await l(t, "image/webp", .86) ?? await l(t, "image/png");
+				let t = g(e, v.shapes), n = await l(t);
 				if (!n) throw Error(s("Failed to save the annotated image.", w));
 				_(n);
 			} catch (e) {
@@ -332,13 +342,17 @@ function F({ image: e, signal: c, native: p, finish: _ }) {
 					onPointerDown: (e) => {
 						if (!B || H || V || e.target.closest("button, input")) return;
 						let t = Y(e);
-						R(null), b === "text" ? R({
-							at: O(t, Q ?? z),
-							value: ""
-						}) : (e.currentTarget.setPointerCapture(e.pointerId), F({
+						if (R(null), b === "text") {
+							R({
+								at: O(t, Q ?? z),
+								value: ""
+							});
+							return;
+						}
+						e.currentTarget.setPointerCapture(e.pointerId), F({
 							start: t,
 							current: t
-						}));
+						});
 					},
 					onPointerMove: (e) => {
 						F((t) => t ? {

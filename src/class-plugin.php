@@ -16,7 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Vifee\Delivery\Rest\OriginGuard;
 use Vifee\Infrastructure\Local\Installer;
 use Vifee\Infrastructure\Local\StorageRekeyMigration;
+use Vifee\Infrastructure\WordPress\AccessSettings;
 use Vifee\Infrastructure\WordPress\PrivacyHandler;
+use Vifee\Infrastructure\WordPress\RecoveryMode;
 use Vifee\Infrastructure\WordPress\ServiceContainer;
 
 final class Plugin {
@@ -61,6 +63,12 @@ final class Plugin {
 		add_action( 'vifee_purge_feedback', array( $container, 'purge_feedback' ), 10, 1 );
 		add_filter( 'vifee_guest_actions', array( $container, 'guest_actions' ) );
 		add_action( 'admin_bar_menu', array( $container, 'add_admin_bar_node' ), 80 );
+		add_filter( 'user_has_cap', array( AccessSettings::class, 'filter_caps' ), 10, 4 );
+		add_action( 'init', array( RecoveryMode::class, 'notify_owners' ) );
+		add_action( 'admin_notices', array( RecoveryMode::class, 'render_notice' ) );
+		foreach ( array( 'set_user_role', 'add_user_role', 'remove_user_role', 'deleted_user', 'delete_option_vifee_admin_access' ) as $event ) {
+			add_action( $event, array( AccessSettings::class, 'forget' ) );
+		}
 		foreach ( array( 'vifee_feedback_created', 'vifee_feedback_updated', 'vifee_feedback_deleted' ) as $event ) {
 			add_action( $event, array( $container, 'forget_open_feedback_count' ) );
 		}

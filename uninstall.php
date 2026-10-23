@@ -78,6 +78,8 @@ function vifee_uninstall_site(): bool {
 	$options = array(
 		'vifee_db_version',
 		'vifee_delete_data_on_uninstall',
+		'vifee_admin_access',
+		'vifee_recovery_notified',
 		'vifee_crypto_key',
 		'vifee_token_key',
 		'vifee_email_hash_key',

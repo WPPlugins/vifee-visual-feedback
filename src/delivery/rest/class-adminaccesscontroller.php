@@ -52,15 +52,29 @@ final class AdminAccessController {
 	public function index(): \WP_REST_Response {
 		return $this->success(
 			array(
-				'roles'  => $this->access->roles(),
-				'people' => $this->access->people(),
+				'roles'          => $this->access->roles(),
+				'people'         => $this->access->people(),
+				'administrators' => $this->access->administrators(),
 			)
 		);
 	}
 
 	public function update( \WP_REST_Request $request ): \WP_REST_Response {
-		$params = $request->get_json_params();
-		$roles  = is_array( $params['roles'] ?? null ) ? $params['roles'] : null;
+		$params   = $request->get_json_params();
+		$admins   = is_array( $params['administrators'] ?? null ) ? $params['administrators'] : array();
+		$fallback = is_string( $params['adminDefault'] ?? null ) ? $params['adminDefault'] : null;
+		if ( array() !== $admins || null !== $fallback ) {
+			try {
+				$this->access->save_administrators( $admins, $fallback );
+			} catch ( \InvalidArgumentException $error ) {
+				$messages = array(
+					'last_owner'        => __( 'At least one owner is needed.', 'vifee-visual-feedback' ),
+					'not_administrator' => __( 'Only administrators of this site can be owners or get an administrator level.', 'vifee-visual-feedback' ),
+				);
+				return $this->error( $error->getMessage(), $messages[ $error->getMessage() ] ?? __( 'Unknown access level.', 'vifee-visual-feedback' ), 400 );
+			}
+		}
+		$roles = is_array( $params['roles'] ?? null ) ? $params['roles'] : null;
 		if ( null !== $roles ) {
 			$this->access->set_client_roles( array_values( array_filter( $roles, 'is_string' ) ) );
 		}

@@ -34,6 +34,6 @@ trait ManagerPermission {
 	}
 
 	public function can_administer(): bool {
-		return current_user_can( 'manage_options' );
+		return current_user_can( Capabilities::ADMINISTER );
 	}
 }

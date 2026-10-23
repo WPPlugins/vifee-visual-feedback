@@ -83,7 +83,7 @@ export async function updateFeedbackStatus(item: FeedbackItem, status: FeedbackS
   const response = await window.wp.apiFetch<ApiEnvelope<PresentedFeedback>>({
     path: `/vifee/v1/feedback/${encodeURIComponent(item.uuid)}`,
     method: 'PATCH',
-    headers: { 'If-Match': String(item.recordVersion) },
+    headers: { 'If-Match': String(item.recordVersion), 'X-Vifee-Version': String(item.recordVersion) },
     data: { status },
   });
   return applyMutation(item, unwrap(response));
@@ -96,7 +96,7 @@ export async function updateAssignment(
   const response = await window.wp.apiFetch<ApiEnvelope<PresentedFeedback>>({
     path: `/vifee/v1/feedback/${encodeURIComponent(item.uuid)}`,
     method: 'PATCH',
-    headers: { 'If-Match': String(item.recordVersion) },
+    headers: { 'If-Match': String(item.recordVersion), 'X-Vifee-Version': String(item.recordVersion) },
     data: changes,
   });
   return applyMutation(item, unwrap(response));

@@ -32,4 +32,7 @@ final class Capabilities {
 	public const MANAGE_REVIEW_LINKS = 'manage_vifee_review_links';
 
 	public const ALL = array( self::READ_FEEDBACK, self::MANAGE_FEEDBACK, self::MANAGE_REVIEW_LINKS );
+
+	/** Settings, access and export: owners only. Never stored, computed by AccessSettings::filter_caps(). */
+	public const ADMINISTER = 'administer_vifee';
 }

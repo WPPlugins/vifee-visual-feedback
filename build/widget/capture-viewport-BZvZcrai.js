@@ -1,9 +1,9 @@
 import { t as e } from "./i18n-BqCdTz5j.js";
-import { t } from "./canvas-B0xeTW9-.js";
+import { t } from "./canvas-C2y1hQ9x.js";
 //#region src/features/screenshot/capture-viewport.ts
 async function n({ privacy: n, excludeRoot: i, signal: a }) {
 	f(a);
-	let { default: o } = await import("./html2canvas-pro.esm-Cu-KQ1sI.js");
+	let { default: o } = await import("./html2canvas-pro.esm-DjemMyhR.js");
 	f(a);
 	let { clientWidth: s, clientHeight: c } = document.documentElement, l = await d(o(document.documentElement, {
 		useCORS: !1,
@@ -27,11 +27,9 @@ async function n({ privacy: n, excludeRoot: i, signal: a }) {
 		}
 	}), a);
 	f(a);
-	let p = await d(t(l, "image/webp", .86), a);
-	if (p?.type === "image/webp") return p;
-	let m = await d(t(l, "image/png"), a);
-	if (!m) throw Error(e("Failed to prepare the image.", "vifee-visual-feedback"));
-	return m;
+	let p = await d(t(l), a);
+	if (!p) throw Error(e("Failed to prepare the image.", "vifee-visual-feedback"));
+	return p;
 }
 function r(e, t) {
 	let n = [

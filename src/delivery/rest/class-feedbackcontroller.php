@@ -224,7 +224,12 @@ final class FeedbackController {
 			// Required), not a version conflict (409) — the old `(int) ''`
 			// coercion reported every headerless PATCH as "Feedback has
 			// changed", sending people debugging the wrong direction.
+			// nginx in front of Apache on some hosts (MyDevil) drops If-Match;
+			// the widget and the panel send the same version in X-Vifee-Version.
 			$if_match = trim( (string) $request->get_header( 'If-Match' ) );
+			if ( '' === $if_match ) {
+				$if_match = trim( (string) $request->get_header( 'X-Vifee-Version' ) );
+			}
 			if ( '' === $if_match || ! preg_match( '/^\d+$/', $if_match ) ) {
 				return $this->error( 'precondition_required', __( 'An If-Match header with the current recordVersion is required.', 'vifee-visual-feedback' ), 428 );
 			}
