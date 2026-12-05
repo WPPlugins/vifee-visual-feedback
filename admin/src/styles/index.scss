@@ -1,0 +1,594 @@
+/* ==========================================================================
+   Vifee WordPress Admin — Ultra-Light, Minimalist SaaS Theme
+   Sky Blue (#0EA5E9) & Carbon Onyx (#0A0A0A)
+   ========================================================================== */
+
+@use "./tokens/tokens" as *;
+@use "./tokens/panel" as *;
+@use "../components/ui/ui";
+@use "./pro";
+@use "./pages";
+
+.vifee-admin-wrap {
+	margin: 0 0 0 -20px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "SF Pro Text", Helvetica, Arial, sans-serif;
+	color: #202020;
+	-webkit-font-smoothing: antialiased;
+	letter-spacing: -0.01em;
+}
+
+.vifee-admin {
+	@include vifee-tokens;
+	@include vifee-tokens-panel;
+
+	min-height: 0;
+	background: var(--vifee-surface-body);
+	color: var(--vifee-ink-900);
+	font-size: var(--vifee-font-13);
+}
+
+/* ==========================================================================
+   Admin Header
+   The brand masthead moved into the app shell (2026-08-26 header rebuild);
+   the board keeps only its count pill (rendered inline without a shell or
+   projected into the shell's slot).
+   ========================================================================== */
+.vifee-admin__total {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	background: transparent;
+	color: var(--vifee-ink-600);
+	border: 0;
+	border-radius: 9999px;
+	font-size: var(--vifee-font-12);
+	font-weight: 400;
+}
+
+/* ==========================================================================
+   Overview Metrics (Minimalist Stat Cards)
+   ========================================================================== */
+.vifee-admin__overview {
+	padding: 20px 24px 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 28px;
+
+	div {
+		position: relative;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: inherit;
+		background: transparent;
+		text-align: left;
+		box-shadow: var(--vifee-shadow-card);
+	}
+
+	span {
+		font-size: var(--vifee-font-13);
+		font-weight: 500;
+		color: var(--vifee-ink-600);
+		letter-spacing: 0.01em;
+	}
+
+	strong {
+		font-size: var(--vifee-font-13);
+		font-weight: 600;
+		color: var(--vifee-ink-900);
+		line-height: 1.1;
+	}
+}
+
+/* ==========================================================================
+   Workspace & Toolbar
+   ========================================================================== */
+.vifee-admin__workspace {
+	margin: 20px 24px 28px;
+	padding: 20px;
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-xl);
+}
+
+.vifee-admin__toolbar {
+	margin-bottom: 20px;
+	padding: 0 0 20px;
+	border-bottom: 1px solid var(--vifee-line-medium);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+
+	label {
+		display: grid;
+		gap: 4px;
+		color: var(--vifee-ink-600);
+		font-size: var(--vifee-font-12);
+		font-weight: 400;
+	}
+
+	input[type="search"],
+	input[type="text"],
+	input[type="date"],
+	select {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: none; // overrides wp-admin core's `select { max-width: 25rem; }`, which otherwise caps these below their grid column's width.
+		height: 44px;
+		min-height: 44px;
+		margin: 0;
+		padding: 8px 12px;
+		color: var(--vifee-ink-800);
+		background: #ffffff;
+		border: 1px solid var(--vifee-line-medium);
+		border-radius: var(--vifee-radius-md);
+		font-size: var(--vifee-font-13);
+		font-weight: 500;
+		line-height: normal;
+		transition: all 120ms ease;
+	}
+
+	input[type="search"] {
+		-webkit-appearance: none;
+		appearance: none;
+	}
+
+	/* Native checkboxes/radios (owner request) keep the WP/browser focus
+	   affordance — the panel-wide amber focus glow is for text inputs. */
+	input:focus:not([type="checkbox"]):not([type="radio"]),
+	select:focus {
+		background: #ffffff;
+		border-color: var(--vifee-color-focus);
+		box-shadow: 0 0 0 4px var(--vifee-accent-glow);
+		outline: 0;
+	}
+
+	.button {
+		min-height: 44px;
+		border: 1px solid var(--vifee-line-medium);
+		padding: 0 16px;
+		border-radius: 6px;
+		font-weight: 500;
+		font-size: var(--vifee-font-13);
+		cursor: pointer;
+	}
+}
+
+.vifee-admin__search {
+	flex: 0 1 360px;
+	min-width: 180px;
+	order: 1;
+	margin-left: auto;
+}
+
+.vifee-admin__board-extension {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.vifee-admin__filters {
+	flex-basis: 100%;
+	order: 4;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	align-items: end;
+	gap: 16px;
+	padding: 16px 0 0;
+	border-top: 1px solid var(--vifee-line-medium);
+	margin-top: 6px;
+
+	&[hidden] { display: none; }
+}
+
+.vifee-admin__toolbar .vifee-admin__filter-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	order: 2;
+}
+
+.vifee-admin__filter-count {
+	min-width: 18px;
+	line-height: 18px;
+	border-radius: 50%;
+	background: var(--vifee-surface-100);
+	text-align: center;
+	font-size: var(--vifee-font-12);
+}
+
+/* ==========================================================================
+   View Switcher (Kanban vs Table)
+   ========================================================================== */
+.vifee-admin__view-switch {
+	display: inline-flex;
+	gap: 2px;
+	order: 3;
+	margin: 0;
+	align-items: center;
+	height: 44px;
+	padding: 2px;
+	box-sizing: border-box;
+	background: var(--vifee-surface-100);
+	border-radius: var(--vifee-radius-md);
+}
+
+.vifee-admin__view-switch button {
+	min-height: 40px;
+	padding: 4px 16px;
+	color: var(--vifee-ink-600);
+	background: transparent;
+	border: 0;
+	border-radius: var(--vifee-radius-sm);
+	cursor: pointer;
+	font-weight: 500;
+	font-size: var(--vifee-font-13);
+	transition: all 120ms ease;
+}
+
+.vifee-admin__view-switch button:hover {
+	color: var(--vifee-ink-900);
+}
+
+.vifee-admin__view-switch button[aria-pressed="true"] {
+	background: #ffffff;
+	color: var(--vifee-ink-900);
+	box-shadow: none;
+}
+
+/* ==========================================================================
+   Kanban cap banner ("Showing X of Y items")
+   ========================================================================== */
+.vifee-admin__cap-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 16px;
+	padding: 10px 16px;
+	background: #fffbeb;
+	border: 1px solid #fde68a;
+	border-radius: var(--vifee-radius-md);
+	font-size: var(--vifee-font-13);
+}
+
+.vifee-admin__cap-banner button {
+	flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Table List View
+   ========================================================================== */
+.vifee-admin__table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-xl);
+	background: #ffffff;
+	box-shadow: var(--vifee-shadow-card);
+}
+
+/* table.widefat (WP core) is element+class, one level more specific than a
+   bare class — table.vifee-admin__table matches that so this actually wins. */
+table.vifee-admin__table {
+	width: 100%;
+	border: 0;
+	border-collapse: collapse;
+	box-shadow: none;
+}
+
+.vifee-admin__table thead th {
+	padding: 12px 16px;
+	background: #ffffff;
+	border-bottom: 1px solid var(--vifee-line-medium);
+	color: var(--vifee-ink-900);
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+	text-align: left;
+}
+
+.vifee-admin__table tbody tr {
+	border-bottom: 1px solid var(--vifee-line-subtle);
+	transition: background 100ms ease;
+}
+
+.vifee-admin__table tbody tr:hover {
+	background: var(--vifee-surface-50);
+}
+
+.vifee-admin__table tbody tr:last-child {
+	border-bottom: 0;
+}
+
+.vifee-admin__table td {
+	padding: 12px 16px;
+	vertical-align: middle;
+	font-size: var(--vifee-font-14);
+}
+
+.vifee-admin__table td:first-child {
+	min-width: 300px;
+}
+
+.vifee-admin__row-button {
+	all: unset;
+	display: block;
+	max-width: 600px;
+	margin-bottom: 3px;
+	font-weight: 500;
+	color: var(--vifee-ink-900);
+	cursor: pointer;
+	line-height: 1.4;
+	transition: color 120ms ease;
+}
+
+.vifee-admin__row-button:hover {
+	text-decoration: underline;
+}
+
+.vifee-admin__table td:first-child a {
+	display: inline-block;
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-12);
+	text-decoration: none;
+	border-radius: var(--vifee-radius-sm);
+	padding: 0;
+	background: transparent;
+	transition: all 120ms ease;
+}
+
+.vifee-admin__table td:first-child a:hover {
+	color: var(--vifee-ink-900);
+	background: var(--vifee-line-medium);
+}
+
+/* ==========================================================================
+   Badges (Minimalist Status & Priority)
+   ========================================================================== */
+.vifee-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 9999px;
+	font-size: var(--vifee-font-12);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+}
+
+.vifee-badge--status {
+	background: var(--vifee-chip-bg, var(--vifee-surface-100, #f5f5f5));
+	color: var(--vifee-chip-text, inherit);
+}
+
+.vifee-badge--priority-urgent {
+	background: var(--vifee-priority-urgent-bg);
+	color: var(--vifee-priority-urgent-text);
+}
+
+.vifee-badge--priority-high {
+	background: var(--vifee-priority-high-bg);
+	color: var(--vifee-priority-high-text);
+}
+
+.vifee-badge--priority-normal {
+	background: var(--vifee-priority-normal-bg);
+	color: var(--vifee-priority-normal-text);
+}
+
+.vifee-badge--priority-low {
+	background: var(--vifee-priority-low-bg);
+	color: var(--vifee-priority-low-text);
+}
+
+.vifee-badge--issue-bug {
+	background: var(--vifee-issue-type-bug-bg);
+	color: var(--vifee-issue-type-bug-text);
+}
+
+.vifee-badge--issue-task {
+	background: var(--vifee-issue-type-task-bg);
+	color: var(--vifee-issue-type-task-text);
+}
+
+.vifee-badge--issue-question {
+	background: var(--vifee-issue-type-question-bg);
+	color: var(--vifee-issue-type-question-text);
+}
+
+.vifee-badge--issue-idea {
+	background: var(--vifee-issue-type-idea-bg);
+	color: var(--vifee-issue-type-idea-text);
+}
+
+/* ==========================================================================
+   States: Loading, Focus
+   ========================================================================== */
+/* Skeleton placeholder wrapper: keeps the live-region announcement
+   (screen-reader text) plus a framed area for the shimmering lines. */
+.vifee-admin__loading-state {
+	padding: 24px;
+	background: #ffffff;
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: var(--vifee-radius-xl);
+	box-shadow: var(--vifee-shadow-card);
+}
+
+/* ==========================================================================
+   Pager
+   ========================================================================== */
+.vifee-admin__pager {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	margin-top: 16px;
+}
+
+.vifee-admin__pager span {
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+}
+
+.vifee-admin__pager button {
+	min-height: 44px;
+	padding: 4px 16px;
+	color: var(--vifee-ink-800);
+	background: #ffffff;
+	border: 1px solid var(--vifee-ink-900);
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+	transition: all 120ms ease;
+}
+
+.vifee-admin__pager button:hover:not(:disabled) {
+	background: var(--vifee-surface-100);
+	color: var(--vifee-ink-900);
+}
+
+.vifee-admin__pager button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* WordPress core's own .wp-core-ui .button rule sets border-radius: 2px at
+   the same specificity as a bare .button selector, so it wins any tie that
+   isn't scoped more tightly than this — every panel button needs the radius
+   set here, not just the ones with their own colour override below. */
+.vifee-admin .button {
+	border-radius: 6px;
+}
+
+/* WordPress core's default secondary .button carries a blue border/text that
+   no longer matches the neutral palette used everywhere else in this admin. */
+.vifee-admin .button:not(.button-primary):not(.button-link-delete) {
+	background: #ffffff;
+	border-color: var(--vifee-ink-900);
+	color: var(--vifee-ink-800);
+	box-shadow: none;
+}
+
+.vifee-admin .button:not(.button-primary):not(.button-link-delete):hover {
+	background: var(--vifee-surface-100);
+	border-color: var(--vifee-ink-900);
+	color: var(--vifee-ink-900);
+}
+
+/* Primary actions read as black, keeping the accent colour for smaller,
+   secondary indicators (active tabs, toggles, focus rings) instead. */
+.vifee-admin .button-primary {
+	background: var(--vifee-primary, var(--vifee-ink-900));
+	border-color: transparent;
+	color: var(--vifee-on-primary, #fff);
+	text-shadow: none;
+	box-shadow: none;
+}
+
+.vifee-admin .button-primary:hover,
+.vifee-admin .button-primary:focus {
+	background: var(--vifee-primary-hover, var(--vifee-ink-800));
+	border-color: transparent;
+	color: var(--vifee-on-primary, #fff);
+}
+
+.vifee-admin button:focus-visible,
+.vifee-admin input:focus-visible,
+.vifee-admin select:focus-visible,
+.vifee-admin a:focus-visible {
+	outline: 2px solid var(--vifee-color-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* ==========================================================================
+   Rendered Markdown Content
+   ========================================================================== */
+.vifee-md {
+	line-height: 1.5;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.vifee-md p {
+	margin: 0 0 6px;
+}
+
+.vifee-md p:last-child {
+	margin-bottom: 0;
+}
+
+.vifee-md ul,
+.vifee-md ol {
+	margin: 4px 0;
+	padding-left: 18px;
+}
+
+.vifee-md li {
+	margin: 2px 0;
+}
+
+.vifee-md code {
+	padding: 1px 4px;
+	border-radius: var(--vifee-radius-sm);
+	background: var(--vifee-surface-100);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: var(--vifee-font-11);
+}
+
+.vifee-md pre {
+	margin: 6px 0;
+	padding: 8px 10px;
+	overflow-x: auto;
+	border-radius: var(--vifee-radius-sm);
+	background: var(--vifee-surface-100);
+}
+
+.vifee-md pre code {
+	padding: 0;
+	background: none;
+	font-size: var(--vifee-font-11);
+}
+
+.vifee-md a {
+	color: var(--vifee-accent-hover);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
+@media (max-width: 1100px) {
+	.vifee-admin__filters {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 784px) {
+	.vifee-admin-wrap {
+		margin-left: -12px;
+	}
+	.vifee-admin {
+		min-height: 0;
+	}
+	.vifee-admin__workspace {
+		margin: 16px 12px 20px;
+		padding: 12px;
+	}
+	.vifee-admin__overview {
+		padding: 16px 20px 0;
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (max-width: 520px) {
+	.vifee-admin__search {
+		flex-basis: 100%;
+	}
+	.vifee-admin__filters { grid-template-columns: 1fr; }
+}

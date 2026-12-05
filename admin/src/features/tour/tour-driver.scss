@@ -1,0 +1,89 @@
+// Brand skin for driver.js's popover. Scoped under .vifee-tour-popover
+// (set via the `popoverClass` driver.js config option) so it never leaks
+// onto some other future use of the library.
+//
+// driver.js appends the popover straight to <body>, a sibling of
+// .vifee-shell rather than a descendant — so it falls OUTSIDE the shell's
+// own token scope (@include vifee-tokens/-panel only apply within
+// .vifee-shell) and none of --vifee-* is inherited there. Every var() below
+// therefore carries an explicit fallback (the shell's actual panel-token
+// values) so this still renders correctly at body scope; if a future
+// version of this file ever moves inside .vifee-shell, the real tokens
+// take over automatically.
+.vifee-tour-popover.driver-popover {
+	max-width: 320px;
+	padding: 18px 20px;
+	color: var(--vifee-ink-900, #202020);
+	background: var(--vifee-surface-0, #fff);
+	border: 1px solid var(--vifee-accent-border, #e3e4e6);
+	border-radius: var(--vifee-radius-xl, 12px);
+	box-shadow: 0 12px 32px var(--vifee-accent-glow, rgba(32, 32, 32, 0.08)), 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.vifee-tour-popover .driver-popover-title {
+	font-size: var(--vifee-font-16, 16px);
+	font-weight: 700;
+}
+
+.vifee-tour-popover .driver-popover-description {
+	margin-top: 6px;
+	color: var(--vifee-ink-600, #686b70);
+	font-size: var(--vifee-font-13, 13px);
+	line-height: 1.5;
+}
+
+.vifee-tour-popover .driver-popover-close-btn {
+	color: var(--vifee-ink-400, #a3a3a3);
+	font-size: 20px;
+}
+
+.vifee-tour-popover .driver-popover-close-btn:hover,
+.vifee-tour-popover .driver-popover-close-btn:focus {
+	color: var(--vifee-ink-800, #303238);
+}
+
+.vifee-tour-popover .driver-popover-footer {
+	margin-top: 16px;
+}
+
+.vifee-tour-popover .driver-popover-progress-text {
+	color: var(--vifee-ink-600, #686b70);
+	font-size: var(--vifee-font-12, 12px);
+	font-weight: 500;
+}
+
+.vifee-tour-popover .driver-popover-footer-btn {
+	border-radius: var(--vifee-radius-round, 9999px);
+	padding: 6px 16px;
+	font-size: var(--vifee-font-12, 12px);
+	font-weight: 600;
+	line-height: 1.4;
+	transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.vifee-tour-popover .driver-popover-prev-btn {
+	color: var(--vifee-ink-700, #404040);
+	background: transparent;
+	border: 1px solid var(--vifee-line-strong, #c7c9cc);
+}
+
+.vifee-tour-popover .driver-popover-prev-btn:hover,
+.vifee-tour-popover .driver-popover-prev-btn:focus {
+	background: var(--vifee-accent-tint, #f1f2f3);
+}
+
+.vifee-tour-popover .driver-popover-next-btn {
+	color: var(--vifee-on-brand, #fff);
+	background: var(--vifee-accent, #ff8800);
+	border: 1px solid transparent;
+}
+
+.vifee-tour-popover .driver-popover-next-btn:hover,
+.vifee-tour-popover .driver-popover-next-btn:focus {
+	background: var(--vifee-accent-hover, #e67a00);
+}
+
+// No arrow override: driver.js draws it as a border-triangle (three sides
+// transparent, one colored #fff by default) — overriding border-color here
+// once painted all four sides solid, turning the triangle into a square.
+// The popover's own background is already white, so the default matches.

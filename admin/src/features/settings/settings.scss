@@ -1,0 +1,203 @@
+// Settings screen. Consumes the token mixins re-declared by the
+// shell scope (see shell.scss); one declaration per line stays the contrast
+// test's contract — this file only consumes tokens.
+
+.vifee-settings__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--vifee-line-medium);
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0;
+    font-size: var(--vifee-font-16);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: var(--vifee-ink-600);
+  }
+}
+
+.vifee-settings__panel {
+  padding-top: 24px;
+}
+
+.vifee-settings .vifee-settings__loading {
+  max-width: 640px;
+}
+
+.vifee-settings__section {
+  display: grid;
+  max-width: 640px;
+  padding-top: 0;
+  gap: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: var(--vifee-font-14);
+    font-weight: 600;
+  }
+}
+
+.vifee-settings__hint {
+  margin: 0;
+  color: var(--vifee-ink-600);
+}
+
+.vifee-settings__modes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 14px;
+
+  legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--vifee-ink-800);
+    font-weight: 600;
+  }
+}
+
+.vifee-settings__field-error {
+  margin: 0;
+  color: var(--vifee-danger);
+  font-weight: 500;
+}
+
+.vifee-settings__field {
+  display: grid;
+  gap: 6px;
+
+  > span:first-child {
+    color: var(--vifee-ink-800);
+    font-weight: 600;
+  }
+
+  textarea.vifee-input {
+    width: 100%;
+    height: auto;
+    min-height: 96px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-weight: 400;
+    line-height: 1.5;
+    resize: vertical;
+  }
+}
+
+.vifee-settings .vifee-settings__about {
+  display: flex;
+  align-items: center;
+  max-width: 360px;
+  gap: 12px;
+  padding: 16px;
+  background: var(--vifee-surface-50);
+  border: 0;
+  border-radius: 8px;
+
+  img {
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+
+  strong {
+    display: block;
+  }
+
+  span {
+    color: var(--vifee-ink-600);
+    font-size: var(--vifee-font-11);
+  }
+}
+
+.vifee-settings__export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  gap: 12px;
+  background: var(--vifee-surface-50);
+  border-radius: 8px;
+  flex-wrap: wrap;
+
+  p {
+    margin: 0;
+    color: var(--vifee-ink-600);
+  }
+}
+
+.vifee-settings .vifee-tabs { flex-wrap: wrap; }
+.vifee-settings .vifee-tabs__tab--active { font-weight: 500; }
+.vifee-settings .vifee-settings__loading { padding: 0; border: 0; }
+
+@media (max-width: 520px) {
+  .vifee-settings__bar > .vifee-btn { width: 100%; }
+  .vifee-settings .vifee-tabs__tab { padding-inline: 10px; }
+}
+
+.vifee-settings .vifee-radio,
+.vifee-settings .vifee-check { align-items: flex-start; gap: 8px; }
+.vifee-settings .vifee-radio__text,
+.vifee-settings .vifee-check__text { flex-direction: column; line-height: 1.5; }
+
+.vifee-access {
+  max-width: 760px;
+}
+
+.vifee-access__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.vifee-access__via {
+  display: block;
+}
+
+.vifee-access__levels {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.vifee-access__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .vifee-input:first-child {
+    flex: 1 1 240px;
+  }
+}
+
+.vifee-access__found {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    gap: 10px;
+    background: var(--vifee-surface-50);
+    border-radius: 8px;
+  }
+}

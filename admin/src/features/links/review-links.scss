@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Review Links Manager — Minimalist
+   ========================================================================== */
+
+.vifee-links__form {
+	margin-bottom: 24px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var(--vifee-line-medium);
+}
+
+.vifee-links__form h1 {
+	margin: 0 0 4px;
+	font-size: var(--vifee-font-16);
+	font-weight: 600;
+	color: var(--vifee-ink-900);
+}
+
+.vifee-links__intro {
+	margin: 0 0 24px;
+	max-width: 720px;
+	color: var(--vifee-ink-600);
+}
+
+.vifee-links__form form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* Field grid: recipient / expiration / widget mode (mockup section 3). */
+.vifee-links__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+	gap: 10px 14px;
+}
+
+/* Field-label typography applies to grid fields and the conditional page
+   path only — Checkbox/Radio labels keep their inline ui-kit look. */
+.vifee-links__grid > label,
+.vifee-links__page-path {
+	display: grid;
+	gap: 6px;
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-13);
+	font-weight: 400;
+}
+
+.vifee-links__page-input {
+	display: flex;
+	gap: 8px;
+
+	.vifee-input { flex: 1; }
+}
+
+/* Permissions row: checkboxes + scope radios + submit in one wrapping line. */
+.vifee-links__options {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.vifee-links__scope {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.vifee-links .vifee-links__submit {
+	margin-left: auto;
+}
+
+/* Uniform control height across inputs and select (fix select clipping). */
+.vifee-links__form .vifee-input,
+.vifee-links__form .vifee-select {
+	box-sizing: border-box;
+	height: 44px;
+	min-height: 44px;
+}
+
+.vifee-links__created {
+	margin-top: 16px;
+	padding: 12px 16px;
+	background: var(--vifee-accent-tint);
+	border: 1px solid var(--vifee-accent-border);
+	border-radius: 8px;
+}
+
+.vifee-links__created strong {
+	display: block;
+	font-size: var(--vifee-font-12);
+	font-weight: 600;
+	color: var(--vifee-status-progress-text);
+}
+
+.vifee-links__created p {
+	margin: 2px 0 12px;
+	color: var(--vifee-ink-600);
+	font-size: var(--vifee-font-12);
+}
+
+.vifee-links__created div {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	gap: 8px;
+}
+
+.vifee-links__created input {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: var(--vifee-font-12);
+	background: var(--vifee-surface-0);
+	border: 1px solid var(--vifee-line-medium);
+	border-radius: 8px;
+	padding: 8px 12px;
+}
+
+.vifee-link-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 2px 8px;
+	border-radius: 9999px;
+	font-size: var(--vifee-font-12);
+	font-weight: 500;
+}
+
+.vifee-link-state--active {
+	color: var(--vifee-status-resolved-text);
+	background: var(--vifee-status-resolved-bg);
+}
+
+.vifee-link-state--expired {
+	color: var(--vifee-status-progress-text);
+	background: var(--vifee-accent-tint);
+}
+
+.vifee-link-state--revoked {
+	color: var(--vifee-ink-600);
+	background: var(--vifee-surface-100);
+}
+
+.vifee-link-badges {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+
+.vifee-link-badge {
+	display: inline-flex;
+	align-items: center;
+	min-height: 22px;
+	padding: 2px 8px;
+	border-radius: 9999px;
+	font-size: var(--vifee-font-11);
+	font-weight: 600;
+	background: var(--vifee-surface-100);
+	color: var(--vifee-ink-600);
+}
+
+.vifee-links .vifee-admin__table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+.vifee-links .vifee-admin__table { min-width: 760px; }
+.vifee-links .vifee-admin__table td { font-size: var(--vifee-font-13); }
+.vifee-links .vifee-admin__table td:first-child { min-width: 140px; }
+.vifee-links .vifee-btn--danger { border-color: transparent; }
+.vifee-links .vifee-btn--danger:hover:not(:disabled) {
+  color: var(--vifee-danger);
+  background: var(--vifee-priority-urgent-bg);
+}
+
+@media (max-width: 1000px) {
+  .vifee-links__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+	.vifee-links .vifee-links__submit { margin-left: 0; width: 100%; }
+	.vifee-links__scope { flex-wrap: wrap; }
+	.vifee-links__grid {
+		grid-template-columns: 1fr;
+	}
+	.vifee-links__created div {
+		grid-template-columns: 1fr;
+	}
+}
+
+.vifee-links__more {
+	margin: 12px 0 0;
+	text-align: center;
+}
