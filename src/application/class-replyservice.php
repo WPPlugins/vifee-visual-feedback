@@ -18,7 +18,7 @@ use Vifee\Domain\SecretService;
 use Vifee\Domain\StorageCleanupQueue;
 use Vifee\Domain\Uuid;
 use Vifee\Domain\Repository\ActivityWriter;
-use Vifee\Domain\Repository\FeedbackRepository;
+use Vifee\Domain\Repository\MutableFeedbackRepository;
 use Vifee\Domain\Repository\ReplyRepository;
 use Vifee\Domain\Repository\TransactionManager;
 use Vifee\Domain\Repository\AttachmentRepository;
@@ -28,7 +28,7 @@ final class ReplyService {
 
 	public function __construct(
 		private readonly ReplyRepository $replies,
-		private readonly FeedbackRepository $feedback,
+		private readonly MutableFeedbackRepository $feedback,
 		private readonly TransactionManager $transactions,
 		private readonly SecretService $secrets,
 		private readonly ?AttachmentRepository $attachments = null,
@@ -69,6 +69,11 @@ final class ReplyService {
 		return $this->create_idempotently(
 			$this->transactions,
 			function () use ( $actor, $feedback_uuid, $draft, $hash ): array {
+				// Locked before any plain read: the count below must see replies
+				// committed while this request waited, not an older snapshot. The
+				// row stays locked until commit, so two replies racing past the
+				// count cannot both take the last free place.
+				$locked   = null !== $this->feedback->lock_status_for_update( $feedback_uuid );
 				$existing = $this->replies->find_by_idempotency( $actor, $hash );
 				if ( null !== $existing ) {
 					// The key belongs to one reply in one thread; reusing it
@@ -77,6 +82,9 @@ final class ReplyService {
 						throw new ConflictException( __( 'This idempotency key was already used for another thread.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 					}
 					return array( $existing, false );
+				}
+				if ( ! $locked ) {
+					throw new NotFoundException( __( 'Feedback does not exist.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 				}
 				if ( self::MAX_REPLIES <= ( $this->replies->count_for_many_feedback( array( $feedback_uuid ) )[ $feedback_uuid->value() ] ?? 0 ) ) {
 					throw new RateLimitException( __( 'This thread has reached its reply limit.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
@@ -109,7 +117,10 @@ final class ReplyService {
 		if ( $content === $reply->content() ) {
 			return array( $reply, $reply );
 		}
-		return array( $reply, $this->replies->update_content( $reply_uuid, $content ) );
+		$updated = $this->replies->update_content( $reply_uuid, $content );
+		// Who changed it and when; the text before is not kept.
+		$this->activity?->record( $feedback_uuid, $actor, 'reply_edited', array( 'replyUuid' => $reply_uuid->value() ) );
+		return array( $reply, $updated );
 	}
 
 	/** The author or a manager removes a reply for good, with its files; history keeps who did it, not the text. */

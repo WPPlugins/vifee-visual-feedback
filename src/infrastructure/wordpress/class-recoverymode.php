@@ -27,7 +27,9 @@ final class RecoveryMode {
 	/** Hooked to `init`: e-mails the saved owners when recovery starts, forgets it when it ends. */
 	public static function notify_owners(): void {
 		if ( ! self::on() ) {
-			if ( false !== get_option( self::NOTIFIED_OPTION ) ) {
+			// The flag is a missing option nearly always, which costs a query to
+			// find out: forgetting it can wait for the next wp-admin request.
+			if ( is_admin() && false !== get_option( self::NOTIFIED_OPTION ) ) {
 				delete_option( self::NOTIFIED_OPTION );
 			}
 			return;
@@ -37,7 +39,7 @@ final class RecoveryMode {
 			return;
 		}
 		$site = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
-		foreach ( AccessSettings::administrator_access()->owners() as $owner_id ) {
+		foreach ( AccessSettings::administrator_access()->saved_owners() as $owner_id ) {
 			$owner = get_userdata( $owner_id );
 			if ( ! $owner instanceof \WP_User || ! is_email( $owner->user_email ) ) {
 				continue;
@@ -56,7 +58,6 @@ final class RecoveryMode {
 		}
 	}
 
-	/** Hooked to `admin_notices`. */
 	public static function render_notice(): void {
 		if ( ! self::on() || ! current_user_can( Capabilities::ADMINISTER ) ) {
 			return;

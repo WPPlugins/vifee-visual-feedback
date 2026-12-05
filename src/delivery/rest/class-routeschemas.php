@@ -16,11 +16,7 @@ use Vifee\Infrastructure\Local\FixedWorkflowRepository;
 final class RouteSchemas {
 	private readonly WorkflowRepository $workflow;
 
-	/**
-	 * The workflow is injected so a paid add-on that adds custom statuses
-	 * widens REST validation automatically. It defaults to the fixed free
-	 * workflow because several controllers still build their own schemas.
-	 */
+	/** The workflow is injected so a paid add-on that adds custom statuses widens REST validation automatically. */
 	public function __construct( ?WorkflowRepository $workflow = null ) {
 		$this->workflow = $workflow ?? new FixedWorkflowRepository();
 	}
@@ -128,7 +124,7 @@ final class RouteSchemas {
 					'enum' => array_merge( array( '' ), $this->workflow->issue_type_keys() ),
 				),
 				// Manager-only triage fields; the capability gate and the
-				// clear sentinels (0 / '') live in FeedbackController::update().
+				// clear sentinels (0 / '') live in FeedbackAssignmentInput.
 				'assignee'  => array(
 					'type'    => 'integer',
 					'minimum' => 0,

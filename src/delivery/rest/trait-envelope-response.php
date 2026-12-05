@@ -21,15 +21,9 @@ use Vifee\Application\RateLimitException;
 use Vifee\Application\UnsupportedEnvironmentException;
 
 /**
- * Every controller in this namespace returns the same envelope shape AND the
- * same exception-to-status mapping.
- *
- * The mapping used to be copied into each controller, carrying only the
- * exceptions that controller happened to throw at the time. That silently
- * turned any newly reachable exception into a generic 500: adding a rate limit
- * to replies, for example, would have answered 500 instead of 429 because
- * ReplyController's private copy had no RateLimitException arm. One table that
- * covers every application exception removes that whole class of regression.
+ * Every controller in this namespace returns the same envelope shape and the
+ * same exception-to-status mapping, so a newly reachable application exception
+ * cannot fall through to a generic 500 in one controller only.
  */
 trait EnvelopeResponse {
 	/** @param array<string, mixed> $meta */

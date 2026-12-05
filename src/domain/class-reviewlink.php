@@ -50,8 +50,9 @@ final class ReviewLink {
 
 	public function allows_view(): bool {
 		return $this->can_view; }
+	/** A "View" link never comments, whatever its saved comment flag says. */
 	public function allows_comment(): bool {
-		return $this->can_comment; }
+		return $this->can_comment && 'view' !== $this->mode(); }
 
 	public function mode(): string {
 		return self::normalise_widget_mode( $this->widget_mode ); }

@@ -31,6 +31,10 @@ final class NotificationSettings {
 	public const MODE_SMART     = 'smart';
 	public const MODE_OFF       = 'off';
 
+	public const OPTION_MODE       = 'vifee_notification_mode';
+	public const OPTION_RECIPIENTS = 'vifee_notification_recipients';
+	public const OPTION_GUEST      = 'vifee_notification_guest_replies';
+
 	/** @param list<string> $manager_recipients */
 	public function __construct(
 		private readonly string $mode = self::MODE_IMMEDIATE,
@@ -38,24 +42,6 @@ final class NotificationSettings {
 		private readonly bool $guest_reply_notifications = false
 	) {}
 
-	/**
-	 * The settings WRITE whitelist, shared by every surface that saves the
-	 * mode option (settings form and register_setting). Junk falls back to
-	 * immediate: saving must never silently switch an existing install off,
-	 * so the back-compat default is kept instead. This deliberately differs
-	 * from mode(), where a typo found in STORED data fails closed to off —
-	 * one layer guards the writer, the other the reader.
-	 *
-	 * Callers hand free-text input through sanitize_text_field first; this
-	 * method itself only decides membership.
-	 *
-	 * @param mixed $value Raw saved value.
-	 */
-	public static function sanitize_mode( mixed $value ): string {
-		return in_array( $value, array( self::MODE_IMMEDIATE, self::MODE_DAILY, self::MODE_SMART, self::MODE_OFF ), true )
-			? $value
-			: self::MODE_IMMEDIATE;
-	}
 
 	public function mode(): string {
 		// Fail CLOSED to OFF: a typo in the stored option must not silently

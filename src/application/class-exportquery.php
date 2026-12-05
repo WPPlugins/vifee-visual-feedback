@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Vifee\Delivery\Rest\RouteSchemas;
+use Vifee\Domain\WorkflowKeys;
 
 final class ExportQuery {
 	/**
@@ -35,11 +35,11 @@ final class ExportQuery {
 	 * @param array<string, mixed> $params  Flat request params: status/priority/issueType as lists, from/to as Y-m-d strings.
 	 * @param DateTimeZone         $site_tz Timezone the manager picked dates in.
 	 */
-	public static function from_request( array $params, RouteSchemas $schemas, DateTimeZone $site_tz ): self {
+	public static function from_request( array $params, WorkflowKeys $workflow, DateTimeZone $site_tz ): self {
 		return new self(
-			self::allowlist( $params['status'] ?? null, $schemas->status_keys() ),
-			self::allowlist( $params['priority'] ?? null, $schemas->priority_keys() ),
-			self::allowlist( $params['issueType'] ?? null, $schemas->issue_type_keys() ),
+			self::allowlist( $params['status'] ?? null, $workflow->statuses() ),
+			self::allowlist( $params['priority'] ?? null, $workflow->priorities() ),
+			self::allowlist( $params['issueType'] ?? null, $workflow->issue_types() ),
 			self::date( self::string_param( $params, 'from' ), false, $site_tz ),
 			self::date( self::string_param( $params, 'to' ), true, $site_tz )
 		);
@@ -78,12 +78,12 @@ final class ExportQuery {
 	}
 
 	private static function date( string $value, bool $end_of_day, DateTimeZone $site_tz ): string {
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $day ) || ! checkdate( (int) $day[2], (int) $day[3], (int) $day[1] ) ) {
 			return '';
 		}
 		$boundary = DateTimeImmutable::createFromFormat(
 			'!Y-m-d H:i:s',
-			$value . ( $end_of_day ? '23:59:59' : '00:00:00' ),
+			$value . ( $end_of_day ? ' 23:59:59' : ' 00:00:00' ),
 			$site_tz
 		);
 		return false === $boundary

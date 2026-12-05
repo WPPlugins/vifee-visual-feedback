@@ -13,6 +13,7 @@ use Vifee\Domain\AttachmentSource;
 use Vifee\Domain\BinaryStorage;
 use Vifee\Domain\FeaturePolicy;
 use Vifee\Domain\RateLimiter;
+use Vifee\Domain\StorageCleanupQueue;
 use Vifee\Domain\Uuid;
 use Vifee\Domain\UuidGenerator;
 use Vifee\Domain\Repository\AttachmentRepository;
@@ -32,7 +33,8 @@ final class AttachmentService {
 		private readonly RateLimiter $rate_limiter,
 		private readonly FeaturePolicy $features,
 		private readonly AttachmentSources $sources,
-		private readonly int $storage_quota = self::DEFAULT_STORAGE_QUOTA
+		private readonly int $storage_quota = self::DEFAULT_STORAGE_QUOTA,
+		private readonly ?StorageCleanupQueue $cleanup = null
 	) {}
 
 	/**
@@ -63,11 +65,19 @@ final class AttachmentService {
 		$storage_key = $this->uuids->generate()->value();
 		$this->storage->put( $storage_key, $image->bytes() );
 		try {
-			return $this->attachments->create_temporary( $actor, $uuid, $storage_key, $filename, $image );
+			$attachment = $this->attachments->create_temporary( $actor, $uuid, $storage_key, $filename, $image );
 		} catch ( \Throwable $error ) {
 			$this->storage->delete( $storage_key );
 			throw $error;
 		}
+		// Checked again once the row is in: uploads that raced past the first
+		// check all see each other now, and the ones over the quota go.
+		if ( $this->storage_quota < $this->attachments->stored_bytes() ) {
+			$this->attachments->delete( $uuid );
+			$this->storage->delete( $storage_key );
+			throw new RateLimitException( __( 'Attachment storage is full. Ask the site team to remove old feedback.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
+		return $attachment;
 	}
 
 	public function delete_temporary( Actor $actor, Uuid $uuid ): void {
@@ -75,13 +85,13 @@ final class AttachmentService {
 		if ( ! $attachment->is_temporary() || ( ! $actor->is_manager() && $actor->identity() !== $attachment->owner_identity() ) ) {
 			throw new AccessDeniedException( __( 'Attachment cannot be deleted by this actor.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		// Row first: a failure between the two steps then leaves an orphaned
-		// FILE (harmless, swept by maintenance) instead of a dangling ROW
-		// pointing at a file that no longer exists.
+		// Row first: a failure between the two steps then leaves a queued FILE
+		// (retried by daily maintenance) instead of a dangling ROW pointing at
+		// a file that no longer exists.
 		$this->attachments->delete( $uuid );
-		try {
-			$this->storage->delete( $attachment->storage_key() );
-		} catch ( \Throwable ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- orphaned FILE only (row is gone); a stuck unlink must never fail the API call.
+		if ( null !== $this->cleanup ) {
+			$this->cleanup->enqueue( array( $attachment->storage_key() ) );
+			$this->cleanup->flush();
 		}
 	}
 
@@ -92,9 +102,8 @@ final class AttachmentService {
 		if ( $attachment->is_temporary() && ! $actor->is_manager() && $actor->identity() !== $attachment->owner_identity() ) {
 			throw new AccessDeniedException( __( 'Temporary attachment is private to its owner.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		// Attached files are readable by every authenticated session BY DESIGN
-		// (reviewers of this install share one feedback space — see readme,
-		// "Who can see feedback"); only the pre-claim window is owner-scoped.
+		// Attached files belong to their thread: AttachmentController checks a guest's
+		// view rights and page scope. Only the pre-claim window is owner-scoped here.
 		return array(
 			'attachment' => $attachment,
 			'bytes'      => $this->storage->read( $attachment->storage_key() ),

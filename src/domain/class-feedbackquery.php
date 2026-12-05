@@ -16,7 +16,8 @@ final class FeedbackQuery {
 		private readonly array $priorities = array(),
 		private readonly array $issue_types = array(),
 		private readonly string $sort = 'newest',
-		private readonly ?array $uuid_source = null
+		private readonly ?array $uuid_source = null,
+		private readonly ?string $excluded_status = null
 	) {
 		if ( ! in_array( $sort, array( 'newest', 'oldest', 'priority_high', 'priority_low' ), true ) ) {
 			throw new InvalidArgumentException( __( 'Invalid feedback query.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
@@ -36,4 +37,6 @@ final class FeedbackQuery {
 	/** @return array{op:string,table:string,column:string,where:array<string,scalar>}|null */
 	public function uuid_source(): ?array {
 		return $this->uuid_source; }
+	public function excluded_status(): ?string {
+		return $this->excluded_status; }
 }

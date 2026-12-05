@@ -42,7 +42,6 @@ final class PersistentKey {
 		return self::create( $option_name );
 	}
 
-	/** Create the key if it does not exist yet, without returning it. */
 	public static function ensure( string $option_name ): void {
 		if ( null === self::decode( get_option( $option_name, '' ) ) ) {
 			self::create( $option_name );

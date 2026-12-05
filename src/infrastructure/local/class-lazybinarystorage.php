@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Closure;
 use Vifee\Domain\BinaryStorage;
 
-/** Building PrivateBinaryStorage initialises WP_Filesystem, which the REST composition root used to pay for on every request. */
+/** Building PrivateBinaryStorage loads wp-admin's filesystem classes, which a request that touches no file should not pay for. */
 final class LazyBinaryStorage implements BinaryStorage {
 	private ?BinaryStorage $inner = null;
 

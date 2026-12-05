@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Vifee\Application\ReviewAccessService;
+use Vifee\Application\WidgetLanguage;
 use Vifee\Domain\ReviewLink;
 use Vifee\Domain\UtcTimestamp;
 
@@ -26,23 +27,12 @@ final class FrontendLoader {
 		if ( null === $runtime || ! is_readable( $asset ) ) {
 			return;
 		}
-		// The widget bundle forwards __()/sprintf() calls to the global `wp.i18n`
-		// (see src/adapters/wordpress/wp-i18n.ts in the vifee-visual-feedback-widget
-		// repository) instead of bundling its own copy of @wordpress/i18n, so that
-		// runtime needs to be on the page before the module executes.
-		wp_enqueue_script( 'wp-i18n' );
 		wp_enqueue_script_module(
 			'vifee-widget',
 			VIFEE_URL . 'build/widget/vifee-widget.js',
 			array(),
 			(string) filemtime( $asset )
 		);
-		// Best-effort: wp_set_script_translations() targets classic script handles;
-		// WordPress core's support for translating script *modules* is still
-		// evolving. Calling it is harmless when unsupported and picks up
-		// translations automatically once core adds module support.
-		wp_set_script_translations( 'vifee-widget', 'vifee-visual-feedback', VIFEE_PATH . 'languages' );
-
 		/**
 		 * Filters extra ES modules loaded alongside the widget.
 		 *
@@ -78,9 +68,12 @@ final class FrontendLoader {
 			return;
 		}
 		nocache_headers();
-		header( 'X-Frame-Options: SAMEORIGIN' );
-		header( "Content-Security-Policy: frame-ancestors 'self'" );
-		if ( isset( $runtime['activationToken'] ) ) {
+		// Added next to the site's own policy, never in its place.
+		if ( ! preg_grep( '/^X-Frame-Options:/i', headers_list() ) ) {
+			header( 'X-Frame-Options: SAMEORIGIN' );
+		}
+		header( "Content-Security-Policy: frame-ancestors 'self'", false );
+		if ( null !== $this->activation_token() ) {
 			header( 'Referrer-Policy: no-referrer' );
 		}
 	}
@@ -90,11 +83,14 @@ final class FrontendLoader {
 		if ( null === $runtime ) {
 			return;
 		}
-		$branding = Branding::current();
+		// The widget ships its own translations; a review link screen needs the language before any bootstrap.
+		$runtime['locale'] = WidgetLanguage::locale( \Closure::fromCallable( 'get_option' ), determine_locale() );
+		$branding          = Branding::current();
 		if ( ! $branding->is_default() ) {
 			$runtime['branding'] = array(
 				'name'   => $branding->name(),
-				'tokens' => $branding->tokens( 'vifee' ),
+				// The widget reads `tokens` unconditionally (cloud still sends colours); empty keeps its own.
+				'tokens' => new \stdClass(),
 			);
 		}
 		// The runtime payload embeds a CSRF token or activation token specific to
@@ -138,6 +134,14 @@ final class FrontendLoader {
 				// reach the page: no widget module, no runtime, nothing to hang a
 				// script tag on. View/comment links load normally.
 				$link = $this->review_access->link_for_session_actor( $actor );
+				// A token of another, still active link wins over the session: the
+				// visitor was sent a new link and must get its rights, not the old ones.
+				$token = $this->activation_token();
+				$other = null === $token ? null : $this->review_access->known_link_for_token( $token );
+				if ( null !== $other && ( null === $link || $other->uuid()->value() !== $link->uuid()->value() ) && $other->is_active( ( new WpClock() )->now() ) ) {
+					$this->runtime = self::activation_runtime( untrailingslashit( rest_url( 'vifee/v1' ) ), (string) $token, $other, ( new WpClock() )->now() );
+					return $this->runtime;
+				}
 				if ( null !== $link && 'clean' === $link->mode() ) {
 					return null;
 				}

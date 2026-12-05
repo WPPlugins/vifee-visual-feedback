@@ -13,11 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use RuntimeException;
+use Vifee\Infrastructure\Local\LazyBinaryStorage;
 use Vifee\Infrastructure\Local\LocalStorageCleanupQueue;
 use Vifee\Infrastructure\Local\LocalReviewerRepository;
 use Vifee\Infrastructure\Local\PrivateBinaryStorage;
-use Vifee\Infrastructure\Local\PrivateStoragePath;
 use Vifee\Infrastructure\Local\TableRegistry;
 use Vifee\Infrastructure\Local\WpdbTransactionManager;
 
@@ -52,6 +51,10 @@ final class PrivacyHandler {
 	 */
 	public function forget_wp_user( int $user_id ): void {
 		global $wpdb;
+		// On a network this runs inside every site of the user, with or without Vifee's tables.
+		if ( false === get_option( 'vifee_db_version' ) ) {
+			return;
+		}
 		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET display_name = %s, wp_user_id = NULL, email_hash = NULL, email_ciphertext = NULL, updated_at_utc = %s WHERE wp_user_id = %d', $tables['reviewers'], __( 'Removed reviewer', 'vifee-visual-feedback' ), gmdate( 'Y-m-d H:i:s' ), $user_id ) );
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET assignee_wp_user_id = NULL WHERE assignee_wp_user_id = %d', $tables['feedback'], $user_id ) );
@@ -324,7 +327,7 @@ final class PrivacyHandler {
 		// Binary files are deleted only after the transaction committed; any
 		// failure lands in the retry queue drained by daily maintenance.
 		if ( array() !== $storage_keys ) {
-			$queue = new LocalStorageCleanupQueue( $wpdb, new PrivateBinaryStorage( $this->filesystem(), PrivateStoragePath::resolve() ) );
+			$queue = new LocalStorageCleanupQueue( $wpdb, new LazyBinaryStorage( PrivateBinaryStorage::open( ... ) ) );
 			$queue->enqueue( $storage_keys );
 			$queue->flush();
 		}
@@ -360,15 +363,5 @@ final class PrivacyHandler {
 			? $wpdb->get_results( $wpdb->prepare( 'SELECT id, uuid, display_name, created_at_utc FROM %i WHERE email_hash = %s OR wp_user_id = %d', $tables['reviewers'], $email_hash, $user->ID ), ARRAY_A )
 			: $wpdb->get_results( $wpdb->prepare( 'SELECT id, uuid, display_name, created_at_utc FROM %i WHERE email_hash = %s', $tables['reviewers'], $email_hash ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
-	}
-
-	private function filesystem(): \WP_Filesystem_Base {
-		global $wp_filesystem;
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		WP_Filesystem();
-		if ( ! $wp_filesystem instanceof \WP_Filesystem_Base ) {
-			throw new RuntimeException( 'WordPress filesystem is unavailable.' );
-		}
-		return $wp_filesystem;
 	}
 }

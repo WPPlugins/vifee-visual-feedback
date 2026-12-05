@@ -22,9 +22,8 @@ use Vifee\Domain\WorkflowStatus;
 /**
  * Labels are translated here, in the infrastructure layer, so the domain value
  * objects stay free of WordPress. The keys must match the columns' stored
- * values and the `archived` status must be present: the widget sidebar and the
- * admin filters both offer it, and omitting it from the advertised list is what
- * previously left the bootstrap and the REST schema disagreeing.
+ * values and the `archived` status must be present: the admin filters offer it
+ * and the board's Archive action targets it.
  */
 final class FixedWorkflowRepository implements WorkflowRepository {
 	/** @var list<WorkflowStatus>|null */

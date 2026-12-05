@@ -110,15 +110,16 @@ final class FeedbackController {
 			$source = null === $link ? null : apply_filters( 'vifee_widget_feedback_source', null, $link );
 			$query  = new FeedbackQuery(
 				$scope ?? $requested_page,
-				array() === $statuses ? $widget_statuses : $statuses,
+				$statuses,
 				$this->enum_params( (array) $request->get_param( 'priority' ), $this->schemas->priority_keys() ),
 				$this->enum_params( (array) $request->get_param( 'issueType' ), $this->schemas->issue_type_keys() ),
 				in_array( $sort, array( 'newest', 'oldest' ), true ) ? (string) $sort : 'newest',
-				self::uuid_source( $source )
+				self::uuid_source( $source ),
+				// Not an IN over the workflow's keys: items in a status that left the workflow stay listed.
+				WorkflowRepository::ARCHIVED_STATUS
 			);
 			return $this->success( $this->presenter->present_many( $this->service->search( $query ), $actor ) );
 		} catch ( Throwable $error ) {
-			// A bad sort/filter is the caller's mistake, never a server error.
 			return $this->mapped_error( $error );
 		}
 	}
@@ -145,7 +146,7 @@ final class FeedbackController {
 		);
 	}
 
-	/** Keep only known enum values, mirroring AdminFeedbackController::allowlist(). */
+	/** Keep only known enum values. */
 	private function enum_params( array $values, array $allowed ): array {
 		return array_values( array_intersect( array_map( 'strval', $values ), $allowed ) );
 	}
@@ -156,13 +157,12 @@ final class FeedbackController {
 		if ( is_wp_error( $valid ) ) {
 			return $this->error( 'invalid_request', $valid->get_error_message(), 400 ); }
 		try {
-			$actor = $this->actors->resolve( $request, true );
-			// Guest write gate: a read-only link never reaches the service.
+			$actor        = $this->actors->resolve( $request, true );
 			$write_denial = $this->guests->write_denial( $actor );
 			if ( null !== $write_denial ) {
 				return $write_denial;
 			}
-			$draft = new FeedbackDraft( PageIdentity::from_url( $payload['page']['canonicalUrl'] ), CommentAnchor::from_array( $payload['anchor'] ), $payload['content'], $payload['priority'], $payload['issueType'] ?? '', array_map( array( Uuid::class, 'from_string' ), $payload['attachmentUuids'] ?? array() ), $payload['metadata'], $this->schemas->workflow_keys() );
+			$draft = new FeedbackDraft( PageIdentity::from_url( $payload['page']['canonicalUrl'] ), CommentAnchor::from_array( $payload['anchor'] ), $payload['content'], $payload['priority'], $payload['issueType'] ?? '', array_map( array( Uuid::class, 'from_string' ), $payload['attachmentUuids'] ?? array() ), is_array( $payload['metadata'] ) ? $payload['metadata'] : array(), $this->schemas->workflow_keys() );
 			// The page becomes the team's "Open pin on the page" link, so it
 			// must be a page of this site, never an arbitrary host.
 			if ( ! $this->on_site( $draft->page() ) ) {
@@ -210,20 +210,15 @@ final class FeedbackController {
 				return $write_denial;
 			}
 			$previous     = $this->service->snapshot_of( $uuid );
-			$scope_denial = $this->guests->scope_denial( $actor, $previous?->page()->key() ) ?? $this->guests->archived_denial( $actor, $previous );
+			$scope_denial = $this->guests->scope_denial( $actor, $previous?->page()->key() ) ?? $this->guests->item_denial( $actor, $previous );
 			if ( null !== $scope_denial ) {
 				return $scope_denial;
 			}
-			// Key presence, not value, expresses intent: only managers may touch
-			// the triage fields at all, so a reviewer's `{assignee: 0}` is a 403,
-			// not a silent no-op.
 			$body       = is_array( $payload ) ? $payload : array();
 			$assignment = FeedbackAssignmentInput::parse( $body, $actor->is_manager() );
 			$changes    = new FeedbackChanges( $body['content'] ?? null, $body['status'] ?? null, $body['priority'] ?? null, $body['issueType'] ?? null, $assignment->assignee, $assignment->due_date_utc, $assignment->clear_assignee, $assignment->clear_due_date, $this->schemas->workflow_keys() );
-			// Missing/garbage If-Match is a CLIENT mistake (428 Precondition
-			// Required), not a version conflict (409) — the old `(int) ''`
-			// coercion reported every headerless PATCH as "Feedback has
-			// changed", sending people debugging the wrong direction.
+			// Missing/garbage If-Match is a client mistake (428 Precondition
+			// Required), not a version conflict (409).
 			// nginx in front of Apache on some hosts (MyDevil) drops If-Match;
 			// the widget and the panel send the same version in X-Vifee-Version.
 			$if_match = trim( (string) $request->get_header( 'If-Match' ) );
@@ -260,7 +255,7 @@ final class FeedbackController {
 			}
 			$uuid         = Uuid::from_string( $request['uuid'] );
 			$current      = $this->service->snapshot_of( $uuid );
-			$scope_denial = $this->guests->scope_denial( $actor, $current?->page()->key() ) ?? $this->guests->archived_denial( $actor, $current );
+			$scope_denial = $this->guests->scope_denial( $actor, $current?->page()->key() ) ?? $this->guests->item_denial( $actor, $current );
 			if ( null !== $scope_denial ) {
 				return $scope_denial;
 			}

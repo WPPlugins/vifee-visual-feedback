@@ -24,7 +24,6 @@ use Vifee\Domain\Repository\TransactionManager;
 use Vifee\Domain\Repository\WorkflowRepository;
 use Vifee\Domain\Reviewer;
 use Vifee\Domain\Uuid;
-use Vifee\Domain\UuidGenerator;
 use Vifee\Domain\WorkflowKeys;
 use Vifee\Infrastructure\Local\LocalReviewerRepository;
 
@@ -45,25 +44,32 @@ final class GuestActions {
 		private readonly LocalReviewerRepository $reviewers,
 		private readonly AttachmentRepository $attachments,
 		private readonly BinaryStorage $storage,
-		private readonly UuidGenerator $uuids,
 		private readonly WorkflowKeys $workflow,
 		private readonly Closure $mailer,
 		private readonly TransactionManager $transactions
 	) {}
 
-	/** The guest who left this address before, or a new one. */
-	public function actor( string $name, string $email ): Actor {
+	/**
+	 * A guest acting on an add-on's own page, e.g. a client portal. The same
+	 * $key always gives the same guest, and nobody else's guest record is
+	 * reused for it, whatever email they typed: a typed address proves nothing.
+	 * The add-on picks a $key only that person can repeat (e.g. a hash of the
+	 * link, a secret kept in their browser and the email).
+	 */
+	public function portal_actor( string $key, string $name, string $email ): Actor {
 		$email = sanitize_email( $email );
-		if ( ! is_email( $email ) ) {
-			throw new InvalidArgumentException( 'A valid email address is required.' );
+		if ( '' === $key || ! is_email( $email ) ) {
+			throw new InvalidArgumentException( 'A key and a valid email address are required.' );
 		}
-		$reviewer = $this->reviewers->find_guest_by_email( $email );
+		$uuid     = Uuid::named( 'portal:' . $key );
+		$reviewer = $this->reviewers->find( $uuid );
 		if ( null === $reviewer ) {
-			$reviewer = new Reviewer( $this->uuids->generate(), $name, $email );
+			$reviewer = new Reviewer( $uuid, $name, $email );
 			$this->reviewers->save( $reviewer );
 		}
 		return $reviewer->public_actor();
 	}
+
 
 	/** A person in an external tool (e.g. a Trello board member) acting with the team's rights. */
 	public function integration_actor( string $source, string $external_id, string $name ): Actor {

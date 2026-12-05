@@ -23,13 +23,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the only image is a brand logo from the site's own media library.
  */
 final class NotificationEmail {
-	private const ACCENT  = '#ff8800';
-	private const INK     = '#202020';
-	private const MUTED   = '#6b7177';
+	// The greys of dashboard.vifee/DESIGN.md, as in the admin panel.
+	private const PRIMARY = '#1b1c20';
+	private const INK     = '#2a2c31';
+	private const MUTED   = '#696d75';
 	private const SURFACE = '#ffffff';
-	private const CANVAS  = '#f1f2f3';
-	private const BORDER  = '#e3e4e6';
-	private const QUOTE   = '#fafafa';
+	private const CANVAS  = '#f6f6f8';
+	private const BORDER  = '#dcdde1';
+	private const QUOTE   = '#f6f6f8';
+	private const RULE    = '#c4c7cd';
 
 	/**
 	 * @param array<string, string> $meta  Label => value rows shown under the excerpt.
@@ -85,18 +87,17 @@ final class NotificationEmail {
 	}
 
 	public function html( ?EmailBrand $brand = null ): string {
-		$accent = $brand->accent ?? self::ACCENT;
 		$ink    = self::INK;
 		$muted  = self::MUTED;
 		$border = self::BORDER;
 
-		$body = '<tr><td class="v-ink" style="padding:0 32px 4px;font:600 18px/1.45 ' . $this->font() . ';color:' . $ink . ';">'
+		$body = '<tr><td class="v-ink" style="padding:0 32px 4px;font:600 18px/1.45 ' . $this->font() . ';color:' . self::PRIMARY . ';">'
 			. $this->escape( $this->headline ) . '</td></tr>';
 
 		if ( '' !== $this->excerpt ) {
 			$body .= '<tr><td style="padding:16px 32px 0;">'
 				. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-				. '<td class="v-quote v-ink" style="background:' . self::QUOTE . ';border-left:3px solid ' . $accent . ';border-radius:0 6px 6px 0;'
+				. '<td class="v-quote v-ink" style="background:' . self::QUOTE . ';border-left:3px solid ' . self::RULE . ';border-radius:0 6px 6px 0;'
 				. 'padding:14px 16px;font:400 15px/1.6 ' . $this->font() . ';color:' . $ink . ';">'
 				. nl2br( $this->escape( $this->excerpt ) )
 				. '</td></tr></table></td></tr>';
@@ -128,7 +129,7 @@ final class NotificationEmail {
 		$link = $this->safe_action_url();
 		if ( null !== $link && '' !== $this->action_label ) {
 			$body .= '<tr><td style="padding:24px 32px 0;">'
-				. '<a href="' . $this->escape( $link ) . '" style="display:inline-block;background:' . $accent . ';color:' . ( $brand->on_accent ?? '#ffffff' ) . ';'
+				. '<a class="v-button" href="' . $this->escape( $link ) . '" style="display:inline-block;background:' . self::PRIMARY . ';color:#ffffff;'
 				. 'text-decoration:none;border-radius:8px;padding:11px 20px;font:600 14px/1 ' . $this->font() . ';">'
 				. $this->escape( $this->action_label ) . '</a></td></tr>';
 		}
@@ -153,24 +154,24 @@ final class NotificationEmail {
 			. '<style>@media (prefers-color-scheme:dark){'
 			. '.v-canvas{background:#131518!important}.v-card{background:#1c1f24!important;border-color:#2c3037!important}'
 			. '.v-ink{color:#e8eaed!important}.v-muted{color:#9aa1a9!important}'
-			. '.v-quote{background:#23272e!important}}</style></head>'
+			. '.v-quote{background:#23272e!important}.v-button{background:#e8eaed!important;color:#1b1c20!important}}</style></head>'
 			. '<body class="v-canvas" style="margin:0;padding:0;background:' . self::CANVAS . ';">'
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="v-canvas" style="background:' . self::CANVAS . ';">'
 			. '<tr><td align="center" style="padding:32px 16px;">'
 			. '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="v-card"'
 			. ' style="width:100%;max-width:600px;background:' . self::SURFACE . ';border:1px solid ' . $border . ';border-radius:12px;">'
-			. $this->header( $brand, $ink, $accent )
+			. $this->header( $brand )
 			. $body . $footer
 			. '</table></td></tr></table></body></html>';
 	}
 
-	private function header( ?EmailBrand $brand, string $ink, string $accent ): string {
-		$open = '<tr><td class="v-ink" style="padding:28px 32px 0;font:700 14px/1 ' . $this->font() . ';color:' . $ink . ';';
+	private function header( ?EmailBrand $brand ): string {
+		$open = '<tr><td class="v-ink" style="padding:28px 32px 0;font:700 14px/1 ' . $this->font() . ';color:' . self::PRIMARY . ';';
 		if ( null === $brand ) {
-			return $open . 'letter-spacing:.14em;text-transform:uppercase;">vifee<span style="color:' . $accent . ';">.</span></td></tr>';
+			return $open . 'letter-spacing:.14em;text-transform:uppercase;">vifee.</td></tr>';
 		}
 		if ( null !== $brand->logo_url ) {
-			return $open . '"><img src="' . $this->escape( $brand->logo_url ) . '" alt="' . $this->escape( $brand->name ) . '" height="28" style="display:block;height:28px;width:auto;border:0;"></td></tr>';
+			return $open . '"><img src="' . $this->escape( $brand->logo_url ) . '" alt="' . $this->escape( $brand->name ) . '" height="' . $brand->logo_height . '" style="display:block;height:' . $brand->logo_height . 'px;width:auto;border:0;"></td></tr>';
 		}
 		return $open . '">' . $this->escape( $brand->name ) . '</td></tr>';
 	}

@@ -60,12 +60,11 @@ final class AdminExportController {
 
 	/**
 	 * Deliberately NOT a JSON envelope: the response body is the raw export
-	 * file itself (same bytes as the legacy admin-post download), because a
-	 * browser download must start streaming immediately instead of waiting
-	 * for a full in-memory payload.
+	 * file itself, because a browser download must start streaming immediately
+	 * instead of waiting for a full in-memory payload.
 	 */
 	public function export( \WP_REST_Request $request ): void {
-		$query  = ExportQuery::from_request( $this->params( $request ), $this->schemas, wp_timezone() );
+		$query  = ExportQuery::from_request( $this->params( $request ), $this->schemas->workflow_keys(), wp_timezone() );
 		$format = 'json' === $request->get_param( 'format' ) ? 'json' : 'csv';
 		$stream = fopen( 'php://output', 'wb' );
 		if ( false === $stream ) {

@@ -22,6 +22,8 @@ final class StorageRekeyMigration {
 	public const HOOK        = 'vifee_rekey_storage';
 	private const BATCH_SIZE = 100;
 
+	private int $skipped = 0;
+
 	public function __construct(
 		private readonly \wpdb $wpdb,
 		private readonly string $attachments_table,
@@ -29,24 +31,36 @@ final class StorageRekeyMigration {
 		private readonly UuidGenerator $uuids
 	) {}
 
-	/** @return bool True when every row has been rekeyed. */
+	/**
+	 * Unreadable files are passed over and counted (skipped()): they stay under
+	 * their old name until daily maintenance runs this again.
+	 *
+	 * @return bool True when no row is left to try in this pass.
+	 */
 	public function run( int $deadline ): bool {
-		$wpdb = $this->wpdb;
+		$wpdb    = $this->wpdb;
+		$last_id = 0;
 		while ( time() < $deadline ) {
 			$rows = $wpdb->get_results(
-				$wpdb->prepare( 'SELECT id, storage_key FROM %i WHERE storage_key = uuid LIMIT %d', $this->attachments_table, self::BATCH_SIZE ),
+				$wpdb->prepare( 'SELECT id, storage_key FROM %i WHERE storage_key = uuid AND id > %d ORDER BY id ASC LIMIT %d', $this->attachments_table, $last_id, self::BATCH_SIZE ),
 				ARRAY_A
 			);
 			if ( ! is_array( $rows ) || array() === $rows ) {
 				return true;
 			}
 			foreach ( $rows as $row ) {
-				if ( ! $this->rekey( (int) $row['id'], (string) $row['storage_key'] ) ) {
+				$last_id = (int) $row['id'];
+				if ( ! $this->rekey( $last_id, (string) $row['storage_key'] ) ) {
 					return false;
 				}
 			}
 		}
 		return false;
+	}
+
+	/** Unreadable files passed over by run(). */
+	public function skipped(): int {
+		return $this->skipped;
 	}
 
 	private function rekey( int $id, string $old_key ): bool {
@@ -58,10 +72,12 @@ final class StorageRekeyMigration {
 			// one that is there but unreadable waits for the next run.
 			try {
 				if ( $this->storage->exists( $old_key ) ) {
-					return false;
+					++$this->skipped;
+					return true;
 				}
 			} catch ( Throwable ) {
-				return false;
+				++$this->skipped;
+				return true;
 			}
 			$bytes = null;
 		}
@@ -75,6 +91,13 @@ final class StorageRekeyMigration {
 		$updated = $this->wpdb->update( $this->attachments_table, array( 'storage_key' => $new_key ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
 		if ( false === $updated ) {
 			return false;
+		}
+		if ( 0 === $updated ) {
+			// The row was deleted meanwhile, so nothing will ever point at the copy.
+			if ( null !== $bytes ) {
+				$this->storage->delete( $new_key );
+			}
+			return true;
 		}
 		if ( null !== $bytes ) {
 			try {

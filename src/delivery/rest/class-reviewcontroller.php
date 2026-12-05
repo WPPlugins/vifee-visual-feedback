@@ -60,7 +60,7 @@ final class ReviewController {
 			// secret to every request.
 			$cookie_expires = min( time() + 30 * DAY_IN_SECONDS, $activated->session()->expires_at()->timestamp() );
 			setcookie(
-				RequestActorResolver::COOKIE,
+				RequestActorResolver::cookie_name(),
 				$activated->plain_secret(),
 				array(
 					'expires'  => $cookie_expires,
@@ -71,7 +71,7 @@ final class ReviewController {
 				)
 			);
 			setcookie(
-				RequestActorResolver::CSRF_COOKIE,
+				RequestActorResolver::cookie_name( RequestActorResolver::CSRF_COOKIE ),
 				$activated->plain_csrf(),
 				array(
 					'expires'  => $cookie_expires,

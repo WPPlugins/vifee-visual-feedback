@@ -39,7 +39,11 @@ final class OriginGuard {
 
 	/** @param list<string> $hosts Lower-case host names of this site. */
 	public static function allows( string $route, string $origin, array $hosts ): bool {
-		if ( ! str_starts_with( $route, '/vifee/v1/' ) || '' === $origin ) {
+		// Core matches routes case-insensitively.
+		$route = strtolower( $route );
+		// The unsubscribe and confirm forms are authorised by their token alone, and a
+		// page under Referrer-Policy: no-referrer posts them with "Origin: null".
+		if ( ! str_starts_with( $route, '/vifee/v1/' ) || '' === $origin || str_starts_with( $route, '/vifee/v1/notifications/' ) ) {
 			return true;
 		}
 		$host = wp_parse_url( $origin, PHP_URL_HOST );

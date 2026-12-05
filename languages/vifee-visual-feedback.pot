@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Vifee – Bug Tracker & Kanban Board for Client Website Feedback 1.5.1\n"
+"Project-Id-Version: Vifee – Bug Tracker & Kanban Board for Client Website Feedback 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vifee-visual-feedback\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-24T00:03:39+02:00\n"
+"POT-Creation-Date: 2026-12-05T23:39:17+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vifee-visual-feedback\n"
@@ -35,75 +35,93 @@ msgid "Grzegorz Puszka"
 msgstr ""
 
 #: src/application/class-adminfeedbackdetailquery.php:34
-#: src/application/class-feedbackservice.php:81
-#: src/application/class-feedbackservice.php:97
-#: src/application/class-feedbackservice.php:116
+#: src/application/class-feedbackservice.php:77
+#: src/application/class-feedbackservice.php:93
+#: src/application/class-feedbackservice.php:113
 #: src/application/class-replyservice.php:59
-#: src/application/class-replyservice.php:139
-#: src/delivery/rest/class-guestaccessguard.php:122
+#: src/application/class-replyservice.php:87
+#: src/application/class-replyservice.php:150
+#: src/delivery/rest/class-guestaccessguard.php:152
 msgid "Feedback does not exist."
 msgstr ""
 
-#: src/application/class-adminsettingsservice.php:101
+#: src/application/class-adminsettingsservice.php:95
+msgid "Choose a widget language from the list."
+msgstr ""
+
+#: src/application/class-adminsettingsservice.php:107
 msgid "Invalid notification mode."
 msgstr ""
 
+#: src/application/class-adminsettingsservice.php:116
+msgid "Enter valid email addresses, separated by commas or new lines."
+msgstr ""
+
 #. translators: 1: maximum number of selectors, 2: maximum selector length.
-#: src/application/class-adminsettingsservice.php:131
+#: src/application/class-adminsettingsservice.php:144
 #, php-format
 msgid "Enter up to %1$d selectors, each up to %2$d characters."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:45
+#: src/application/class-attachmentservice.php:47
 msgid "This attachment source is not available on your plan."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:52
+#: src/application/class-attachmentservice.php:54
+#: src/application/class-attachmentservice.php:78
 msgid "Attachment storage is full. Ask the site team to remove old feedback."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:55
+#: src/application/class-attachmentservice.php:57
 msgid "Too many unsent attachments. Send or remove some first."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:59
+#: src/application/class-attachmentservice.php:61
 #: src/domain/class-attachmentsource.php:48
 msgid "Unsupported attachment source."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:76
+#: src/application/class-attachmentservice.php:86
 msgid "Attachment cannot be deleted by this actor."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:93
+#: src/application/class-attachmentservice.php:103
 msgid "Temporary attachment is private to its owner."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:116
+#: src/application/class-attachmentservice.php:125
 msgid "Attachment does not exist."
 msgstr ""
 
-#: src/application/class-attachmentservice.php:123
-#: src/application/class-feedbackauthorization.php:17
+#: src/application/class-attachmentservice.php:132
+#: src/application/class-feedbackauthorization.php:18
 #: src/application/class-replyservice.php:56
 msgid "Authentication is required."
 msgstr ""
 
-#: src/application/class-feedbackauthorization.php:28
+#: src/application/class-feedbackauthorization.php:27
+msgid "Only the team can archive feedback."
+msgstr ""
+
+#: src/application/class-feedbackauthorization.php:32
 msgid "Feedback cannot be updated by this actor."
 msgstr ""
 
-#: src/application/class-feedbackauthorization.php:34
+#: src/application/class-feedbackauthorization.php:38
 msgid "Feedback cannot be deleted by this actor."
 msgstr ""
 
-#: src/application/class-feedbackservice.php:54
+#: src/application/class-feedbackservice.php:50
 #: src/application/class-replyservice.php:62
 msgid "Invalid idempotency key."
 msgstr ""
 
-#: src/application/class-feedbackservice.php:106
+#: src/application/class-feedbackservice.php:103
 msgid "Feedback has changed."
+msgstr ""
+
+#: src/application/class-feedbackservice.php:121
+msgid "Feedback with replies can only be deleted by the team."
 msgstr ""
 
 #: src/application/class-imagenormalizer.php:25
@@ -134,7 +152,7 @@ msgstr ""
 msgid "Image could not be decoded."
 msgstr ""
 
-#: src/application/class-imagenormalizer.php:63
+#: src/application/class-imagenormalizer.php:73
 msgid "Image could not be normalized."
 msgstr ""
 
@@ -148,9 +166,9 @@ msgstr ""
 #. translators: 1: site name, 2: message title.
 #. translators: 1: site name, 2: summary title, e.g. a review round.
 #: src/application/class-notificationservice.php:78
-#: src/application/class-notificationservice.php:433
-#: src/application/class-notificationservice.php:465
-#: src/application/class-notificationservice.php:519
+#: src/application/class-notificationservice.php:426
+#: src/application/class-notificationservice.php:458
+#: src/application/class-notificationservice.php:512
 #, php-format
 msgid "[%1$s] %2$s"
 msgstr ""
@@ -194,152 +212,156 @@ msgstr ""
 msgid "%s replied to a feedback thread."
 msgstr ""
 
-#: src/application/class-notificationservice.php:222
+#: src/application/class-notificationservice.php:217
 msgid "You are getting this because you asked to follow your feedback."
 msgstr ""
 
 #. translators: 1: site name, 2: author display name.
-#: src/application/class-notificationservice.php:253
+#: src/application/class-notificationservice.php:248
 #, php-format
 msgid "[%1$s] %2$s mentioned you"
 msgstr ""
 
 #. translators: %s: author display name.
-#: src/application/class-notificationservice.php:259
+#: src/application/class-notificationservice.php:254
 #, php-format
 msgid "%s mentioned you in a feedback thread."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:314
+#: src/application/class-notificationservice.php:307
 #, php-format
 msgid "Feedback unassigned · %s"
 msgstr ""
 
-#: src/application/class-notificationservice.php:317
+#: src/application/class-notificationservice.php:310
 msgid "This feedback is no longer assigned to you."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:321
+#: src/application/class-notificationservice.php:314
 #, php-format
 msgid "New feedback assigned to you · %s"
 msgstr ""
 
 #. translators: %s: reporter display name.
-#: src/application/class-notificationservice.php:326
+#: src/application/class-notificationservice.php:319
 #, php-format
 msgid "%s reported this feedback:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:340
+#: src/application/class-notificationservice.php:333
 msgid "A reviewer"
 msgstr ""
 
 #. translators: %s: site name.
-#: src/application/class-notificationservice.php:366
+#: src/application/class-notificationservice.php:359
 #, php-format
 msgid "[%s] Feedback summary"
 msgstr ""
 
 #. translators: 1: number of new feedback items, 2: number of new replies.
-#: src/application/class-notificationservice.php:372
+#: src/application/class-notificationservice.php:365
 #, php-format
 msgid "Since the last summary: %1$d new feedback items and %2$d new replies."
 msgstr ""
 
-#: src/application/class-notificationservice.php:380
+#: src/application/class-notificationservice.php:373
 msgid "Pages with new feedback:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:389
+#: src/application/class-notificationservice.php:382
 msgid "Most recent:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:409
-#: src/application/class-notificationservice.php:444
-#: src/application/class-notificationservice.php:678
+#: src/application/class-notificationservice.php:402
+#: src/application/class-notificationservice.php:437
+#: src/application/class-notificationservice.php:667
 msgid "Open the feedback board"
 msgstr ""
 
-#: src/application/class-notificationservice.php:477
-#: src/application/class-notificationservice.php:531
+#: src/application/class-notificationservice.php:470
+#: src/application/class-notificationservice.php:524
 msgid "You are getting this because you left feedback on this site."
 msgstr ""
 
-#: src/application/class-notificationservice.php:479
-#: src/application/class-notificationservice.php:533
-#: src/application/class-notificationservice.php:681
+#: src/application/class-notificationservice.php:472
+#: src/application/class-notificationservice.php:526
+#: src/application/class-notificationservice.php:670
 msgid "Stop receiving these"
 msgstr ""
 
-#: src/application/class-notificationservice.php:500
+#: src/application/class-notificationservice.php:493
 msgid "Done:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:501
+#: src/application/class-notificationservice.php:494
 msgid "Still open:"
 msgstr ""
 
-#: src/application/class-notificationservice.php:689
+#: src/application/class-notificationservice.php:678
 #: build/admin/vifee-admin.js:4
 msgid "Page"
 msgstr ""
 
-#: src/application/class-notificationservice.php:690
+#: src/application/class-notificationservice.php:679
 #: build/admin/vifee-admin.js:4
 msgid "Priority"
 msgstr ""
 
-#: src/application/class-notificationservice.php:691
-#: src/infrastructure/wordpress/class-privacyhandler.php:138
+#: src/application/class-notificationservice.php:680
+#: src/infrastructure/wordpress/class-privacyhandler.php:141
 #: build/admin/vifee-admin.js:4
 msgid "Status"
 msgstr ""
 
-#: src/application/class-replyservice.php:77
+#: src/application/class-replyservice.php:82
 msgid "This idempotency key was already used for another thread."
 msgstr ""
 
-#: src/application/class-replyservice.php:82
+#: src/application/class-replyservice.php:90
 msgid "This thread has reached its reply limit."
 msgstr ""
 
-#: src/application/class-replyservice.php:106
+#: src/application/class-replyservice.php:114
 msgid "Only the author can edit this reply."
 msgstr ""
 
-#: src/application/class-replyservice.php:119
+#: src/application/class-replyservice.php:130
 msgid "This reply cannot be deleted by this actor."
 msgstr ""
 
-#: src/application/class-replyservice.php:147
+#: src/application/class-replyservice.php:158
 msgid "Reply does not exist."
 msgstr ""
 
-#: src/application/class-reviewaccessservice.php:83
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:139
+#: src/application/class-reviewaccessservice.php:81
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:142
 msgid "Only managers can create review links."
 msgstr ""
 
-#: src/application/class-reviewaccessservice.php:117
+#: src/application/class-reviewaccessservice.php:115
 msgid "A single-page review link requires a page URL."
 msgstr ""
 
-#: src/application/class-reviewaccessservice.php:133
+#: src/application/class-reviewaccessservice.php:131
 msgid "Reviewer name is required."
 msgstr ""
 
-#: src/application/class-reviewaccessservice.php:140
+#: src/application/class-reviewaccessservice.php:138
 msgid "Review link is invalid."
 msgstr ""
 
-#: src/delivery/admin/class-adminpage.php:199
+#: src/delivery/admin/class-adminpage.php:76
+msgid "Site Feedback"
+msgstr ""
+
+#: src/delivery/admin/class-adminpage.php:194
 msgid "You are not allowed to manage Vifee feedback."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: src/delivery/admin/class-adminpage.php:204
+#: src/delivery/admin/class-adminpage.php:199
 #, php-format
 msgid "Loading %s…"
 msgstr ""
@@ -357,32 +379,36 @@ msgstr ""
 msgid "Unknown access level."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:154
-#: src/delivery/rest/trait-envelope-response.php:79
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:131
+msgid "The page must belong to this site."
+msgstr ""
+
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:157
+#: src/delivery/rest/trait-envelope-response.php:73
 msgid "The request could not be completed."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:166
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:183
 msgid "Invalid review link identifier."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:170
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:187
 msgid "Review link was not found."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:174
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:191
 msgid "Only a revoked review link can be deleted."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:194
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:211
 msgid "Expiry must be an exact UTC date and time."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:197
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:214
 msgid "Expiry date is invalid."
 msgstr ""
 
-#: src/delivery/rest/class-adminreviewlinkcontroller.php:221
+#: src/delivery/rest/class-adminreviewlinkcontroller.php:238
 #: build/admin/vifee-admin.js:1
 msgid "Unknown user"
 msgstr ""
@@ -392,20 +418,24 @@ msgstr ""
 msgid "Some settings were not valid."
 msgstr ""
 
-#: src/delivery/rest/class-attachmentcontroller.php:82
+#: src/delivery/rest/class-attachmentcontroller.php:81
 msgid "The file could not be uploaded."
 msgstr ""
 
-#: src/delivery/rest/class-feedbackassignmentinput.php:38
+#: src/delivery/rest/class-attachmentcontroller.php:103
+msgid "This kind of attachment is not available here."
+msgstr ""
+
+#: src/delivery/rest/class-feedbackassignmentinput.php:35
 msgid "Only managers can change assignment or due date."
 msgstr ""
 
-#: src/delivery/rest/class-feedbackassignmentinput.php:50
+#: src/delivery/rest/class-feedbackassignmentinput.php:47
 msgid "Assignee must be a manager."
 msgstr ""
 
+#: src/delivery/rest/class-feedbackassignmentinput.php:68
 #: src/delivery/rest/class-feedbackassignmentinput.php:71
-#: src/delivery/rest/class-feedbackassignmentinput.php:74
 msgid "Invalid due date."
 msgstr ""
 
@@ -413,11 +443,11 @@ msgstr ""
 msgid "Feedback must belong to a page of this site."
 msgstr ""
 
-#: src/delivery/rest/class-feedbackcontroller.php:234
+#: src/delivery/rest/class-feedbackcontroller.php:229
 msgid "An If-Match header with the current recordVersion is required."
 msgstr ""
 
-#: src/delivery/rest/class-guestaccessguard.php:57
+#: src/delivery/rest/class-guestaccessguard.php:58
 msgid "Your review link allows viewing only."
 msgstr ""
 
@@ -535,15 +565,16 @@ msgstr ""
 msgid "Feedback accepts at most four attachment UUIDs."
 msgstr ""
 
-#: src/domain/class-feedbackquery.php:22
+#: src/domain/class-feedbackquery.php:23
 msgid "Invalid feedback query."
 msgstr ""
 
 #: src/domain/class-pageidentity.php:24
+#: src/domain/class-pageidentity.php:52
 msgid "Page URL exceeds the maximum allowed length."
 msgstr ""
 
-#: src/domain/class-pageidentity.php:32
+#: src/domain/class-pageidentity.php:33
 msgid "Page URL must be HTTP or HTTPS."
 msgstr ""
 
@@ -571,198 +602,221 @@ msgstr ""
 msgid "Invalid UUID."
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:59
+#: src/infrastructure/local/class-fixedworkflowrepository.php:58
 #: build/admin/vifee-admin.js:1
 msgid "To do"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:60
+#: src/infrastructure/local/class-fixedworkflowrepository.php:59
 #: build/admin/vifee-admin.js:1
 msgid "In progress"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:61
+#: src/infrastructure/local/class-fixedworkflowrepository.php:60
 #: build/admin/vifee-admin.js:1
 msgid "Needs review"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:62
+#: src/infrastructure/local/class-fixedworkflowrepository.php:61
 #: build/admin/vifee-admin.js:1
 #: build/admin/vifee-admin.js:4
+#: build/admin/vifee-admin.js:7
 msgid "Done"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:63
+#: src/infrastructure/local/class-fixedworkflowrepository.php:62
 #: build/admin/vifee-admin.js:1
-#: build/admin/vifee-admin.js:4
 msgid "Archived"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:74
+#: src/infrastructure/local/class-fixedworkflowrepository.php:73
 #: build/admin/vifee-admin.js:1
 msgid "Low"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:75
+#: src/infrastructure/local/class-fixedworkflowrepository.php:74
 #: build/admin/vifee-admin.js:1
 msgid "Normal"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:76
+#: src/infrastructure/local/class-fixedworkflowrepository.php:75
 #: build/admin/vifee-admin.js:1
 msgid "High"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:77
+#: src/infrastructure/local/class-fixedworkflowrepository.php:76
 #: build/admin/vifee-admin.js:1
 msgid "Urgent"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:88
+#: src/infrastructure/local/class-fixedworkflowrepository.php:87
 #: build/admin/vifee-admin.js:1
 msgid "Bug"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:89
+#: src/infrastructure/local/class-fixedworkflowrepository.php:88
 #: build/admin/vifee-admin.js:1
 msgid "Task"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:90
+#: src/infrastructure/local/class-fixedworkflowrepository.php:89
 #: build/admin/vifee-admin.js:1
 msgid "Question"
 msgstr ""
 
-#: src/infrastructure/local/class-fixedworkflowrepository.php:91
+#: src/infrastructure/local/class-fixedworkflowrepository.php:90
 #: build/admin/vifee-admin.js:1
 msgid "Idea"
 msgstr ""
 
-#: src/infrastructure/local/class-installer.php:420
+#: src/infrastructure/local/class-installer.php:273
 msgid "Vifee Visual Feedback could not complete its database upgrade; feedback features may misbehave until it succeeds. Details are in the server error log."
 msgstr ""
 
-#: src/infrastructure/local/class-localidentityresolver.php:83
+#: src/infrastructure/local/class-localattachmentrepository.php:247
+msgid "An attachment is not available."
+msgstr ""
+
+#: src/infrastructure/local/class-localidentityresolver.php:81
 msgid "Guest reviewer"
 msgstr ""
 
-#: src/infrastructure/local/class-localidentityresolver.php:84
+#: src/infrastructure/local/class-localidentityresolver.php:82
 msgid "WordPress user"
 msgstr ""
 
+#. translators: %s: site name.
+#: src/infrastructure/wordpress/class-accesssettings.php:90
+#, php-format
+msgid "[%s] Vifee has no owner now"
+msgstr ""
+
+#. translators: 1: site address, 2: date and time.
+#: src/infrastructure/wordpress/class-accesssettings.php:93
+#, php-format
+msgid ""
+"None of the Vifee owners at %1$s is an administrator any more (changed on %2$s), so nobody has full access to Vifee: settings, access and export are locked.\n"
+"\n"
+"If you did not expect this, check who changed the roles in Users. To choose owners again, add define( 'VIFEE_RECOVERY', true ); to wp-config.php, pick the owners on Vifee → Settings → Access, then remove the line."
+msgstr ""
+
+#: src/infrastructure/wordpress/class-adminbarindicator.php:39
+msgid "Site feedback"
+msgstr ""
+
 #. translators: %s: number of open feedback items.
-#: src/infrastructure/wordpress/class-adminbarindicator.php:44
+#: src/infrastructure/wordpress/class-adminbarindicator.php:43
 #, php-format
 msgid "%s open feedback item"
 msgid_plural "%s open feedback items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/infrastructure/wordpress/class-adminbarindicator.php:53
+#: src/infrastructure/wordpress/class-adminbarindicator.php:52
 msgid "View feedback board"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:56
-#: src/infrastructure/wordpress/class-privacyhandler.php:268
+#: src/infrastructure/wordpress/class-privacyhandler.php:59
+#: src/infrastructure/wordpress/class-privacyhandler.php:271
 msgid "Removed reviewer"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:63
-#: src/infrastructure/wordpress/class-privacyhandler.php:71
+#: src/infrastructure/wordpress/class-privacyhandler.php:66
+#: src/infrastructure/wordpress/class-privacyhandler.php:74
 msgid "Vifee Visual Feedback"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:85
+#: src/infrastructure/wordpress/class-privacyhandler.php:88
 msgid "Vifee reviewer profile"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:89
+#: src/infrastructure/wordpress/class-privacyhandler.php:92
 msgid "Display name"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:93
+#: src/infrastructure/wordpress/class-privacyhandler.php:96
 msgid "Email address"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:97
+#: src/infrastructure/wordpress/class-privacyhandler.php:100
 msgid "First seen"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:126
+#: src/infrastructure/wordpress/class-privacyhandler.php:129
 msgid "Vifee feedback submitted"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:130
+#: src/infrastructure/wordpress/class-privacyhandler.php:133
 msgid "Page URL"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:134
+#: src/infrastructure/wordpress/class-privacyhandler.php:137
 #: build/admin/vifee-admin.js:4
 msgid "Comment"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:142
+#: src/infrastructure/wordpress/class-privacyhandler.php:145
 msgid "Submitted at (UTC)"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:161
+#: src/infrastructure/wordpress/class-privacyhandler.php:164
 msgid "Vifee replies written"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:165
+#: src/infrastructure/wordpress/class-privacyhandler.php:168
 msgid "On feedback"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:169
+#: src/infrastructure/wordpress/class-privacyhandler.php:172
 #: build/admin/vifee-admin.js:4
 msgid "Reply"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:173
+#: src/infrastructure/wordpress/class-privacyhandler.php:176
 msgid "Written at (UTC)"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:192
+#: src/infrastructure/wordpress/class-privacyhandler.php:195
 msgid "Vifee screenshots and files"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:196
+#: src/infrastructure/wordpress/class-privacyhandler.php:199
 msgid "Filename"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:200
+#: src/infrastructure/wordpress/class-privacyhandler.php:203
 #: build/admin/vifee-admin.js:4
 msgid "Type"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:204
+#: src/infrastructure/wordpress/class-privacyhandler.php:207
 msgid "Dimensions"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:208
+#: src/infrastructure/wordpress/class-privacyhandler.php:211
 msgid "Uploaded at (UTC)"
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:336
+#: src/infrastructure/wordpress/class-privacyhandler.php:339
 msgid "Screenshots and attached files were deleted."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:337
+#: src/infrastructure/wordpress/class-privacyhandler.php:340
 msgid "The reviewer profile was anonymized."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-privacyhandler.php:338
+#: src/infrastructure/wordpress/class-privacyhandler.php:341
 msgid "Feedback and reply text written by this reviewer was replaced with a removal notice."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/infrastructure/wordpress/class-recoverymode.php:48
+#: src/infrastructure/wordpress/class-recoverymode.php:50
 #, php-format
 msgid "[%s] Vifee recovery mode is on"
 msgstr ""
 
 #. translators: 1: site address, 2: date and time.
-#: src/infrastructure/wordpress/class-recoverymode.php:51
+#: src/infrastructure/wordpress/class-recoverymode.php:53
 #, php-format
 msgid ""
 "Vifee recovery mode was turned on at %1$s on %2$s: VIFEE_RECOVERY is defined in wp-config.php, so every administrator of the site has full access to Vifee, including settings and export.\n"
@@ -770,12 +824,16 @@ msgid ""
 "If you did not expect this, ask whoever manages the site's files. Owners are back in charge once the line is removed from wp-config.php."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-recoverymode.php:64
+#: src/infrastructure/wordpress/class-recoverymode.php:65
 msgid "Vifee recovery mode is on: every administrator has full access to Vifee. Choose owners on Vifee → Settings → Access, then remove VIFEE_RECOVERY from wp-config.php."
 msgstr ""
 
-#: src/infrastructure/wordpress/class-servicecontainer.php:448
+#: src/infrastructure/wordpress/class-servicecontainer.php:465
 msgid "vifee_workflow_repository must return a WorkflowRepository that includes every RESERVED_STATUS_KEYS entry."
+msgstr ""
+
+#: src/infrastructure/wordpress/class-servicecontainer.php:512
+msgid "This attachment does not exist or you may not open it."
 msgstr ""
 
 #: src/infrastructure/wordpress/class-wpratelimiter.php:30
@@ -791,10 +849,6 @@ msgid "Failed to fetch details."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "Feedback details"
-msgstr ""
-
-#: build/admin/vifee-admin.js:4
 msgid "Close details"
 msgstr ""
 
@@ -807,6 +861,14 @@ msgid "Loading details…"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
+msgid "Images"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "No images attached to this feedback."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
 #, js-format
 msgid "Replies (%d)"
 msgstr ""
@@ -816,11 +878,19 @@ msgid "Replies"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "Images"
+msgid "Technical data"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "No images attached to this feedback."
+msgid "Activity"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "No recorded activity."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Feedback details"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -856,19 +926,31 @@ msgid "Due date"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "Technical data"
-msgstr ""
-
-#: build/admin/vifee-admin.js:4
-msgid "Activity"
-msgstr ""
-
-#: build/admin/vifee-admin.js:4
-msgid "No recorded activity."
-msgstr ""
-
-#: build/admin/vifee-admin.js:4
 msgid "Open pin on the page"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Browser"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "OS"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Viewport"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Screen"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Scale"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "JavaScript errors"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -916,15 +998,15 @@ msgid "Reply posted"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
+msgid "Reply edited"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
 msgid "Reply deleted"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
 msgid "Screenshot attached"
-msgstr ""
-
-#: build/admin/vifee-admin.js:4
-msgid "Feedback deleted"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -952,6 +1034,7 @@ msgid "Feedback pages"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
+#: build/admin/vifee-admin.js:7
 msgid "Previous"
 msgstr ""
 
@@ -961,6 +1044,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
+#: build/admin/vifee-admin.js:7
 msgid "Next"
 msgstr ""
 
@@ -979,6 +1063,14 @@ msgstr ""
 
 #: build/admin/vifee-admin.js:4
 msgid "Failed to fetch feedback."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Dismiss notification"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Another change is still saving. Try again in a moment."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -1395,7 +1487,7 @@ msgid "Revoke this link? Active reviewer sessions will lose access immediately."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
-msgid "Delete this revoked link permanently? Feedback left through it stays."
+msgid "Delete this link permanently? Feedback left through it stays."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -1412,6 +1504,10 @@ msgstr ""
 
 #: build/admin/vifee-admin.js:4
 msgid "Access settings could not be loaded."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "People could not be searched."
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
@@ -1552,6 +1648,26 @@ msgid "Go to export"
 msgstr ""
 
 #: build/admin/vifee-admin.js:4
+msgid "Site language"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Visitor's browser language"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Widget"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Widget language"
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
+msgid "Languages the widget does not have yet fall back to English."
+msgstr ""
+
+#: build/admin/vifee-admin.js:4
 msgid "Getting started"
 msgstr ""
 
@@ -1623,6 +1739,10 @@ msgstr ""
 
 #: build/admin/vifee-admin.js:5
 msgid "Reviewers without a WordPress account get new replies to their feedback by email, once they confirm their address from a one-time confirmation email."
+msgstr ""
+
+#: build/admin/vifee-admin.js:5
+msgid "Guests get these emails only in the Immediately and Smart batching modes."
 msgstr ""
 
 #: build/admin/vifee-admin.js:5
@@ -1703,7 +1823,51 @@ msgid "Settings sections"
 msgstr ""
 
 #: build/admin/vifee-admin.js:7
+msgid "This is where all the feedback from your site lands."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Triage on the board"
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Manage feedback directly on the kanban board, or switch to the list view."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Filter feedback"
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Filter feedback by status, priority, assignee or due date."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
 msgid "Review links"
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Manage who can access your site to leave feedback."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Create a review link"
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Generate a new review link for a client or tester."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Manage your links"
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "Review the links you have generated, or revoke access."
+msgstr ""
+
+#: build/admin/vifee-admin.js:7
+msgid "{{current}} of {{total}}"
 msgstr ""
 
 #: build/admin/vifee-admin.js:7
@@ -1712,8 +1876,4 @@ msgstr ""
 
 #: build/admin/vifee-admin.js:7
 msgid "Vifee sections"
-msgstr ""
-
-#: build/admin/vifee-admin.js:7
-msgid "Coming soon"
 msgstr ""

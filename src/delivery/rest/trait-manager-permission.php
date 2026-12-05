@@ -15,15 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use Vifee\Infrastructure\WordPress\Capabilities;
 
-/**
- * Four controllers carried a byte-identical private `can_manage()` and a fifth
- * inlined the same check as a closure in its route registration. Five copies of
- * one authorisation rule is five places to forget when the rule changes.
- */
 trait ManagerPermission {
-	public function can_manage(): bool {
-		return current_user_can( Capabilities::MANAGE_FEEDBACK );
-	}
 
 	public function can_read_board(): bool {
 		return current_user_can( Capabilities::READ_FEEDBACK );

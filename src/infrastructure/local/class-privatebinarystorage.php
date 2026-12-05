@@ -10,6 +10,22 @@ use RuntimeException;
 use Vifee\Domain\BinaryStorage;
 final class PrivateBinaryStorage implements BinaryStorage {
 	public function __construct( private readonly \WP_Filesystem_Base $filesystem, private readonly string $root ) {}
+
+	/**
+	 * Always direct: the files live in uploads/, which PHP writes itself, while
+	 * WP_Filesystem() on a host set up for FTP fails without its credentials.
+	 */
+	public static function open(): self {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		if ( ! defined( 'FS_CHMOD_DIR' ) ) {
+			define( 'FS_CHMOD_DIR', fileperms( ABSPATH ) & 0777 | 0755 );
+		}
+		if ( ! defined( 'FS_CHMOD_FILE' ) ) {
+			define( 'FS_CHMOD_FILE', fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 );
+		}
+		return new self( new \WP_Filesystem_Direct( null ), PrivateStoragePath::resolve() );
+	}
 	public function put( string $storage_key, string $bytes ): void {
 		$this->ensure_root();
 		if ( ! $this->filesystem->put_contents( $this->path( $storage_key ), $bytes, FS_CHMOD_FILE ) ) {
@@ -28,7 +44,7 @@ final class PrivateBinaryStorage implements BinaryStorage {
 			throw new RuntimeException( 'Private attachment could not be deleted.' );
 		} }
 	private function ensure_root(): void {
-		if ( ! $this->filesystem->is_dir( $this->root ) && ! $this->filesystem->mkdir( $this->root, FS_CHMOD_DIR ) ) {
+		if ( ! $this->filesystem->is_dir( $this->root ) && ! wp_mkdir_p( $this->root ) ) {
 			throw new RuntimeException( 'Private attachment directory could not be created.' );
 		} $guards = array(
 			'index.php'  => "<?php\n// Silence is golden.\n",

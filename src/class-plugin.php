@@ -52,6 +52,7 @@ final class Plugin {
 		add_action( 'wp_enqueue_scripts', array( $container, 'enqueue_widget' ) );
 		add_action( 'wp_head', array( $container, 'print_widget_runtime' ), 20 );
 		add_action( 'send_headers', array( $container, 'send_widget_headers' ) );
+		add_action( 'admin_post_vifee_attachment', array( $container, 'download_attachment' ) );
 		add_filter( 'rest_send_nocache_headers', array( ServiceContainer::class, 'nocache_for_guests' ) );
 		add_filter( 'wpmu_drop_tables', array( ServiceContainer::class, 'drop_site_tables' ), 10, 2 );
 		add_filter( 'rest_pre_dispatch', array( OriginGuard::class, 'check' ), 10, 3 );
@@ -68,6 +69,9 @@ final class Plugin {
 		add_action( 'admin_notices', array( RecoveryMode::class, 'render_notice' ) );
 		foreach ( array( 'set_user_role', 'add_user_role', 'remove_user_role', 'deleted_user', 'delete_option_vifee_admin_access' ) as $event ) {
 			add_action( $event, array( AccessSettings::class, 'forget' ) );
+		}
+		foreach ( array( 'set_user_role', 'remove_user_role', 'deleted_user' ) as $event ) {
+			add_action( $event, array( AccessSettings::class, 'warn_when_locked' ), 20 );
 		}
 		foreach ( array( 'vifee_feedback_created', 'vifee_feedback_updated', 'vifee_feedback_deleted' ) as $event ) {
 			add_action( $event, array( $container, 'forget_open_feedback_count' ) );

@@ -16,6 +16,9 @@ use Vifee\Infrastructure\WordPress\WpPrivateDataCipher;
 use Vifee\Infrastructure\WordPress\WpSecretService;
 
 final class Installer {
+	/** How long a failed upgrade waits before the next try: its lock simply stays until it expires. */
+	public const UPGRADE_RETRY_SECONDS = 300;
+
 	/** Small options read on nearly every request; see upgrade_to_v15(). */
 	public const AUTOLOADED_OPTIONS = array(
 		WpPrivateDataCipher::OPTION_NAME,
@@ -47,7 +50,11 @@ final class Installer {
 			)
 		) as $site_id ) {
 			switch_to_blog( (int) $site_id );
-			$this->ensure_site();
+			// Only the schedule that deactivation cleared; a site without Vifee yet
+			// installs on its first request (maybe_upgrade), not all in this one.
+			if ( false !== get_option( 'vifee_db_version' ) && ! wp_next_scheduled( 'vifee_daily_maintenance' ) ) {
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'vifee_daily_maintenance' );
+			}
 			restore_current_blog();
 		}
 	}
@@ -92,14 +99,14 @@ final class Installer {
 			return;
 		}
 		// Only the first of two concurrent requests hitting `plugins_loaded` at
-		// once should run dbDelta() and the legacy migration; the loser waits
+		// once should run dbDelta() and the migrations; the loser waits
 		// for the winner instead of racing it. `wp_cache_add()` is atomic on a
 		// persistent object cache; the transient fallback narrows the race
 		// window even though it is not perfectly atomic.
 		$lock_key = 'vifee_upgrade_lock';
 		$got_lock = wp_using_ext_object_cache()
-			? wp_cache_add( $lock_key, 1, '', 60 )
-			: ( false === get_transient( $lock_key ) && false !== set_transient( $lock_key, 1, 60 ) );
+			? wp_cache_add( $lock_key, 1, '', self::UPGRADE_RETRY_SECONDS )
+			: ( false === get_transient( $lock_key ) && false !== set_transient( $lock_key, 1, self::UPGRADE_RETRY_SECONDS ) );
 		if ( ! $got_lock ) {
 			return;
 		}
@@ -111,28 +118,31 @@ final class Installer {
 				$this->install_schema();
 				AccessSettings::grant_administrator();
 			}
-			delete_option( 'vifee_upgrade_failed' );
-		} catch ( Throwable $error ) {
-			// A failed schema upgrade must not take the whole site down on
-			// every request: log it once, surface an admin notice, and let
-			// the next request retry the upgrade.
-			error_log( '[vifee] schema upgrade failed: ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- plugins_loaded runs before any logger exists.
-			update_option( 'vifee_upgrade_failed', $error->getMessage(), false );
-		} finally {
 			delete_transient( $lock_key );
 			wp_cache_delete( $lock_key, '' );
+		} catch ( Throwable $error ) {
+			// A failed schema upgrade must not take the whole site down or re-run
+			// on every request: log it, surface an admin notice, and keep the
+			// lock, so the next try comes when it expires.
+			error_log( '[vifee] schema upgrade failed: ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- plugins_loaded runs before any logger exists.
+			update_option( 'vifee_upgrade_failed', $error->getMessage(), false );
 		}
 	}
-	/** A fresh install gets the current schema from dbDelta() and runs no migration. */
+	/**
+	 * A fresh install gets the current schema from dbDelta() and runs no migration.
+	 * The first public build shipped schema 11, so nothing older has a migration.
+	 */
 	private function install_schema(): void {
 		global $wpdb;
 		$previous = (string) get_option( 'vifee_db_version', '0' );
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
-		foreach ( $this->schema( $tables, $wpdb->get_charset_collate() ) as $statement ) {
+		$tables     = ( new TableRegistry() )->all( $wpdb->prefix );
+		$statements = $this->schema( $tables, $wpdb->get_charset_collate() );
+		foreach ( $statements as $statement ) {
 			dbDelta( $statement );
 		}
 		$this->assert_tables_exist( $tables );
+		$this->assert_columns_exist( $wpdb, $statements );
 		/**
 		 * Fires after the plugin's own tables have been created or updated.
 		 *
@@ -145,28 +155,8 @@ final class Installer {
 		do_action( 'vifee_after_install_schema', $tables, $wpdb->get_charset_collate() );
 		if ( '0' === $previous ) {
 			update_option( 'vifee_db_version', VIFEE_DB_VERSION, true );
+			delete_option( 'vifee_upgrade_failed' );
 			return;
-		}
-		if ( version_compare( $previous, '2', '<' ) ) {
-			( new LegacyAnchorResetMigration( $wpdb, $tables, new PrivateBinaryStorage( $this->filesystem(), PrivateStoragePath::resolve() ) ) )->run();
-		}
-		if ( version_compare( $previous, '6', '<' ) ) {
-			$this->normalize_page_key_scheme( $wpdb, $tables['feedback'] );
-		}
-		if ( version_compare( $previous, '7', '<' ) ) {
-			$this->upgrade_to_v7( $wpdb, $tables );
-		}
-		if ( version_compare( $previous, '8', '<' ) ) {
-			$this->uniquify_wp_user_index( $wpdb, $tables['reviewers'] );
-		}
-		if ( version_compare( $previous, '9', '<' ) ) {
-			$this->upgrade_to_v9( $wpdb, $tables );
-		}
-		if ( version_compare( $previous, '10', '<' ) ) {
-			$this->upgrade_to_v10( $wpdb, $tables );
-		}
-		if ( version_compare( $previous, '11', '<' ) ) {
-			$this->upgrade_to_v11( $wpdb, $tables );
 		}
 		if ( version_compare( $previous, '12', '<' ) ) {
 			$this->upgrade_to_v12( $wpdb, $wpdb->prefix . 'vifee_' );
@@ -178,25 +168,8 @@ final class Installer {
 			$this->upgrade_to_v15();
 		}
 		update_option( 'vifee_db_version', VIFEE_DB_VERSION, true );
-	}
-	/**
-	 * Pages are matched by page_key, which used to include the scheme —
-	 * http and https copies of the same page were treated as different pages,
-	 * splitting one thread in two. Existing rows are rewritten to the new
-	 * scheme-less key so old feedback still matches its page after upgrading.
-	 */
-	private function normalize_page_key_scheme( \wpdb $wpdb, string $feedback_table ): void {
-		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT id, page_key FROM %i WHERE page_key LIKE %s OR page_key LIKE %s', $feedback_table, 'http://%', 'https://%' ),
-			ARRAY_A
-		);
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$normalized = preg_replace( '~^https?://~i', '', (string) $row['page_key'] );
-			if ( null === $normalized || $normalized === $row['page_key'] ) {
-				continue;
-			}
-			$wpdb->update( $feedback_table, array( 'page_key' => $normalized ), array( 'id' => (int) $row['id'] ), array( '%s' ), array( '%d' ) );
-		}
+		// Activation installs too, so the notice of an earlier failed upgrade must not outlive this success.
+		delete_option( 'vifee_upgrade_failed' );
 	}
 	public function schema( array $tables, string $collate ): array {
 		/**
@@ -210,132 +183,6 @@ final class Installer {
 		 * @param string               $collate    Charset/collate clause.
 		 */
 		return apply_filters( 'vifee_schema_statements', ( new Schema() )->statements( $tables, $collate ), $tables, $collate ); }
-	private function filesystem(): \WP_Filesystem_Base {
-		global $wp_filesystem;
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		WP_Filesystem();
-		if ( ! $wp_filesystem instanceof \WP_Filesystem_Base ) {
-			throw new RuntimeException( 'WordPress filesystem is unavailable.' );
-		} return $wp_filesystem; }
-
-	/**
-	 * v7 re-keys stored e-mail hashes onto the new durable key (they were
-	 * salt-derived before). It used to also widen page_key to varchar(2048),
-	 * but dbDelta() has already changed the column to TEXT by the time this
-	 * runs, and re-widening it to varchar(2048) is exactly the row-size
-	 * overflow v11 exists to undo — on a ROW_FORMAT=COMPACT host the ALTER
-	 * failed and aborted the whole upgrade.
-	 */
-	private function upgrade_to_v7( \wpdb $wpdb, array $tables ): void {
-		$this->rehash_reviewer_emails( $wpdb, $tables['reviewers'] );
-	}
-
-	/**
-	 * Two parallel first requests from the same WP user used to create two
-	 * reviewer rows (plain KEY), permanently splitting one author into two
-	 * identities. Deduplicate whatever a pre-UNIQUE install accumulated
-	 * (keep the lowest id), then swap the index type — dbDelta adds indexes
-	 * but never changes an existing one.
-	 */
-	private function uniquify_wp_user_index( \wpdb $wpdb, string $reviewers_table ): void {
-		$deduped = $wpdb->query(
-			$wpdb->prepare(
-				'DELETE r1 FROM %i r1 INNER JOIN %i r2 ON r1.wp_user_id = r2.wp_user_id AND r1.id > r2.id WHERE r1.wp_user_id IS NOT NULL',
-				array( $reviewers_table, $reviewers_table )
-			)
-		);
-		if ( false === $deduped ) {
-			throw new RuntimeException( 'Deduplicating reviewer identities failed.' );
-		}
-		$altered = $wpdb->query(
-			$wpdb->prepare( 'ALTER TABLE %i DROP INDEX wp_user_id, ADD UNIQUE KEY wp_user_id (wp_user_id)', array( $reviewers_table ) )
-		);
-		if ( false === $altered ) {
-			throw new RuntimeException( 'Making reviewers.wp_user_id unique failed.' );
-		}
-	}
-
-	/**
-	 * v9: manager triage fields — a single assignee (WP user) and a due date,
-	 * both nullable because neither is part of reviewer-created feedback.
-	 */
-	private function upgrade_to_v9( \wpdb $wpdb, array $tables ): void {
-		if ( ! $this->column_exists( $wpdb, $tables['feedback'], 'assignee_wp_user_id' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN assignee_wp_user_id bigint(20) unsigned DEFAULT NULL', $tables['feedback'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding feedback.assignee_wp_user_id failed.' );
-			}
-		}
-		if ( ! $this->column_exists( $wpdb, $tables['feedback'], 'due_date_utc' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN due_date_utc datetime DEFAULT NULL', $tables['feedback'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding feedback.due_date_utc failed.' );
-			}
-		}
-	}
-
-	/**
-	 * v10: guest-link rights/mode/scope. Every default mirrors the old
-	 * behaviour — full rights, comment mode, site scope, no page binding —
-	 * so existing links keep working unchanged without any row rewrite.
-	 */
-	private function upgrade_to_v10( \wpdb $wpdb, array $tables ): void {
-		if ( ! $this->column_exists( $wpdb, $tables['review_links'], 'can_view' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN can_view tinyint(1) NOT NULL DEFAULT 1', $tables['review_links'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding review_links.can_view failed.' );
-			}
-		}
-		if ( ! $this->column_exists( $wpdb, $tables['review_links'], 'can_comment' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN can_comment tinyint(1) NOT NULL DEFAULT 1', $tables['review_links'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding review_links.can_comment failed.' );
-			}
-		}
-		if ( ! $this->column_exists( $wpdb, $tables['review_links'], 'widget_mode' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN widget_mode varchar(20) NOT NULL DEFAULT 'comment'", $tables['review_links'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding review_links.widget_mode failed.' );
-			}
-		}
-		if ( ! $this->column_exists( $wpdb, $tables['review_links'], 'scope' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN scope varchar(20) NOT NULL DEFAULT 'site'", $tables['review_links'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding review_links.scope failed.' );
-			}
-		}
-		if ( ! $this->column_exists( $wpdb, $tables['review_links'], 'page_key' ) ) {
-			$added = $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN page_key varchar(2048) NULL DEFAULT NULL', $tables['review_links'] ) );
-			if ( false === $added ) {
-				throw new RuntimeException( 'Adding review_links.page_key failed.' );
-			}
-		}
-	}
-
-	/**
-	 * v11: page_key becomes TEXT on both tables that carry it.
-	 *
-	 * varchar(2048) under utf8mb4 reserves 8194 bytes inside the clustered
-	 * index record. That put feedback at 9111 bytes and review_links at 9273,
-	 * both over InnoDB's 8126-byte row limit. ROW_FORMAT=DYNAMIC let CREATE
-	 * TABLE through anyway, so installs worked and the overflow went unnoticed,
-	 * but MariaDB's instant-ALTER path checks the full theoretical record: every
-	 * DROP COLUMN on those tables failed with "Row size too large", and a host
-	 * defaulting to ROW_FORMAT=COMPACT would have failed the install outright.
-	 *
-	 * TEXT stores a 20-byte off-page pointer instead. The 2048-byte URL cap in
-	 * PageIdentity is unchanged, page_key is only ever compared for equality,
-	 * and feedback's KEY page_key (page_key(191)) prefix index survives the
-	 * MODIFY untouched, so no query plan changes.
-	 */
-	private function upgrade_to_v11( \wpdb $wpdb, array $tables ): void {
-		if ( false === $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY page_key text NOT NULL', $tables['feedback'] ) ) ) {
-			throw new RuntimeException( 'Converting feedback.page_key to TEXT failed: ' . $wpdb->last_error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing diagnostic; the message is a literal plus the database driver's own error string, never user input.
-		}
-		if ( false === $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY page_key text NULL', $tables['review_links'] ) ) ) {
-			throw new RuntimeException( 'Converting review_links.page_key to TEXT failed: ' . $wpdb->last_error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing diagnostic; the message is a literal plus the database driver's own error string, never user input.
-		}
-	}
 
 	/** v12: the tag tables were never read or written by any release; drop them. */
 	private function upgrade_to_v12( \wpdb $wpdb, string $base ): void {
@@ -372,33 +219,13 @@ final class Installer {
 		return is_array( $found ) && array() !== $found;
 	}
 
-	private function rehash_reviewer_emails( \wpdb $wpdb, string $reviewers_table ): void {
-		$key    = PersistentKey::bytes( LocalReviewerRepository::EMAIL_HASH_KEY_OPTION );
-		$cipher = new WpPrivateDataCipher();
-		$rows   = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT id, email_ciphertext FROM %i WHERE email_ciphertext IS NOT NULL', $reviewers_table ),
-			ARRAY_A
-		);
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$email = $cipher->decrypt( (string) $row['email_ciphertext'] );
-			if ( ! is_string( $email ) || '' === $email ) {
-				continue; // Undecryptable under the current cipher key: its lookup was already dead.
-			}
-			$wpdb->update(
-				$reviewers_table,
-				array( 'email_hash' => hash_hmac( 'sha256', strtolower( $email ), $key ) ),
-				array( 'id' => (int) $row['id'] ),
-				array( '%s' ),
-				array( '%d' )
-			);
-		}
-	}
-
 	private function assert_tables_exist( array $tables ): void {
 		global $wpdb;
 		$missing = array();
 		foreach ( $tables as $table ) {
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			// lower_case_table_names 1 and 2 report a mixed-case prefix in lower case.
+			if ( ! is_string( $found ) || 0 !== strcasecmp( $found, $table ) ) {
 				$missing[] = $table;
 			}
 		}
@@ -406,6 +233,32 @@ final class Installer {
 			throw new RuntimeException(
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing diagnostic listing internal table names, never user input.
 				'Vifee schema incomplete after dbDelta; missing tables: ' . implode( ', ', $missing )
+				. '. Check the database errors logged above this entry.'
+			);
+		}
+	}
+
+	/**
+	 * dbDelta() reports nothing when an ALTER fails, and the version saved after
+	 * it would stop the upgrade from ever being tried again.
+	 *
+	 * @param string[] $statements
+	 */
+	private function assert_columns_exist( \wpdb $wpdb, array $statements ): void {
+		$missing = array();
+		foreach ( $statements as $statement ) {
+			foreach ( Schema::columns( $statement ) as $table => $columns ) {
+				foreach ( $columns as $column ) {
+					if ( ! $this->column_exists( $wpdb, $table, $column ) ) {
+						$missing[] = $table . '.' . $column;
+					}
+				}
+			}
+		}
+		if ( array() !== $missing ) {
+			throw new RuntimeException(
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- developer-facing diagnostic listing internal column names, never user input.
+				'Vifee schema incomplete after dbDelta; missing columns: ' . implode( ', ', $missing )
 				. '. Check the database errors logged above this entry.'
 			);
 		}

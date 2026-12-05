@@ -14,6 +14,14 @@ final class RequestActorResolver {
 	public const COOKIE      = 'vifee_review_session';
 	public const CSRF_COOKIE = 'vifee_review_csrf';
 
+	/**
+	 * Sites of a network in subdirectories share one cookie path, so each
+	 * site's guest session needs its own cookie names.
+	 */
+	public static function cookie_name( string $base = self::COOKIE ): string {
+		return is_multisite() ? $base . '_' . get_current_blog_id() : $base;
+	}
+
 	/** @var \WeakMap<string> Per-request memoization (see resolve()). */
 	private \WeakMap $cache;
 
@@ -22,8 +30,7 @@ final class RequestActorResolver {
 	}
 
 	public function resolve( \WP_REST_Request $request, bool $mutation = false ): ?Actor {
-		// Every route calls resolve() twice (permission_callback + callback);
-		// without this memoization each request paid two session lookups.
+		// Every route calls resolve() twice (permission_callback + callback).
 		// WeakMap (NOT spl_object_id, whose values are recycled after GC)
 		// keys entries to the live request object only.
 		$slot  = $mutation ? 'mutate' : 'read';
@@ -76,30 +83,28 @@ final class RequestActorResolver {
 
 	public function guest_csrf_token(): ?string {
 		$secret = $this->cookie_secret();
-		$csrf   = isset( $_COOKIE[ self::CSRF_COOKIE ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::CSRF_COOKIE ] ) ) : '';
+		$csrf   = isset( $_COOKIE[ self::cookie_name( self::CSRF_COOKIE ) ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ self::cookie_name( self::CSRF_COOKIE ) ] ) ) : '';
 		return '' !== $secret && '' !== $csrf && $this->review_access->validate_csrf( $secret, $csrf ) ? $csrf : null;
 	}
 
 	/**
 	 * The secret is an opaque random token that only ever feeds hash_hmac() and
-	 * hash_equals() — sanitize_text_field() would corrupt a future binary-ish
+	 * hash_equals(). sanitize_text_field() would corrupt a future binary-ish
 	 * format for zero security gain, so the value is length-capped and stripped
 	 * of control characters instead.
-	 *
-	 * Both of those are load-bearing: trim() alone only clears the ENDS, so a
-	 * control byte in the middle used to survive, and the docblock claimed a
-	 * stripping the code never performed.
 	 */
 	private function cookie_secret(): string {
-		if ( ! isset( $_COOKIE[ self::COOKIE ] ) || ! is_string( $_COOKIE[ self::COOKIE ] ) ) {
+		$name = self::cookie_name();
+		if ( ! isset( $_COOKIE[ $name ] ) || ! is_string( $_COOKIE[ $name ] ) ) {
 			return ''; }
 		// A sibling subdomain can plant a second cookie of this name and PHP
 		// keeps only one of the two: trust neither.
 		$header = isset( $_SERVER['HTTP_COOKIE'] ) ? (string) $_SERVER['HTTP_COOKIE'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only counted, never used.
-		if ( 1 < preg_match_all( '/(?:^|;)\s*' . self::COOKIE . '=/', $header ) ) {
+		// PHP also reads "vifee.review.session" and "vifee review session" as this name.
+		if ( 1 < preg_match_all( '/(?:^|;)\s*' . str_replace( '_', '[_. ]', $name ) . '=/', $header ) ) {
 			return ''; }
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- deliberately not sanitize_text_field()ed (see above); control characters are removed outright on the next line.
-		$secret = preg_replace( '/[\x00-\x1F\x7F]/', '', trim( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) );
+		$secret = preg_replace( '/[\x00-\x1F\x7F]/', '', trim( wp_unslash( $_COOKIE[ $name ] ) ) );
 		return null === $secret || '' === $secret || strlen( $secret ) > 512 ? '' : $secret;
 	}
 }

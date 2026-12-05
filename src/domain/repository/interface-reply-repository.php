@@ -30,6 +30,5 @@ interface ReplyRepository {
 	 */
 	public function count_for_many_feedback( array $feedback_uuids ): array;
 
-	/** Delete every reply belonging to a feedback thread. */
 	public function delete_all_for_feedback( Uuid $feedback_uuid ): void;
 }

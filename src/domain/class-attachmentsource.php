@@ -67,7 +67,6 @@ final class AttachmentSource {
 		return $this->value;
 	}
 
-	/** The capability that must be enabled for this source to be accepted. */
 	public function required_capability(): string {
 		return $this->capability;
 	}

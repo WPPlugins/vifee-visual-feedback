@@ -28,10 +28,7 @@ final class WorkflowIssueType {
 	public function __construct( string $key, string $label, private readonly bool $is_default = false, string $color = '#6b7177' ) {
 		$this->key   = self::validate_key( $key, 'issue type' );
 		$this->label = self::validate_label( $label, 'issue type' );
-		if ( 1 !== preg_match( '/^#[0-9a-f]{6}$/i', $color ) ) {
-			throw new \InvalidArgumentException( 'Issue type colour must be #rrggbb.' );
-		}
-		$this->color = strtolower( $color );
+		$this->color = self::validate_color( $color, 'issue type' );
 	}
 
 	public function key(): string {

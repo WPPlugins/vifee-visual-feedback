@@ -17,7 +17,7 @@ final class WpRateLimiter implements RateLimiter {
 		$window_seconds = max( 1, $window_seconds );
 		// Fixed (non-sliding) window: the bucket index is part of the cache key, so
 		// the TTL never needs to be renewed by later requests and a busy attacker
-		// can no longer keep the block alive forever by staying under the radar.
+		// cannot keep the block alive forever by staying under the radar.
 		$window_index = (int) floor( time() / $window_seconds );
 		$cache_key    = hash_hmac( 'sha256', $bucket . '|' . $key . '|' . $window_index, wp_salt( 'nonce' ) );
 		$expiry       = $window_seconds + 5;
@@ -33,10 +33,9 @@ final class WpRateLimiter implements RateLimiter {
 
 	/**
 	 * `wp_cache_add()` followed by `wp_cache_incr()` is effectively atomic on a
-	 * persistent object cache backend (Redis/Memcached), unlike the previous
-	 * get_transient()/set_transient() pair which lost increments under
-	 * concurrent requests (TOCTOU). A backend without incr support falls back
-	 * to the transient counter rather than leaving the bucket uncounted.
+	 * persistent object cache backend (Redis/Memcached). A backend without incr
+	 * support falls back to the transient counter rather than leaving the bucket
+	 * uncounted.
 	 */
 	private function increment_via_object_cache( string $cache_key, int $expiry ): int {
 		wp_cache_add( $cache_key, 0, self::CACHE_GROUP, $expiry );
@@ -47,16 +46,32 @@ final class WpRateLimiter implements RateLimiter {
 	}
 
 	/**
-	 * Fallback for sites without a persistent object cache. The Transients API
-	 * has no atomic increment, so this remains best-effort under heavy
-	 * concurrency, but the fixed-window bucketing above already removes the
-	 * "block never expires" defect, which was the more serious issue.
+	 * Fallback for sites without a persistent object cache. The counter lives
+	 * in a transient-shaped option row and is incremented in one upsert, so
+	 * concurrent requests cannot both read the same value and lose a hit;
+	 * WordPress's own expired-transient cleanup removes the rows.
 	 */
 	private function increment_via_transient( string $cache_key, int $expiry ): int {
-		$transient_key = 'vifee_rate_' . $cache_key;
-		$current       = get_transient( $transient_key );
-		$count         = ( false === $current ? 0 : (int) $current ) + 1;
-		set_transient( $transient_key, $count, $expiry );
-		return $count;
+		global $wpdb;
+		$name = '_transient_vifee_rate_' . $cache_key;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- an atomic counter is the point; the options API has no increment.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
+				$wpdb->options,
+				'_transient_timeout_vifee_rate_' . $cache_key,
+				(string) ( time() + $expiry )
+			)
+		);
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO %i (option_name, option_value, autoload) VALUES (%s, '1', 'off') ON DUPLICATE KEY UPDATE option_value = option_value + 1",
+				$wpdb->options,
+				$name
+			)
+		);
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $name ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+		return max( 1, $count );
 	}
 }

@@ -11,10 +11,7 @@ use Vifee\Infrastructure\WordPress\Capabilities;
 
 /**
  * Parses the manager-only assignee/dueDate fields of a feedback PATCH body.
- * Split out of FeedbackController::update() (review doc §2.4) so the
- * triage-field rules — who may touch them, what a bare 0/'' clears, how a
- * calendar day becomes a UTC deadline — can be read and tested on their own.
- * Key PRESENCE (not value) expresses intent: only managers may touch these
+ * Key presence (not value) expresses intent: only managers may touch these
  * fields at all, so a reviewer's `{assignee: 0}` is a 403, not a silent no-op.
  */
 final class FeedbackAssignmentInput {

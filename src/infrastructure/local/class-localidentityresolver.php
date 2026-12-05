@@ -13,6 +13,9 @@ use Vifee\Domain\Clock;
 use Vifee\Domain\UuidGenerator;
 
 final class LocalIdentityResolver {
+	/** @var array<int, string> A batched list hydrates many rows of few authors. */
+	private array $public_identities = array();
+
 	public function __construct(
 		private readonly \wpdb $wpdb,
 		private readonly string $table,
@@ -54,27 +57,22 @@ final class LocalIdentityResolver {
 	}
 
 	public function public_identity( int $local_id ): string {
+		if ( isset( $this->public_identities[ $local_id ] ) ) {
+			return $this->public_identities[ $local_id ];
+		}
 		$wpdb = $this->wpdb;
 		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT uuid, wp_user_id FROM %i WHERE id = %d', $this->table, $local_id ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
 			throw new RuntimeException( 'Reviewer identity is missing.' ); }
-		return null !== $row['wp_user_id'] ? 'wp:' . (int) $row['wp_user_id'] : 'reviewer:' . $row['uuid'];
-	}
-
-	public function display_name( int $local_id ): string {
-		$wpdb = $this->wpdb;
-		$name = $wpdb->get_var( $wpdb->prepare( 'SELECT display_name FROM %i WHERE id = %d', $this->table, $local_id ) );
-		if ( ! is_string( $name ) || '' === $name ) {
-			throw new RuntimeException( 'Reviewer display name is missing.' );
-		}
-		return $name;
+		$this->public_identities[ $local_id ] = null !== $row['wp_user_id'] ? 'wp:' . (int) $row['wp_user_id'] : 'reviewer:' . $row['uuid'];
+		return $this->public_identities[ $local_id ];
 	}
 
 	private function insert( Actor $actor, ?int $wp_user_id ): int {
 		$wpdb = $this->wpdb;
 		$now  = $this->clock->now()->database_value();
 		// display_name is a NOT NULL varchar(80) and the domain treats it as
-		// required (see display_name()): an empty WP display_name would make
+		// required (see Reviewer): an empty WP display_name would make
 		// every later hydrate of this author throw, so fall back to something
 		// stable instead of persisting a row that breaks its own threads.
 		$name = trim( (string) $actor->display_name() );
@@ -97,9 +95,10 @@ final class LocalIdentityResolver {
 		);
 		if ( false === $ok ) {
 			// UNIQUE(wp_user_id) lost a race against a parallel first request
-			// for the same WP user: its row is committed by now — return it.
+			// for the same WP user: its row is committed by now — return it. A
+			// locking read sees it even inside the caller's REPEATABLE READ snapshot.
 			if ( null !== $wp_user_id ) {
-				$existing = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE wp_user_id = %d', $this->table, $wp_user_id ) );
+				$existing = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE wp_user_id = %d LOCK IN SHARE MODE', $this->table, $wp_user_id ) );
 				if ( null !== $existing ) {
 					return (int) $existing;
 				}

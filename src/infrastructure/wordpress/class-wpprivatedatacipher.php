@@ -23,11 +23,6 @@ final class WpPrivateDataCipher implements PrivateDataCipher {
 		return bin2hex( $iv . $tag . $encrypted );
 	}
 
-	/**
-	 * Decrypts a ciphertext, returning null (rather than throwing) when the
-	 * value cannot be decrypted, so a corrupted or foreign value never crashes
-	 * a request that merely lists reviewers.
-	 */
 	public function decrypt( string $ciphertext ): ?string {
 		$payload = 1 === preg_match( '/^(?:[0-9a-f]{2})+$/i', $ciphertext ) ? hex2bin( $ciphertext ) : false;
 		if ( false === $payload || strlen( $payload ) < 29 ) {

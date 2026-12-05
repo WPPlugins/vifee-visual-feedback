@@ -20,6 +20,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
+	/** @var list<string>|null */
+	private ?array $statuses = null;
+
+	/** @var list<string>|null */
+	private ?array $priorities = null;
+
+	private ?string $default_status = null;
+
+	private ?string $default_priority = null;
 
 	public function __construct(
 		private readonly \wpdb $wpdb,
@@ -54,12 +63,54 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 
 	/** @return list<string> */
 	private function allowed_statuses(): array {
-		return $this->workflow_values( static fn ( WorkflowRepository $w ): array => $w->status_keys(), WorkflowRepository::FIXED_STATUS_KEYS );
+		return $this->statuses ??= $this->workflow_values( static fn ( WorkflowRepository $w ): array => $w->status_keys(), WorkflowRepository::FIXED_STATUS_KEYS );
 	}
 
 	/** @return list<string> */
 	private function allowed_priorities(): array {
-		return $this->workflow_values( static fn ( WorkflowRepository $w ): array => $w->priority_keys(), WorkflowRepository::FIXED_PRIORITY_KEYS );
+		return $this->priorities ??= $this->workflow_values( static fn ( WorkflowRepository $w ): array => $w->priority_keys(), WorkflowRepository::FIXED_PRIORITY_KEYS );
+	}
+
+	private function default_status(): string {
+		return $this->default_status ??= null === $this->workflow ? 'open' : $this->workflow->default_status()->key();
+	}
+
+	private function default_priority(): string {
+		return $this->default_priority ??= null === $this->workflow || array() === $this->workflow->priority_keys() ? 'normal' : $this->workflow->default_priority()->key();
+	}
+
+	/**
+	 * The predicate for a status or priority selection and the values binding
+	 * it. No selection means no predicate: an IN over the workflow's keys hides
+	 * rows whose key left the workflow, as custom statuses do when an add-on's
+	 * licence lapses. Those rows show under the default, so selecting it finds them.
+	 *
+	 * @param list<string> $allowed
+	 * @return array{0:string,1:list<string>}
+	 */
+	private static function enum_filter( string $column, array $selected, array $allowed, string $default_key ): array {
+		$values = array_values( array_intersect( array_unique( array_map( 'strval', $selected ) ), $allowed ) );
+		if ( array() === $values ) {
+			return array( '', array() );
+		}
+		$in = "$column IN (" . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ')';
+		if ( ! in_array( $default_key, $values, true ) ) {
+			return array( " AND $in", $values );
+		}
+		return array(
+			" AND ($in OR $column NOT IN (" . implode( ', ', array_fill( 0, count( $allowed ), '%s' ) ) . '))',
+			array_merge( $values, $allowed ),
+		);
+	}
+
+	/** @return array{0:string,1:list<string>} */
+	private function status_filter( array $filters ): array {
+		return self::enum_filter( 'f.status', (array) ( $filters['status'] ?? array() ), $this->allowed_statuses(), $this->default_status() );
+	}
+
+	/** @return array{0:string,1:list<string>} */
+	private function priority_filter( array $filters ): array {
+		return self::enum_filter( 'f.priority', (array) ( $filters['priority'] ?? array() ), $this->allowed_priorities(), $this->default_priority() );
 	}
 
 	/**
@@ -71,24 +122,22 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 	 * An empty search term drops the LIKE group rather than binding '%%',
 	 * which MySQL cannot fold away and which forced a scan on every listing.
 	 *
-	 * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- $status_ph/$priority_ph are fixed runs of %s tokens mirroring the workflow whitelist, never user input.
+	 * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- enum_filter() yields fixed runs of %s tokens, never user input.
 	 */
-	private function where_sql( bool $with_status, bool $with_search, ?array $source = null ): string {
-		$sql = $with_search ? '(f.content LIKE %s OR f.canonical_url LIKE %s OR r.display_name LIKE %s)' : '1 = 1';
+	private function where_sql( array $filters, bool $with_status ): string {
+		$sql = self::has_search( $filters ) ? '(f.content LIKE %s OR f.canonical_url LIKE %s OR r.display_name LIKE %s)' : '1 = 1';
 		if ( $with_status ) {
-			$status_ph = implode( ', ', array_fill( 0, count( $this->allowed_statuses() ), '%s' ) );
-			$sql      .= ' AND f.status IN (' . $status_ph . ')';
+			$sql .= $this->status_filter( $filters )[0];
 		}
-		$priority_ph = implode( ', ', array_fill( 0, count( $this->allowed_priorities() ), '%s' ) );
-		$sql        .= ' AND f.priority IN (' . $priority_ph . ')
-			AND (%s = \'\' OR FIND_IN_SET(f.issue_type, %s) > 0)
+		$sql .= $this->priority_filter( $filters )[0];
+		$sql .= ' AND (%s = \'\' OR FIND_IN_SET(f.issue_type, %s) > 0)
 			AND (%s = \'\' OR r.uuid = %s)
 			AND (%d = 0 OR f.assignee_wp_user_id = %d)
 			AND (%s = \'\' OR f.created_at_utc >= %s)
 			AND (%s = \'\' OR f.created_at_utc <= %s)
 			AND (%s = \'\' OR f.due_date_utc >= %s)
 			AND (%s = \'\' OR f.due_date_utc <= %s)';
-		$sql        .= self::uuid_source_predicate( $source );
+		$sql .= self::uuid_source_predicate( self::uuid_source( $filters ) );
 		return $sql;
 	}
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
@@ -183,29 +232,23 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 		$page     = max( 1, (int) ( $filters['page'] ?? 1 ) );
 		$per_page = min( 500, max( 1, (int) ( $filters['per_page'] ?? 20 ) ) );
 		$args     = $this->query_args( $filters );
-		// Placeholder runs mirror the workflow-driven whitelist lengths; the
-		// values themselves arrive through query_args()'s spread below.
-		$where = $this->where_sql( true, self::has_search( $filters ), self::uuid_source( $filters ) );
+		// The values arrive through query_args()'s spread below.
+		$where = $this->where_sql( $filters, true );
 		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $where is where_sql()'s placeholder skeleton, bound below via $wpdb->prepare(...$args); never raw input.
-		$count = (int) $wpdb->get_var(
+		// `uncounted => true` (the export, which reads batch after batch): `total` is then only this page's size.
+		$count = ! empty( $filters['uncounted'] ) ? null : (int) $wpdb->get_var(
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders are spread from $args via ...$args, which this sniff cannot count; query_args() always returns one value per %-token above.
 			$wpdb->prepare(
 				'SELECT COUNT(*) FROM %i f JOIN %i r ON r.id = f.author_reviewer_id WHERE ' . $where, // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- $where is built by where_sql() from fixed literals/placeholders, never user input.
 				...$args
 			)
 		);
-		// Built from a fixed whitelist (not interpolated user input), so it is safe to
-		// place directly into the query string as a literal ORDER BY clause. Doing so
-		// (instead of the previous `CASE WHEN %s = '...'` placeholders) lets a static
-		// ORDER BY actually be eligible for an index, rather than forcing a filesort
-		// on every request regardless of which sort the caller asked for.
 		$order_by = $this->order_by_clause( (string) ( $filters['sort'] ?? 'newest' ) );
 		$row_args = array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) );
 		// The ORDER BY clause is concatenated because it is a literal chosen by
 		// order_by_clause() from a closed whitelist; every value that can come
 		// from a caller still goes through a placeholder. The suppression has to
-		// sit on this PHP line: written inside the SQL string it suppressed
-		// nothing and was shipped to MySQL as a comment on every request.
+		// sit on this PHP line: inside the SQL string it would reach MySQL as a comment.
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- MySQL accepts no placeholder in ORDER BY; $order_by is a whitelist literal.
 		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- same $where as above, bound below via $wpdb->prepare(...$row_args).
 		$rows = $wpdb->get_results(
@@ -221,13 +264,14 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 		$safe_rows         = is_array( $rows ) ? $rows : array();
+		$count           ??= count( $safe_rows );
 		$feedback_ids      = array_map( static fn ( array $row ): int => (int) $row['id'], $safe_rows );
 		$reply_counts      = $this->counts_by_feedback_id( $this->replies_table, $feedback_ids );
 		$attachment_counts = $this->counts_by_feedback_id( $this->attachments_table, $feedback_ids );
 
 		return array(
 			'items'      => array_map(
-				fn ( array $row ): array => $this->present_row( $row, $reply_counts, $attachment_counts, $excerpt ),
+				fn ( array $row ): array => $this->present_row( $row, $reply_counts, $attachment_counts, $excerpt, ! empty( $filters['stored_keys'] ) ),
 				$safe_rows
 			),
 			'total'      => $count,
@@ -239,17 +283,12 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 	}
 
 	/**
-	 * Counts feedback per status, applying every filter except the status
-	 * filter itself (search, priority, issue type, author, assignee, created
-	 * and due date ranges), so the status-tab counters reported to the admin
-	 * UI stay correct no matter which status tab is currently selected.
-	 *
 	 * @param array<string, mixed> $filters Sanitized query filters (status is ignored).
 	 * @return array<string, int>
 	 */
 	public function status_counts( array $filters ): array {
 		$wpdb  = $this->wpdb;
-		$where = $this->where_sql( false, self::has_search( $filters ), self::uuid_source( $filters ) );
+		$where = $this->where_sql( $filters, false );
 		$args  = $this->query_args( $filters, false );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- $where is built by where_sql() from fixed literals/placeholders, never user input.
@@ -268,10 +307,8 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 
 		$counts = array_fill_keys( $this->allowed_statuses(), 0 );
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$status = (string) $row['status'];
-			if ( isset( $counts[ $status ] ) ) {
-				$counts[ $status ] = (int) $row['total'];
-			}
+			$status            = isset( $counts[ (string) $row['status'] ] ) ? (string) $row['status'] : $this->default_status();
+			$counts[ $status ] = ( $counts[ $status ] ?? 0 ) + (int) $row['total'];
 		}
 		return $counts;
 	}
@@ -296,18 +333,16 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 
 	/**
 	 * The value list matching where_sql( $with_status )'s placeholders, in
-	 * order. Both callers share it: status_counts() passes false so the status
-	 * predicate — and its values — drop out of the pair together. Building the
-	 * two lists separately let them drift out of step with the SQL, and a
-	 * placeholder/value mismatch makes wpdb::prepare() return an empty string
-	 * rather than fail loudly.
+	 * order. status_counts() passes false so the status predicate and its values
+	 * drop out together. A placeholder/value mismatch makes wpdb::prepare()
+	 * return an empty string rather than fail loudly.
 	 *
 	 * @return list<mixed>
 	 */
 	private function query_args( array $filters, bool $with_status = true ): array {
 		$search      = '%' . $this->wpdb->esc_like( trim( (string) ( $filters['q'] ?? '' ) ) ) . '%';
-		$statuses    = $with_status ? $this->fixed_values( (array) ( $filters['status'] ?? array() ), $this->allowed_statuses() ) : array();
-		$priorities  = $this->fixed_values( (array) ( $filters['priority'] ?? array() ), $this->allowed_priorities() );
+		$statuses    = $with_status ? $this->status_filter( $filters )[1] : array();
+		$priorities  = $this->priority_filter( $filters )[1];
 		$issue_types = $this->issue_type_csv( (array) ( $filters['issueType'] ?? array() ) );
 		$author      = (string) ( $filters['author'] ?? '' );
 		$assignee    = (int) ( $filters['assignee'] ?? 0 );
@@ -368,23 +403,13 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 	 * Builds the FIND_IN_SET() haystack for the issue-type filter. Unlike
 	 * status/priority, issue type is optional (an empty-string "no type" is a
 	 * legal value outside the fixed enum), so an empty selection has to mean
-	 * "match every row, including untyped ones" rather than "match the fixed
-	 * list of known types" — the fixed_values()/IN() approach used for
-	 * status/priority would silently hide every untyped row instead.
+	 * "match every row, including untyped ones".
 	 */
 	private function issue_type_csv( array $selected ): string {
 		$allowed = $this->workflow_values( static fn ( WorkflowRepository $w ): array => $w->issue_type_keys(), WorkflowRepository::FIXED_ISSUE_TYPE_KEYS );
 		return implode( ',', array_values( array_intersect( array_unique( $selected ), $allowed ) ) );
 	}
 
-	/** @param list<string> $allowed */
-	private function fixed_values( array $selected, array $allowed ): array {
-		$values = array_values( array_intersect( array_unique( $selected ), $allowed ) );
-		if ( array() === $values ) {
-			return $allowed;
-		}
-		return array_pad( $values, count( $allowed ), '__vifee_unmatched__' );
-	}
 
 	/**
 	 * Batched (one query per table, not one per row) so a 20-item page never
@@ -418,7 +443,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 	 * @param array<int, int>      $reply_counts       Reply count keyed by feedback id.
 	 * @param array<int, int>      $attachment_counts  Attachment count keyed by feedback id.
 	 */
-	private function present_row( array $row, array $reply_counts = array(), array $attachment_counts = array(), bool $excerpt = false ): array {
+	private function present_row( array $row, array $reply_counts = array(), array $attachment_counts = array(), bool $excerpt = false, bool $stored_keys = false ): array {
 		$metadata = json_decode( (string) $row['metadata_json'], true );
 		$anchor   = json_decode( (string) $row['anchor_json'], true );
 		$id       = (int) $row['id'];
@@ -431,25 +456,24 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 			? null
 			: \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', (string) $row['due_date_utc'], new \DateTimeZone( 'UTC' ) );
 		// The calendar day the manager originally picked, re-derived in SITE
-		// time (never the browser's): FeedbackController::update() stores a
-		// due date as 23:59:59 site-time converted to UTC, so slicing the UTC
-		// string back to 10 chars can land on the wrong day whenever the site
-		// timezone differs from UTC (review doc §1.4's America/New_York
-		// example). Re-deriving it here means the admin panel never needs to
-		// know the site timezone at all.
+		// time (never the browser's): FeedbackAssignmentInput stores a due date
+		// as 23:59:59 site-time converted to UTC, so slicing the UTC string back
+		// to 10 chars can land on the wrong day whenever the site timezone
+		// differs from UTC. The admin panel never needs the site timezone.
 		$due_date_local_day = $due_date_utc instanceof \DateTimeImmutable
 			? $due_date_utc->setTimezone( wp_timezone() )->format( 'Y-m-d' )
 			: null;
 		return array(
 			'uuid'            => (string) $row['uuid'],
+			'number'          => $id,
 			'page'            => array(
 				'canonicalUrl' => (string) $row['canonical_url'],
 				'pageKey'      => (string) $row['page_key'],
 			),
 			'anchor'          => is_array( $anchor ) ? $anchor : array(),
 			'content'         => $excerpt && self::EXCERPT_LENGTH < mb_strlen( (string) $row['content'] ) ? mb_substr( (string) $row['content'], 0, self::EXCERPT_LENGTH ) . '…' : (string) $row['content'],
-			'status'          => (string) $row['status'],
-			'priority'        => (string) $row['priority'],
+			'status'          => $stored_keys || in_array( (string) $row['status'], $this->allowed_statuses(), true ) ? (string) $row['status'] : $this->default_status(),
+			'priority'        => $stored_keys || in_array( (string) $row['priority'], $this->allowed_priorities(), true ) ? (string) $row['priority'] : $this->default_priority(),
 			'issueType'       => (string) $row['issue_type'],
 			'assignee'        => null === $row['assignee_wp_user_id'] ? null : array( 'id' => (int) $row['assignee_wp_user_id'] ),
 			'dueDateUtc'      => $due_date_utc instanceof \DateTimeImmutable ? $due_date_utc->format( DATE_RFC3339 ) : null,
@@ -464,7 +488,7 @@ final class LocalAdminFeedbackQuery implements AdminFeedbackQueryRepository {
 			'recordVersion'   => (int) $row['record_version'],
 			// Explicit UTC offset, never mysql_to_rfc3339(): the core helper
 			// drops the offset, which makes `new Date()` in the admin app
-			// parse the value as site-local time (review doc §1.4).
+			// parse the value as site-local time.
 			'createdAt'       => UtcTimestamp::from_string( (string) $row['created_at_utc'] )->iso8601(),
 			'updatedAt'       => UtcTimestamp::from_string( (string) $row['updated_at_utc'] )->iso8601(),
 		);

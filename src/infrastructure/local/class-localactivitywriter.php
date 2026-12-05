@@ -61,4 +61,19 @@ final class LocalActivityWriter implements ActivityWriter {
 			throw new RuntimeException( 'Activity could not be recorded.' );
 		}
 	}
+
+	public function delete_all_for_feedback( Uuid $feedback_uuid ): void {
+		$wpdb   = $this->wpdb;
+		$result = $wpdb->query(
+			$wpdb->prepare(
+				'DELETE a FROM %i a INNER JOIN %i f ON f.id = a.feedback_id WHERE f.uuid = %s',
+				$this->activity_table,
+				$this->feedback_table,
+				$feedback_uuid->value()
+			)
+		);
+		if ( false === $result ) {
+			throw new RuntimeException( 'Thread activity could not be deleted.' );
+		}
+	}
 }

@@ -44,8 +44,7 @@ final class BootstrapService {
 	 * $review_link is the link behind a guest session (see
 	 * ReviewAccessService::link_for_session_actor()). When present for a
 	 * non-manager the payload gains `rights`/`mode` so the widget can honour
-	 * what the shared link allows. Managers keep the exact payload shape they
-	 * always had — no rights key, whatever the caller passes.
+	 * what the shared link allows. Managers get no rights key, whatever the caller passes.
 	 */
 	public function build( Actor $actor, string $api_base, string $locale, ?ReviewLink $review_link = null ): array {
 		$capabilities = array();

@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Vifee\Application\BootstrapService;
 use Vifee\Application\ReviewAccessService;
 use Vifee\Application\ScreenshotPrivacy;
+use Vifee\Application\WidgetLanguage;
 use Vifee\Infrastructure\WordPress\RequestActorResolver;
 
 final class BootstrapController {
@@ -35,13 +36,12 @@ final class BootstrapController {
 		return null !== $this->actors->resolve( $request ); }
 	public function get( \WP_REST_Request $request ): \WP_REST_Response {
 		$actor = $this->actors->resolve( $request );
-		// Guests source rights/mode from the link their session was resolved
-		// against (already loaded during resolution — no second query);
-		// managers pass no link and keep the payload shape they have always had.
+		// Guests take rights/mode from the link their session was resolved against
+		// (already loaded during resolution, no second query); managers pass no link.
 		$link            = null !== $actor && ! $actor->is_wp_user()
 			? $this->review_access->link_for_session_actor( $actor )
 			: null;
-		$data            = $this->service->build( $actor, rest_url( 'vifee/v1' ), determine_locale(), $link );
+		$data            = $this->service->build( $actor, rest_url( 'vifee/v1' ), WidgetLanguage::locale( \Closure::fromCallable( 'get_option' ), determine_locale() ), $link );
 		$data['privacy'] = ScreenshotPrivacy::read( \Closure::fromCallable( 'get_option' ) );
 
 		/**

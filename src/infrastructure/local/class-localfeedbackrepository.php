@@ -108,8 +108,13 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 
 		if ( '' !== $page_key ) {
 			// BINARY: the column collation ignores case, the guest guards do not.
-			$where[]  = 'BINARY f.page_key = %s';
-			$params[] = $page_key;
+			// The plain comparison is what can use KEY page_key.
+			$where[] = 'f.page_key = %s AND BINARY f.page_key = %s';
+			array_push( $params, $page_key, $page_key );
+		}
+		if ( null !== $query->excluded_status() ) {
+			$where[]  = 'f.status <> %s';
+			$params[] = $query->excluded_status();
 		}
 		foreach ( array(
 			array( 'status', $query->statuses() ),
@@ -139,10 +144,8 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 			$where[] = ( 'not_in' === $source['op'] ? 'NOT EXISTS' : 'EXISTS' ) . ' (SELECT 1 FROM %i s WHERE ' . $conditions . ')';
 		}
 
-		// Literal ORDER BY per allowed sort value, qualified with f. now that
-		// the query joins a second table sharing a created_at_utc column name
-		// (MySQL rejects an unqualified ORDER BY column as ambiguous once two
-		// joined tables both have it).
+		// Literal ORDER BY per allowed sort value, qualified with f. because the
+		// joined table has a created_at_utc column too and MySQL rejects it as ambiguous.
 		$order_by = match ( $sort ) {
 			'oldest'        => 'f.created_at_utc ASC, f.id ASC',
 			'priority_high' => "FIELD(f.priority, 'urgent', 'high', 'normal', 'low'), f.created_at_utc DESC, f.id DESC",
@@ -257,10 +260,8 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 	}
 
 	private function hydrate( array $row ): Feedback {
-		// Author identity/display name come from the JOIN above instead of
-		// two extra per-row queries to LocalIdentityResolver (review doc
-		// §2.1) — mirrors the inline pattern LocalReplyRepository::hydrate()
-		// already uses for the same reason.
+		// Author identity and display name come from the JOIN above instead of
+		// two extra per-row queries to LocalIdentityResolver.
 		$author_identity = null !== $row['author_wp_user_id'] ? 'wp:' . (int) $row['author_wp_user_id'] : 'reviewer:' . $row['author_uuid'];
 		return new Feedback(
 			Uuid::from_string( $row['uuid'] ),
@@ -277,7 +278,8 @@ final class LocalFeedbackRepository implements MutableFeedbackRepository {
 			UtcTimestamp::from_string( $row['updated_at_utc'] ),
 			(string) $row['author_display_name'],
 			null === $row['assignee_wp_user_id'] ? null : (int) $row['assignee_wp_user_id'],
-			null === $row['due_date_utc'] ? null : (string) $row['due_date_utc']
+			null === $row['due_date_utc'] ? null : (string) $row['due_date_utc'],
+			(int) $row['id']
 		);
 	}
 

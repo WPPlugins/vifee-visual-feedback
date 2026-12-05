@@ -67,7 +67,6 @@ final class AttachmentController {
 
 	public function upload( \WP_REST_Request $request ): \WP_REST_Response {
 		try {
-			// Staging a blob is a WRITE: read-only links get nothing here.
 			$actor        = $this->actors->resolve( $request, true );
 			$write_denial = $this->guests->write_denial( $actor );
 			if ( null !== $write_denial ) {
@@ -87,13 +86,28 @@ final class AttachmentController {
 				$bytes    = $request->get_body();
 				$filename = sanitize_file_name( (string) $request->get_header( 'X-Vifee-Filename' ) );
 			}
-			$source     = (string) $request->get_header( 'X-Vifee-Source' );
+			$source = (string) $request->get_header( 'X-Vifee-Source' );
+			$source = '' !== $source ? AttachmentSource::from_string( $source, $this->extension_sources ) : AttachmentSource::viewport();
+			$link   = $this->guests->link_for( $actor );
+			/**
+			 * Whether this person may upload from this source now, e.g. an
+			 * add-on's recording that needs a switch and the link's consent.
+			 * Hiding the button in the widget is not enough on its own.
+			 *
+			 * @param bool                          $allowed
+			 * @param string                        $source  Source key, e.g. `viewport` or `replay`.
+			 * @param \Vifee\Domain\Actor           $actor
+			 * @param \Vifee\Domain\ReviewLink|null $link    The guest's review link, null for signed-in users.
+			 */
+			if ( ! apply_filters( 'vifee_attachment_source_allowed', true, $source->value(), $actor, $link ) ) {
+				return $this->error( 'forbidden', __( 'This kind of attachment is not available here.', 'vifee-visual-feedback' ), 403 );
+			}
 			$attachment = $this->service->upload(
 				$actor,
 				$bytes,
 				'' !== $filename ? $filename : 'screenshot',
-				'' !== $source ? AttachmentSource::from_string( $source, $this->extension_sources ) : AttachmentSource::viewport(),
-				$this->guests->link_for( $actor )?->uuid()->value()
+				$source,
+				$link?->uuid()->value()
 			);
 			return $this->success( $this->presenter->present( $attachment ), 201 );
 		} catch ( Throwable $error ) {
@@ -116,10 +130,8 @@ final class AttachmentController {
 	}
 
 	/**
-	 * Streams the attachment as raw bytes instead of embedding it as a hex
-	 * string inside a JSON envelope, which used to double the transfer size
-	 * and hold three copies of the payload in memory at once (raw bytes, hex
-	 * string, serialized JSON).
+	 * Streams the attachment as raw bytes: a hex string inside a JSON envelope
+	 * would double the transfer size and hold three copies of the payload in memory.
 	 */
 	public function download( \WP_REST_Request $request ): \WP_REST_Response {
 		try {
@@ -131,7 +143,7 @@ final class AttachmentController {
 			// shape as a missing attachment, so a uuid can never confirm a
 			// thread on another page.
 			$thread = $this->thread( $uuid );
-			$denial = $this->guests->read_denial_response( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
+			$denial = $this->guests->read_denial_response( $actor, $thread?->page()->key() ) ?? $this->guests->item_denial( $actor, $thread, true );
 			if ( null !== $denial ) {
 				return $denial;
 			}
@@ -150,7 +162,6 @@ final class AttachmentController {
 		}
 	}
 
-	/** The feedback thread an attachment hangs on; null while the blob is temporary/unclaimed or missing. */
 	private function thread( Uuid $attachment_uuid ): ?Feedback {
 		$feedback_uuid = $this->service->parent_feedback_uuid( $attachment_uuid );
 		return null === $feedback_uuid ? null : $this->feedbacks->snapshot_of( $feedback_uuid );

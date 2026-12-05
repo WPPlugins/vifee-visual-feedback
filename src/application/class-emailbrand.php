@@ -1,6 +1,6 @@
 <?php
 /**
- * Name, logo and colours a notification email is branded with.
+ * Name and logo a notification email is branded with.
  *
  * @package Vifee
  */
@@ -17,7 +17,6 @@ final class EmailBrand {
 	public function __construct(
 		public readonly string $name,
 		public readonly ?string $logo_url,
-		public readonly string $accent,
-		public readonly string $on_accent
+		public readonly int $logo_height = 28
 	) {}
 }

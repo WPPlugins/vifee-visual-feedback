@@ -15,11 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class TableRegistry {
 
-	/**
-	 * Return all plugin table names.
-	 *
-	 * @return array<string, string>
-	 */
+	/** @return array<string, string> */
 	public function all( string $prefix ): array {
 		$base = $prefix . 'vifee_';
 

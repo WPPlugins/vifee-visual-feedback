@@ -8,6 +8,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Schema {
+	/**
+	 * The columns a CREATE TABLE statement defines, by table. Relies on the one
+	 * definition per line dbDelta() requires anyway.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	public static function columns( string $statement ): array {
+		if ( 1 !== preg_match( '/^\s*CREATE TABLE\s+(\S+)/i', $statement, $table ) ) {
+			return array();
+		}
+		$columns = array();
+		foreach ( (array) preg_split( '/\R/', $statement ) as $line ) {
+			if ( 1 === preg_match( '/^\s*(\w+)\s/', $line, $word ) && ! in_array( strtoupper( $word[1] ), array( 'CREATE', 'PRIMARY', 'UNIQUE', 'KEY', 'INDEX', 'FULLTEXT', 'SPATIAL' ), true ) ) {
+				$columns[] = $word[1];
+			}
+		}
+		return array( $table[1] => $columns );
+	}
+
 	public function statements( array $tables, string $collate ): array {
 		return array(
 			$this->feedback( $tables['feedback'], $collate ),
@@ -184,7 +203,8 @@ final class Schema {
 			PRIMARY KEY  (id),
 			UNIQUE KEY uuid (uuid),
 			KEY feedback_created (feedback_id,created_at_utc),
-			KEY event_type (event_type)
+			KEY event_type (event_type),
+			KEY actor_reviewer_id (actor_reviewer_id)
 		) $collate;";
 	}
 }

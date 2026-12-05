@@ -38,10 +38,6 @@ final class FeedbackService {
 		private readonly ?StorageCleanupQueue $cleanup = null
 	) {}
 
-	public function create( Actor $actor, FeedbackDraft $draft, string $idempotency_key ): Feedback {
-		return $this->create_or_replay( $actor, $draft, $idempotency_key )[0];
-	}
-
 	/**
 	 * A repeated Idempotency-Key returns the stored item and false, so the
 	 * caller announces only real creations.
@@ -101,7 +97,8 @@ final class FeedbackService {
 	private function apply( Actor $actor, Uuid $uuid, int $expected_version, FeedbackChanges $changes, Feedback $current ): Feedback {
 		return $this->transactions->run(
 			function () use ( $actor, $uuid, $expected_version, $changes, $current ): Feedback {
-				$updated = $this->feedback->update( $uuid, $expected_version, $changes );
+				// The permission checks ran against $current: refuse when it is not the version being written.
+				$updated = $current->record_version() !== $expected_version ? null : $this->feedback->update( $uuid, $expected_version, $changes );
 				if ( null === $updated ) {
 					throw new ConflictException( __( 'Feedback has changed.', 'vifee-visual-feedback' ) ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 				$this->record_update_activity( $actor, $uuid, $current, $changes );
@@ -118,14 +115,17 @@ final class FeedbackService {
 		$storage_keys = array();
 		$this->transactions->run(
 			function () use ( $actor, $uuid, &$storage_keys ): void {
-				// Recorded before the row disappears: the activity table has no
-				// foreign key, but the delete would otherwise leave nothing to
-				// attach the id to.
-				$this->activity?->record( $uuid, $actor, 'deleted' );
+				// Checked under the thread lock, so a reply posted meanwhile cannot be deleted unseen.
+				$this->feedback->lock_status_for_update( $uuid );
+				if ( ! $actor->is_manager() && 0 < ( $this->replies?->count_for_many_feedback( array( $uuid ) )[ $uuid->value() ] ?? 0 ) ) {
+					throw new AccessDeniedException( __( 'Feedback with replies can only be deleted by the team.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+				}
 				// Cascade children BEFORE the parent row goes: replies, their
-				// attachments and the thread's own screenshots must not outlive
-				// the thread as orphans (rows AND the binary files they point
-				// at — screenshots are personal data).
+				// attachments, the thread's own screenshots and its history must
+				// not outlive the thread as orphans (rows AND the binary files
+				// they point at — screenshots are personal data). The activity
+				// table has no foreign key and nothing reads a deleted thread's log.
+				$this->activity?->delete_all_for_feedback( $uuid );
 				$storage_keys = $this->attachments?->delete_all_for_feedback( $uuid ) ?? array();
 				$this->replies?->delete_all_for_feedback( $uuid );
 				$this->feedback->delete( $uuid );

@@ -23,11 +23,7 @@ use Vifee\Infrastructure\WordPress\Capabilities;
 final class AdminPage {
 	private const MENU_SLUG = 'vifee';
 
-	/**
-	 * Old submenu slugs mapped onto their hash routes inside the single-page
-	 * admin shell. Single source of truth for the legacy redirects; the menu
-	 * entries themselves are gone.
-	 */
+	/** Old submenu slugs mapped onto their hash routes inside the single-page admin shell. */
 	private const LEGACY_PAGES = array(
 		'vifee-settings' => '#/settings',
 		'vifee-export'   => '#/export',
@@ -75,10 +71,9 @@ final class AdminPage {
 	}
 
 	public function register_menu(): void {
-		$name = esc_html( Branding::current()->name() );
 		add_menu_page(
-			$name,
-			$name,
+			esc_html( Branding::current()->name() ),
+			esc_html__( 'Site Feedback', 'vifee-visual-feedback' ),
 			Capabilities::READ_FEEDBACK,
 			self::MENU_SLUG,
 			array( $this, 'render' ),
@@ -93,7 +88,7 @@ final class AdminPage {
 	// is a data: URI. That recoloring is a silhouette mask keyed off alpha,
 	// not the SVG's own fill, so the icon must be flat and background-free.
 	private function menu_icon(): string {
-		$svg = file_get_contents( VIFEE_PATH . 'assets/vifee-pin-icon.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local bundled asset, not a remote URL.
+		$svg = file_get_contents( VIFEE_PATH . 'assets/vifee-menu-icon.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local bundled asset, not a remote URL.
 		return 'data:image/svg+xml;base64,' . base64_encode( (string) $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- data: URI encoding for the admin menu icon, not obfuscation.
 	}
 
@@ -163,17 +158,21 @@ final class AdminPage {
 		wp_add_inline_script(
 			'vifee-admin',
 			// Same hardening flags as FrontendLoader::print_runtime(): this
-			// payload carries user-supplied display names into an inline
-			// <script>, and relying on PHP's default slash-escaping alone to
-			// keep a crafted name from closing the tag is a thinner margin than
-			// this codebase accepts elsewhere.
+			// payload carries user-supplied display names into an inline <script>.
 			'window.vifeeAdminConfig = ' . wp_json_encode(
 				array(
 					'apiPath'       => '/vifee/v1/admin/feedback',
 					'homeUrl'       => home_url( '/' ),
 					'pageHosts'     => SiteHosts::allowed(),
 					'logoUrl'       => Branding::current()->logo_url(),
+					'logoIsVifee'   => Branding::current()->has_vifee_logo(),
 					'brandName'     => Branding::current()->name(),
+					/**
+					 * Filters the short tag shown next to the logo in the panel; empty shows none.
+					 *
+					 * @param string $badge Tag text.
+					 */
+					'brandBadge'    => (string) apply_filters( 'vifee_admin_brand_badge', '' ),
 					'users'         => array_values( $users ),
 					'currentUser'   => $this->current_user_payload(),
 					'pluginVersion' => VIFEE_VERSION,
@@ -187,10 +186,6 @@ final class AdminPage {
 		);
 		if ( is_readable( $style_path ) ) {
 			wp_enqueue_style( 'vifee-admin', VIFEE_URL . 'build/admin/vifee-admin.css', array(), (string) filemtime( $style_path ) );
-			$css = Branding::current()->admin_css();
-			if ( '' !== $css ) {
-				wp_add_inline_style( 'vifee-admin', $css );
-			}
 		}
 	}
 

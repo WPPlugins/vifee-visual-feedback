@@ -20,9 +20,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/src/infrastructure/local/class-privatestoragepath.php';
+
 /**
- * Deletes only what PrivateBinaryStorage writes — flat, uuid-named files plus its
- * guard files — so a misconfigured VIFEE_PRIVATE_DIR can never take anything else.
+ * Deletes only what PrivateBinaryStorage writes (flat files named by a 36-character
+ * key, plus its guard files), so a misconfigured VIFEE_PRIVATE_DIR can never take anything else.
  */
 function vifee_uninstall_remove_dir( string $root ): void {
 	if ( '' === $root || ! is_dir( $root ) ) {
@@ -63,6 +65,7 @@ function vifee_uninstall_site(): bool {
 		$wpdb->prefix . 'vifee_tags',
 		$wpdb->prefix . 'vifee_reviewers',
 	);
+	\Vifee\Infrastructure\Local\PrivateStoragePath::delete_files( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT storage_key FROM %i', $wpdb->prefix . 'vifee_attachments' ) ) );
 	foreach ( $tables as $table ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 	}
@@ -80,6 +83,7 @@ function vifee_uninstall_site(): bool {
 		'vifee_delete_data_on_uninstall',
 		'vifee_admin_access',
 		'vifee_recovery_notified',
+		'vifee_owners_locked_notified',
 		'vifee_crypto_key',
 		'vifee_token_key',
 		'vifee_email_hash_key',
@@ -90,6 +94,7 @@ function vifee_uninstall_site(): bool {
 		'vifee_mask_text',
 		'vifee_mask_selectors',
 		'vifee_auto_screenshot',
+		'vifee_widget_language',
 		'vifee_pending_storage_cleanup',
 		'vifee_last_digest_sent',
 		'vifee_upgrade_failed',

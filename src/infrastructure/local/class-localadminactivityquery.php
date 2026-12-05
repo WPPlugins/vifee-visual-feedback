@@ -54,7 +54,7 @@ final class LocalAdminActivityQuery implements AdminActivityQueryRepository {
 			'eventType' => (string) $row['event_type'],
 			'actor'     => null !== $row['actor_wp_user_id'] ? 'wp:' . (int) $row['actor_wp_user_id'] : 'reviewer',
 			'payload'   => is_array( $payload ) ? $payload : array(),
-			// See LocalAdminFeedbackQuery::present_row() — same offset bug, same fix.
+			// Explicit UTC offset, like LocalAdminFeedbackQuery::present_row().
 			'createdAt' => UtcTimestamp::from_string( (string) $row['created_at_utc'] )->iso8601(),
 		);
 	}

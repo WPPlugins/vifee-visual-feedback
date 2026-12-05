@@ -80,7 +80,7 @@ final class ReplyController {
 			// page — gets the same not-found shape as a missing thread, so
 			// the response can never confirm the thread exists.
 			$thread = $this->feedbacks->snapshot_of( Uuid::from_string( $request['uuid'] ) );
-			$denial = $this->guests->read_denial_response( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
+			$denial = $this->guests->read_denial_response( $actor, $thread?->page()->key() ) ?? $this->guests->item_denial( $actor, $thread );
 			if ( null !== $denial ) {
 				return $denial;
 			}
@@ -106,7 +106,7 @@ final class ReplyController {
 			// Comment-in-the-dark stays allowed, but only inside the link's
 			// page scope; anything else is masked as a missing thread.
 			$thread = $this->feedbacks->snapshot_of( $target );
-			$denial = $this->guests->scope_denial( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
+			$denial = $this->guests->scope_denial( $actor, $thread?->page()->key() ) ?? $this->guests->item_denial( $actor, $thread );
 			if ( null !== $denial ) {
 				return $denial;
 			}
@@ -193,6 +193,6 @@ final class ReplyController {
 			return $denial;
 		}
 		$thread = $this->feedbacks->snapshot_of( Uuid::from_string( $request['uuid'] ) );
-		return $this->guests->scope_denial( $actor, $thread?->page()->key() ) ?? $this->guests->archived_denial( $actor, $thread );
+		return $this->guests->scope_denial( $actor, $thread?->page()->key() ) ?? $this->guests->item_denial( $actor, $thread );
 	}
 }

@@ -23,7 +23,8 @@ final class Feedback {
 		private readonly UtcTimestamp $updated_at,
 		private readonly string $author_display_name = '',
 		private readonly ?int $assignee_wp_user_id = null,
-		private readonly ?string $due_date_utc = null
+		private readonly ?string $due_date_utc = null,
+		private readonly ?int $number = null
 	) {}
 
 	public function uuid(): Uuid {
@@ -56,4 +57,6 @@ final class Feedback {
 		return $this->assignee_wp_user_id; }
 	public function due_date_utc(): ?string {
 		return $this->due_date_utc; }
+	public function number(): ?int {
+		return $this->number; }
 }

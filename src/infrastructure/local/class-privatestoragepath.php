@@ -36,4 +36,20 @@ final class PrivateStoragePath {
 		}
 		return rtrim( $uploads['basedir'], '/\\' ) . '/vifee-private';
 	}
+
+	/**
+	 * Removing one site's data: core deletes the site's uploads, but not the
+	 * legacy or VIFEE_PRIVATE_DIR directory every site of a network shares.
+	 *
+	 * @param string[] $storage_keys
+	 */
+	public static function delete_files( array $storage_keys ): void {
+		$root = self::resolve();
+		foreach ( $storage_keys as $key ) {
+			$key = (string) $key;
+			if ( 1 === preg_match( '/^[0-9a-f-]{36}$/', $key ) && is_file( $root . '/' . $key ) ) {
+				wp_delete_file( $root . '/' . $key );
+			}
+		}
+	}
 }

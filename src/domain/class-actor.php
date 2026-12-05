@@ -29,11 +29,7 @@ final class Actor {
 	public function is_member(): bool {
 		return $this->member; }
 
-	/**
-	 * Identity strings are `wp:<id>` or `reviewer:<uuid>`. These helpers are
-	 * the ONLY sanctioned way to take them apart — scattered substr() calls
-	 * broke silently when the prefix format evolved once already.
-	 */
+	/** Identity strings are `wp:<id>` or `reviewer:<uuid>`. These helpers are the only sanctioned way to take them apart. */
 	public function is_wp_user(): bool {
 		return str_starts_with( $this->identity, 'wp:' ); }
 	public function wp_user_id(): ?int {

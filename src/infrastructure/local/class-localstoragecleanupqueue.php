@@ -68,11 +68,10 @@ final class LocalStorageCleanupQueue implements StorageCleanupQueue {
 	 * A MySQL named lock serialises enqueue()/flush() across concurrent
 	 * requests. Both do a read-modify-write on one WordPress option; without
 	 * this, one request's flush() completing while another's enqueue() is
-	 * mid-merge can silently lose one side's write (review doc §1.3) — a file
-	 * stays on disk with no queued retry. If the lock cannot be acquired
-	 * within the timeout (contention or a stuck session), the critical
-	 * section still runs unlocked rather than dropping the caller's keys —
-	 * no worse than the pre-fix behaviour, just not atomic that one time.
+	 * mid-merge can silently lose one side's write, leaving a file on disk with
+	 * no queued retry. If the lock cannot be acquired within the timeout
+	 * (contention or a stuck session), the critical section still runs unlocked
+	 * rather than dropping the caller's keys.
 	 */
 	private function with_lock( \Closure $critical_section ): void {
 		$wpdb = $this->wpdb;

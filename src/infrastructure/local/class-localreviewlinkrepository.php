@@ -29,7 +29,7 @@ final class LocalReviewLinkRepository implements ReviewLinkRepository {
 				'revoked_at_utc'        => $link->revoked_at()?->database_value(),
 				'created_at_utc'        => $link->created_at()->database_value(),
 				'can_view'              => $link->allows_view() ? 1 : 0,
-				'can_comment'           => $link->allows_comment() ? 1 : 0,
+				'can_comment'           => $link->can_comment() ? 1 : 0,
 				'widget_mode'           => $link->mode(),
 				'scope'                 => ReviewLink::normalise_scope( $link->scope() ),
 				'page_key'              => $link->page_key(),

@@ -31,19 +31,15 @@ use Vifee\Domain\Repository\WorkflowRepository;
  * application layer is what lets the notification rules be unit tested without
  * a database.
  *
- * The feedback/reviewer repositories are built by factories injected from
- * ServiceContainer, rather than rebuilt here, so this dispatcher shares the
- * exact same wiring as the REST controllers instead of maintaining a second,
- * independent copy of the object graph that could silently drift out of sync
- * with it. They arrive as factories rather than already-built instances
- * because this class is constructed during `Plugin::boot()` — before
- * WordPress has loaded pluggable.php — so anything that calls a function
- * like `wp_salt()` must stay deferred until a method here actually runs.
+ * The feedback/reviewer repositories come from factories injected by
+ * ServiceContainer, so this dispatcher shares the wiring of the REST controllers.
+ * They are factories rather than instances because this class is constructed
+ * during `Plugin::boot()`, before WordPress has loaded pluggable.php.
  */
 final class NotificationDispatcher {
-	public const OPTION_MODE        = 'vifee_notification_mode';
-	public const OPTION_RECIPIENTS  = 'vifee_notification_recipients';
-	public const OPTION_GUEST       = 'vifee_notification_guest_replies';
+	public const OPTION_MODE        = NotificationSettings::OPTION_MODE;
+	public const OPTION_RECIPIENTS  = NotificationSettings::OPTION_RECIPIENTS;
+	public const OPTION_GUEST       = NotificationSettings::OPTION_GUEST;
 	public const OPTION_LAST_DIGEST = 'vifee_last_digest_sent';
 
 	private ?DeferredMailer $mailer = null;
@@ -180,12 +176,12 @@ final class NotificationDispatcher {
 		$tables = ( new \Vifee\Infrastructure\Local\TableRegistry() )->all( $wpdb->prefix );
 
 		/*
-		 * The window is [checkpoint, now), not a fixed "last 24 hours": one
-		 * missed or disabled cron run used to drop those events forever.
-		 * Catch-up is capped at seven days so an offline site does not try to
-		 * summarize a month at once. A short-lived lock keeps overlapping
-		 * cron triggers from double-sending the same window, and the
-		 * checkpoint advances even on a quiet day (nothing was missed).
+		 * The window is [checkpoint, now), not a fixed "last 24 hours", so a
+		 * missed or disabled cron run loses nothing. Catch-up is capped at
+		 * seven days so an offline site does not try to summarize a month at
+		 * once. A short-lived lock keeps overlapping cron triggers from
+		 * double-sending the same window, and the checkpoint advances even on
+		 * a quiet day (nothing was missed).
 		 */
 		$now   = time();
 		$since = (int) get_option( self::OPTION_LAST_DIGEST, 0 );
@@ -234,7 +230,13 @@ final class NotificationDispatcher {
 			return;
 		}
 		$feedback = ( $this->feedback_repository )()->find( $reply->feedback_uuid() );
-		$guest    = $this->guest_thread_author( $feedback );
+		// Resolving the guest also mails the address confirmation, so it waits for the opt-in.
+		$guest = $settings->notifies_guests_about_replies()
+			? $this->guest_thread_author( $feedback )
+			: array(
+				'email'    => null,
+				'identity' => null,
+			);
 
 		$this->notification_service()->reply_created(
 			$reply,
@@ -243,7 +245,7 @@ final class NotificationDispatcher {
 			$guest['email'],
 			$guest['identity'],
 			$this->actor_email( $actor ),
-			NotificationSettings::MODE_SMART === $settings->mode() ? $this->wp_thread_author_email( $feedback ) : null,
+			$this->wp_thread_author_email( $feedback ),
 			$mentioned
 		);
 	}
@@ -279,7 +281,8 @@ final class NotificationDispatcher {
 			return;
 		}
 		$target = self::assignment_mail_target( $changes, $previous );
-		if ( null !== $target ) {
+		// Someone who lost access is not mailed the feedback when their assignment is cleared.
+		if ( null !== $target && ( user_can( $target['user_id'], Capabilities::READ_FEEDBACK ) || user_can( $target['user_id'], Capabilities::MANAGE_FEEDBACK ) ) ) {
 			$this->notification_service()->assigned( $feedback, $target['user_id'], $actor, $target['cleared'] );
 		}
 	}
@@ -389,7 +392,7 @@ final class NotificationDispatcher {
 		if ( $branding->is_default() ) {
 			return null;
 		}
-		return new EmailBrand( $branding->name(), $branding->logo_url(), $branding->color(), $branding->palette()['on-brand'] );
+		return new EmailBrand( $branding->name(), $branding->logo_url(), $branding->has_vifee_logo() ? 24 : 28 );
 	}
 
 	/**

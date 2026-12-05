@@ -10,23 +10,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 use InvalidArgumentException;
 use Vifee\Domain\StorageCleanupQueue;
 use Vifee\Domain\Uuid;
+use Vifee\Domain\Repository\ActivityWriter;
 use Vifee\Domain\Repository\AttachmentRepository;
 use Vifee\Domain\Repository\MutableFeedbackRepository;
 use Vifee\Domain\Repository\ReplyRepository;
 use Vifee\Domain\Repository\TransactionManager;
 
 /**
- * Permanently deletes a caller-selected batch of feedback items, cascading
- * replies, attachment rows and the private screenshot files — the same
- * cascade {@see FeedbackService::delete()} runs, minus the actor /
- * authorization / activity layer (this is a bulk server-side operation with
- * no single acting user, driven by the `vifee_purge_feedback` hook).
+ * Permanently deletes a caller-selected batch of feedback items with the same
+ * cascade as {@see FeedbackService::delete()}, minus the actor and authorization
+ * layer: the `vifee_purge_feedback` hook has no single acting user.
  *
- * Each uuid is deleted ONLY if the row still exists and its current status is
- * `resolved` or `archived`, checked under a row lock held for the same
- * transaction as the delete (lock_status_for_update()) — not a plain read
- * beforehand — so a status change racing the check (e.g. a manager reopening
- * the item) can no longer slip through between the check and the cascade.
+ * Each uuid is deleted only if its status is still `resolved` or `archived` under
+ * a row lock held for the whole transaction, so a concurrent reopen either finished
+ * first and is seen, or blocks until commit and finds nothing left to reopen.
  * An already-deleted row and a malformed uuid string are silently skipped.
  */
 final class BulkFeedbackPurgeService {
@@ -37,7 +34,8 @@ final class BulkFeedbackPurgeService {
 		private readonly ReplyRepository $replies,
 		private readonly AttachmentRepository $attachments,
 		private readonly TransactionManager $transactions,
-		private readonly ?StorageCleanupQueue $cleanup = null
+		private readonly ?StorageCleanupQueue $cleanup = null,
+		private readonly ?ActivityWriter $activity = null
 	) {}
 
 	/**
@@ -64,16 +62,11 @@ final class BulkFeedbackPurgeService {
 		$purged       = false;
 		$this->transactions->run(
 			function () use ( $uuid, &$storage_keys, &$purged ): void {
-				// Checked and deleted under the SAME transaction and the SAME
-				// row lock: children are only cascaded once the lock confirms
-				// the row is still terminal, so a concurrent reopen either
-				// completes entirely before this transaction's lock read (and
-				// is seen), or blocks until this transaction commits or rolls
-				// back (and then finds nothing left to reopen).
 				$status = $this->feedback->lock_status_for_update( $uuid );
 				if ( null === $status || ! in_array( $status, self::TERMINAL_STATUSES, true ) ) {
 					return;
 				}
+				$this->activity?->delete_all_for_feedback( $uuid );
 				$storage_keys = $this->attachments->delete_all_for_feedback( $uuid );
 				$this->replies->delete_all_for_feedback( $uuid );
 				$this->feedback->delete( $uuid );

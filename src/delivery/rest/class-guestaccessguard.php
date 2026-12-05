@@ -26,9 +26,10 @@ use Vifee\Domain\ReviewLink;
 final class GuestAccessGuard {
 	use EnvelopeResponse;
 
-	/** Writes one guest identity may make per 10 minutes, and one review link per day. */
-	public const WRITES_PER_IDENTITY = 60;
-	public const WRITES_PER_LINK_DAY = 600;
+	/** Writes one guest identity may make per 10 minutes and per day, and one review link per day. */
+	public const WRITES_PER_IDENTITY     = 60;
+	public const WRITES_PER_IDENTITY_DAY = 150;
+	public const WRITES_PER_LINK_DAY     = 600;
 
 	public function __construct(
 		private readonly ReviewAccessService $review_access,
@@ -37,7 +38,7 @@ final class GuestAccessGuard {
 
 	/**
 	 * The review link behind a guest session actor, or null when the actor is
-	 * a manager or logged-in user (unchanged flows) or has no session.
+	 * a manager or logged-in user or has no session.
 	 */
 	public function link_for( Actor $actor ): ?ReviewLink {
 		return $this->review_access->link_for_session_actor( $actor ); }
@@ -58,11 +59,19 @@ final class GuestAccessGuard {
 		}
 		try {
 			$this->limits?->assert_allowed( 'guest_write', $actor->identity(), self::WRITES_PER_IDENTITY, 600 );
+			// A day's share per session: one guest alone cannot spend the link's budget.
+			$this->limits?->assert_allowed( 'guest_write_day', $actor->identity(), self::WRITES_PER_IDENTITY_DAY, 86400 );
 			$this->limits?->assert_allowed( 'guest_write_link', $link->uuid()->value(), self::WRITES_PER_LINK_DAY, 86400 );
 		} catch ( RateLimitException $error ) {
 			return $this->error( 'rate_limited', $error->getMessage(), 429 );
 		}
 		return null;
+	}
+
+	/** Whether the actor's link allows writing, for presenting rights: unlike write_denial() it spends no budget. */
+	public function can_write( Actor $actor ): bool {
+		$link = $this->link_for( $actor );
+		return null === $link || $link->allows_comment();
 	}
 
 	/**
@@ -111,9 +120,30 @@ final class GuestAccessGuard {
 		return $this->read_denial( $actor, $target_page_key ) ? $this->not_found_denial() : null;
 	}
 
-	/** Not-found envelope for an archived item requested by anyone but a manager, else null. */
-	public function archived_denial( Actor $actor, ?Feedback $feedback ): ?\WP_REST_Response {
-		return null !== $feedback && ! $actor->is_manager() && WorkflowRepository::ARCHIVED_STATUS === $feedback->status()
+	/**
+	 * Not-found envelope for one item the actor may not open, else null: an
+	 * archived item for anyone but a manager, and for a review-link guest an
+	 * item an add-on keeps out of their list (e.g. another revision round).
+	 */
+	public function item_denial( Actor $actor, ?Feedback $feedback, bool $archived_for_accounts = false ): ?\WP_REST_Response {
+		if ( null === $feedback || $actor->is_manager() ) {
+			return null;
+		}
+		// The admin panel shows archived items to every account with access, so their files must open there too.
+		if ( WorkflowRepository::ARCHIVED_STATUS === $feedback->status() && ! ( $archived_for_accounts && $actor->is_wp_user() ) ) {
+			return $this->not_found_denial();
+		}
+		$link = $this->link_for( $actor );
+		/**
+		 * Whether a review-link guest may open this feedback item. An add-on
+		 * that narrows the widget's list (vifee_widget_feedback_source) narrows
+		 * single items here, so a known uuid does not reach past the list.
+		 *
+		 * @param bool       $allowed
+		 * @param string     $feedback_uuid
+		 * @param ReviewLink $link
+		 */
+		return null !== $link && ! apply_filters( 'vifee_guest_can_access_feedback', true, $feedback->uuid()->value(), $link )
 			? $this->not_found_denial()
 			: null;
 	}

@@ -18,8 +18,11 @@ use InvalidArgumentException;
 /**
  * Owners have full access; any other administrator gets the level set for
  * them or the default one. With no owners chosen every administrator owns
- * Vifee, as before 1.5.1. Pure rules: the caller passes the stored option
- * and the ids of the site's administrators.
+ * Vifee, as before 1.5.1. Once owners are chosen and none of them is an
+ * administrator any more, nobody owns Vifee until VIFEE_RECOVERY is used:
+ * changing an owner's role must not hand full access to everyone else.
+ * Pure rules: the caller passes the stored option and the ids of the
+ * site's administrators.
  */
 final class AdministratorAccess {
 	public const OPTION  = 'vifee_admin_access';
@@ -29,6 +32,9 @@ final class AdministratorAccess {
 
 	/** @var list<int> */
 	private array $owners;
+
+	/** @var list<int> Owners as saved, administrators or not. */
+	private array $saved_owners;
 
 	private string $default;
 
@@ -41,10 +47,11 @@ final class AdministratorAccess {
 	 * @param bool         $recovery       VIFEE_RECOVERY: every administrator owns Vifee, the saved owners stay.
 	 */
 	public function __construct( array $config, private readonly array $administrators, private bool $recovery = false ) {
-		$owners        = is_array( $config['owners'] ?? null ) ? array_map( 'intval', $config['owners'] ) : array();
-		$this->owners  = array_values( array_intersect( array_unique( $owners ), $administrators ) );
-		$this->default = in_array( $config['default'] ?? null, self::LEVELS, true ) ? $config['default'] : AccessLevel::CLIENT;
-		$this->levels  = array();
+		$owners             = is_array( $config['owners'] ?? null ) ? array_map( 'intval', $config['owners'] ) : array();
+		$this->saved_owners = array_values( array_unique( $owners ) );
+		$this->owners       = array_values( array_intersect( $this->saved_owners, $administrators ) );
+		$this->default      = in_array( $config['default'] ?? null, self::LEVELS, true ) ? $config['default'] : AccessLevel::CLIENT;
+		$this->levels       = array();
 		foreach ( is_array( $config['levels'] ?? null ) ? $config['levels'] : array() as $id => $level ) {
 			if ( is_int( $id ) && in_array( $level, self::LEVELS, true ) ) {
 				$this->levels[ $id ] = $level;
@@ -74,7 +81,17 @@ final class AdministratorAccess {
 	}
 
 	public function everyone_owns(): bool {
-		return $this->recovery || array() === $this->owners;
+		return $this->recovery || ( array() === $this->owners && ! $this->locked() );
+	}
+
+	/** Owners were chosen, but none of them is an administrator now. */
+	public function locked(): bool {
+		return array() === $this->owners && array() !== $this->saved_owners;
+	}
+
+	/** @return list<int> */
+	public function saved_owners(): array {
+		return $this->saved_owners;
 	}
 
 	public function default_level(): string {
@@ -124,16 +141,18 @@ final class AdministratorAccess {
 		$next = clone $this;
 		unset( $next->levels[ $user_id ] );
 		if ( self::OWNER === $level ) {
-			if ( array() !== $next->owners && ! in_array( $user_id, $next->owners, true ) ) {
-				$next->owners[] = $user_id;
+			if ( ( array() !== $next->owners || $next->locked() ) && ! in_array( $user_id, $next->owners, true ) ) {
+				$next->owners[]     = $user_id;
+				$next->saved_owners = $next->owners;
 			}
 			return $next;
 		}
-		$owners       = array() === $next->owners ? $this->administrators : $next->owners;
+		$owners       = array() === $next->owners && ! $next->locked() ? $this->administrators : $next->owners;
 		$next->owners = array_values( array_diff( $owners, array( $user_id ) ) );
 		if ( array() === $next->owners ) {
 			throw new InvalidArgumentException( 'last_owner' );
 		}
+		$next->saved_owners = $next->owners;
 		if ( self::DEFAULT !== $level ) {
 			$next->levels[ $user_id ] = $level;
 		}
@@ -152,7 +171,7 @@ final class AdministratorAccess {
 	/** @return array{owners:list<int>,default:string,levels:array<int,string>} */
 	public function config(): array {
 		return array(
-			'owners'  => $this->owners,
+			'owners'  => $this->locked() ? $this->saved_owners : $this->owners,
 			'default' => $this->default,
 			'levels'  => $this->levels,
 		);

@@ -27,6 +27,13 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 	) {}
 
 	public function create_temporary( Actor $owner, Uuid $uuid, string $storage_key, string $filename, NormalizedImage $image ): Attachment {
+		$filename = sanitize_file_name( $filename );
+		if ( mb_strlen( $filename ) > 255 ) {
+			// The column is varchar(255); a short extension survives so the download still opens.
+			$extension = (string) strrchr( $filename, '.' );
+			$extension = mb_strlen( $extension ) <= 16 ? $extension : '';
+			$filename  = mb_substr( $filename, 0, 255 - mb_strlen( $extension ) ) . $extension;
+		}
 		$inserted = $this->wpdb->insert(
 			$this->attachments_table,
 			array(
@@ -34,7 +41,7 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 				'owner_reviewer_id' => $this->identities->local_id( $owner ),
 				'state'             => 'temporary',
 				'storage_key'       => $storage_key,
-				'filename'          => sanitize_file_name( $filename ),
+				'filename'          => $filename,
 				'mime_type'         => $image->mime_type(),
 				'byte_size'         => strlen( $image->bytes() ),
 				'width'             => $image->width(),
@@ -55,7 +62,7 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 
 	public function find( Uuid $uuid ): ?Attachment {
 		$wpdb = $this->wpdb;
-		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE uuid = %s', $this->attachments_table, $uuid->value() ), ARRAY_A );
+		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT a.*, o.uuid AS owner_uuid, o.wp_user_id AS owner_wp_user_id FROM %i a INNER JOIN %i o ON o.id = a.owner_reviewer_id WHERE a.uuid = %s', $this->attachments_table, $this->identities->table(), $uuid->value() ), ARRAY_A );
 		return is_array( $row ) ? $this->hydrate( $row ) : null;
 	}
 
@@ -95,17 +102,26 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		if ( array() === $keys ) {
 			return array();
 		}
+		// Two inner joins start from the feedback's unique uuid; one statement with OR across left joins scanned and locked every attachment.
 		$deleted = $wpdb->query(
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- see above.
 			$wpdb->prepare(
-				'DELETE a FROM %i a'
-				. ' LEFT JOIN %i f ON f.id = a.feedback_id AND f.uuid = %s'
-				. ' LEFT JOIN %i r ON r.id = a.reply_id'
-				. ' LEFT JOIN %i f2 ON f2.id = r.feedback_id AND f2.uuid = %s'
-				. ' WHERE f.id IS NOT NULL OR f2.id IS NOT NULL',
-				array( $this->attachments_table, $this->feedback_table, $uuidv, $this->replies_table, $this->feedback_table, $uuidv )
+				'DELETE a FROM %i a INNER JOIN %i f ON f.id = a.feedback_id WHERE f.uuid = %s',
+				$this->attachments_table,
+				$this->feedback_table,
+				$uuidv
 			)
 		);
+		if ( false !== $deleted ) {
+			$deleted = $wpdb->query(
+				$wpdb->prepare(
+					'DELETE a FROM %i a INNER JOIN %i r ON r.id = a.reply_id INNER JOIN %i f ON f.id = r.feedback_id WHERE f.uuid = %s',
+					$this->attachments_table,
+					$this->replies_table,
+					$this->feedback_table,
+					$uuidv
+				)
+			);
+		}
 		if ( false === $deleted ) {
 			throw new RuntimeException( 'Thread attachments could not be deleted.' );
 		}
@@ -192,8 +208,8 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		$rows         = $wpdb->get_results(
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the replacement array is built dynamically (array_merge + array_keys), one value per %i/%s token above; this sniff cannot count a runtime-sized array.
 			$wpdb->prepare(
-				"SELECT a.*, p.uuid AS parent_uuid FROM %i a INNER JOIN %i p ON p.id = a.%i WHERE p.uuid IN ($placeholders) ORDER BY a.id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $placeholders is a fixed run of %s tokens, not user input.
-				array_merge( array( $this->attachments_table, $parent_table, $column ), array_keys( $by_uuid ) )
+				"SELECT a.*, p.uuid AS parent_uuid, o.uuid AS owner_uuid, o.wp_user_id AS owner_wp_user_id FROM %i a INNER JOIN %i p ON p.id = a.%i INNER JOIN %i o ON o.id = a.owner_reviewer_id WHERE p.uuid IN ($placeholders) ORDER BY a.id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $placeholders is a fixed run of %s tokens, not user input.
+				array_merge( array( $this->attachments_table, $parent_table, $column, $this->identities->table() ), array_keys( $by_uuid ) )
 			),
 			ARRAY_A
 		);
@@ -227,7 +243,8 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 				)
 			);
 			if ( 1 !== $updated ) {
-				throw new RuntimeException( 'Attachment is not available to this actor.' );
+				// Missing, foreign, already attached or listed twice: the request is wrong, not the server.
+				throw new \InvalidArgumentException( __( 'An attachment is not available.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 			}
 		}
 	}
@@ -236,10 +253,11 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 		$wpdb = $this->wpdb;
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT a.* FROM %i a INNER JOIN %i p ON p.id = a.%i WHERE p.uuid = %s ORDER BY a.id ASC',
+				'SELECT a.*, o.uuid AS owner_uuid, o.wp_user_id AS owner_wp_user_id FROM %i a INNER JOIN %i p ON p.id = a.%i INNER JOIN %i o ON o.id = a.owner_reviewer_id WHERE p.uuid = %s ORDER BY a.id ASC',
 				$this->attachments_table,
 				$parent_table,
 				$column,
+				$this->identities->table(),
 				$parent_uuid->value()
 			),
 			ARRAY_A
@@ -250,7 +268,7 @@ final class LocalAttachmentRepository implements AttachmentRepository {
 	private function hydrate( array $row ): Attachment {
 		return new Attachment(
 			Uuid::from_string( $row['uuid'] ),
-			$this->identities->public_identity( (int) $row['owner_reviewer_id'] ),
+			null !== $row['owner_wp_user_id'] ? 'wp:' . (int) $row['owner_wp_user_id'] : 'reviewer:' . $row['owner_uuid'],
 			$row['state'],
 			$row['storage_key'],
 			$row['filename'],

@@ -9,8 +9,6 @@ declare(strict_types=1);
 
 namespace Vifee\Application;
 
-use Vifee\Infrastructure\WordPress\NotificationDispatcher;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -89,6 +87,14 @@ final class AdminSettingsService {
 			if ( array_key_exists( 'deleteDataOnUninstall', $section ) ) {
 				$writes[ self::OPTION_DELETE_ON_UNINSTALL ] = (bool) $section['deleteDataOnUninstall'];
 			}
+			if ( array_key_exists( 'widgetLanguage', $section ) ) {
+				$language = $section['widgetLanguage'];
+				if ( is_string( $language ) && in_array( $language, WidgetLanguage::CHOICES, true ) ) {
+					$writes[ WidgetLanguage::OPTION ] = $language;
+				} else {
+					$errors['general.widgetLanguage'] = __( 'Choose a widget language from the list.', 'vifee-visual-feedback' );
+				}
+			}
 		}
 
 		if ( isset( $input['notifications'] ) && is_array( $input['notifications'] ) ) {
@@ -96,17 +102,24 @@ final class AdminSettingsService {
 			if ( array_key_exists( 'mode', $section ) ) {
 				$mode = $section['mode'];
 				if ( is_string( $mode ) && in_array( $mode, self::MODES, true ) ) {
-					$writes[ NotificationDispatcher::OPTION_MODE ] = $mode;
+					$writes[ NotificationSettings::OPTION_MODE ] = $mode;
 				} else {
 					$errors['notifications.mode'] = __( 'Invalid notification mode.', 'vifee-visual-feedback' );
 				}
 			}
 			if ( array_key_exists( 'recipients', $section ) ) {
-				$value = $section['recipients'];
-				$writes[ NotificationDispatcher::OPTION_RECIPIENTS ] = ( $this->sanitize_textarea )( is_scalar( $value ) ? (string) $value : '' );
+				$value      = $section['recipients'];
+				$recipients = ( $this->sanitize_textarea )( is_scalar( $value ) ? (string) $value : '' );
+				// A dropped address would silently widen the mail to every manager.
+				$invalid = array_filter( (array) preg_split( '/[\s,;]+/', $recipients, -1, PREG_SPLIT_NO_EMPTY ), static fn ( $address ): bool => ! is_email( $address ) );
+				if ( array() !== $invalid ) {
+					$errors['notifications.recipients'] = __( 'Enter valid email addresses, separated by commas or new lines.', 'vifee-visual-feedback' );
+				} else {
+					$writes[ NotificationSettings::OPTION_RECIPIENTS ] = $recipients;
+				}
 			}
 			if ( array_key_exists( 'guestReplies', $section ) ) {
-				$writes[ NotificationDispatcher::OPTION_GUEST ] = (bool) $section['guestReplies'];
+				$writes[ NotificationSettings::OPTION_GUEST ] = (bool) $section['guestReplies'];
 			}
 		}
 
@@ -161,11 +174,12 @@ final class AdminSettingsService {
 		return array(
 			'general'       => array(
 				'deleteDataOnUninstall' => (bool) ( $this->get_option )( self::OPTION_DELETE_ON_UNINSTALL, false ),
+				'widgetLanguage'        => WidgetLanguage::stored( $this->get_option ),
 			),
 			'notifications' => array(
 				'mode'         => $this->stored_mode(),
-				'recipients'   => (string) ( $this->get_option )( NotificationDispatcher::OPTION_RECIPIENTS, '' ),
-				'guestReplies' => (bool) ( $this->get_option )( NotificationDispatcher::OPTION_GUEST, false ),
+				'recipients'   => (string) ( $this->get_option )( NotificationSettings::OPTION_RECIPIENTS, '' ),
+				'guestReplies' => (bool) ( $this->get_option )( NotificationSettings::OPTION_GUEST, false ),
 			),
 			'privacy'       => array(
 				'maskFields'     => (bool) ( $this->get_option )( ScreenshotPrivacy::OPTION_MASK_FIELDS, true ),
@@ -182,7 +196,7 @@ final class AdminSettingsService {
 	 * intrusive behaviour by itself.
 	 */
 	private function stored_mode(): string {
-		$mode = ( $this->get_option )( NotificationDispatcher::OPTION_MODE, NotificationSettings::MODE_IMMEDIATE );
+		$mode = ( $this->get_option )( NotificationSettings::OPTION_MODE, NotificationSettings::MODE_IMMEDIATE );
 		return is_string( $mode ) && in_array( $mode, self::MODES, true )
 			? $mode
 			: NotificationSettings::MODE_OFF;

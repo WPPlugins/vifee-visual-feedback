@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Vifee\Domain\Actor;
 use Vifee\Domain\Feedback;
 use Vifee\Domain\FeedbackChanges;
+use Vifee\Domain\Repository\WorkflowRepository;
 
 final class FeedbackAuthorization {
 	public function assert_can_create( Actor $actor ): void {
@@ -21,6 +22,9 @@ final class FeedbackAuthorization {
 	public function assert_can_update( Actor $actor, Feedback $feedback, FeedbackChanges $changes ): void {
 		if ( $actor->is_manager() ) {
 			return;
+		}
+		if ( $changes->changes_status() && WorkflowRepository::ARCHIVED_STATUS === $changes->status() ) {
+			throw new AccessDeniedException( __( 'Only the team can archive feedback.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		$own         = $actor->identity() === $feedback->author_identity();
 		$status_only = null === $changes->content() && null === $changes->priority() && null === $changes->issue_type();

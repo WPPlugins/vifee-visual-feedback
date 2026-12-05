@@ -51,7 +51,7 @@ final class ExportService {
 		// whole sheet as ANSI unless the byte order mark is present, which
 		// garbles every non-Latin comment in the export.
 		fwrite( $stream, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- live php://output HTTP stream; see stream_json().
-		fputcsv( $stream, array( 'UUID', 'URL', 'Status', 'Priority', 'Issue Type', 'Author', 'Content', 'Attachments', 'Created', 'Updated' ), escape: '' );
+		fputcsv( $stream, array( 'UUID', 'URL', 'Status', 'Priority', 'Issue Type', 'Author', 'Content', 'Attachments', 'Created', 'Updated', 'Number' ), escape: '' );
 		foreach ( $this->rows( $filters ) as $row ) {
 			fputcsv(
 				$stream,
@@ -66,6 +66,7 @@ final class ExportService {
 					$this->csv_safe( implode( ' ', $row['attachmentUrls'] ) ),
 					$this->csv_safe( $row['createdAt'] ),
 					$this->csv_safe( $row['updatedAt'] ),
+					(string) ( $row['number'] ?? '' ),
 				),
 				escape: ''
 			);
@@ -111,13 +112,18 @@ final class ExportService {
 	 */
 	private function rows( array $filters ): iterable {
 		$page = 1;
+		// Feedback created while the export runs shifts the pages: a row met twice is written once.
+		$seen = array();
 		do {
 			$result = $this->feedback->search(
 				array_merge(
 					$filters,
 					array(
-						'page'     => $page,
-						'per_page' => self::BATCH_SIZE,
+						'page'        => $page,
+						'per_page'    => self::BATCH_SIZE,
+						// An export is the record of what is stored, even for a status the current workflow no longer has.
+						'stored_keys' => true,
+						'uncounted'   => true,
 					)
 				)
 			);
@@ -125,6 +131,9 @@ final class ExportService {
 			if ( array() === $items ) {
 				return;
 			}
+			$batch               = count( $items );
+			$items               = array_values( array_filter( $items, static fn ( array $item ): bool => ! isset( $seen[ $item['uuid'] ] ) ) );
+			$seen               += array_fill_keys( array_column( $items, 'uuid' ), true );
 			$uuids               = array_map( static fn ( array $item ): Uuid => Uuid::from_string( $item['uuid'] ), $items );
 			$attachments_by_item = $this->attachments->list_for_many_feedback( $uuids );
 			foreach ( $items as $item ) {
@@ -140,6 +149,6 @@ final class ExportService {
 				);
 			}
 			++$page;
-		} while ( $page <= ( $result['totalPages'] ?? 0 ) );
+		} while ( self::BATCH_SIZE === $batch );
 	}
 }

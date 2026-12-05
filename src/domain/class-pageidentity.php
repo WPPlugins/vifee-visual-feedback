@@ -23,8 +23,9 @@ final class PageIdentity {
 		if ( strlen( $url ) > self::MAX_URL_LENGTH ) {
 			throw new InvalidArgumentException( __( 'Page URL exceeds the maximum allowed length.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		$matched = preg_match(
-			'~^(?<scheme>https?)://(?<host>\[[^\]]+\]|[^/?#:\s]+)(?::(?<port>[0-9]+))?(?<path>/[^?#]*)?(?:\?(?<query>[^#]*))?(?:#.*)?$~i',
+		// A line break here would end up in the plain-text e-mails that quote the page.
+		$matched = 1 === preg_match( '/[\x00-\x1F\x7F]/', $url ) ? 0 : preg_match(
+			'~^(?<scheme>https?)://(?<host>\[[^\]]+\]|[^/?#:\s]+)(?::(?<port>[0-9]+))?(?<path>/[^?#]*)?(?:\?(?<query>[^#]*))?(?<fragment>#.*)?$~i',
 			$url,
 			$parts
 		);
@@ -43,8 +44,15 @@ final class PageIdentity {
 		$path  = isset( $parts['path'] ) && '' !== $parts['path'] ? (string) $parts['path'] : '/';
 		$path  = preg_replace( '#/+#', '/', $path ) ?? '/';
 		$query = self::normalized_query( (string) ( $parts['query'] ?? '' ) );
+		// A hash route (#/pricing, #!/pricing) is a page of its own; a plain anchor (#faq) is not.
+		$fragment  = 1 === preg_match( '~^#[/!]~', $parts['fragment'] ?? '' ) ? $parts['fragment'] : '';
+		$canonical = $scheme . '://' . $host . $port . $path . ( '' !== $query ? '?' . $query : '' ) . $fragment;
+		// A URL without a path gains a slash here; a stored page past the limit could not be read back.
+		if ( strlen( $canonical ) > self::MAX_URL_LENGTH ) {
+			throw new InvalidArgumentException( __( 'Page URL exceeds the maximum allowed length.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
+		}
 
-		return new self( $scheme . '://' . $host . $port . $path . ( '' !== $query ? '?' . $query : '' ) );
+		return new self( $canonical );
 	}
 
 	/**
@@ -88,6 +96,9 @@ final class PageIdentity {
 
 		$items = array();
 		foreach ( explode( '&', $query ) as $position => $pair ) {
+			if ( '' === $pair ) {
+				continue;
+			}
 			$key = rawurldecode( explode( '=', $pair, 2 )[0] );
 			if ( self::is_ignored_parameter( $key ) ) {
 				continue;
@@ -102,7 +113,8 @@ final class PageIdentity {
 		usort(
 			$items,
 			static function ( array $left, array $right ): int {
-				$key_order = $left['key'] <=> $right['key'];
+				// strcmp like the widget and the dashboard: <=> compares numeric strings as numbers.
+				$key_order = strcmp( $left['key'], $right['key'] );
 				return 0 !== $key_order ? $key_order : ( $left['position'] <=> $right['position'] );
 			}
 		);

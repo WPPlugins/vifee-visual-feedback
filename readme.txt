@@ -5,7 +5,7 @@ Tags: bug tracker, kanban, issue tracker, client feedback, project management
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,23 +66,23 @@ Vifee keeps separate feedback for every site of a network. When the plugin is ac
 
 Feedback may contain a display name, an optional private email address, technical browser data, replies and screenshots. Optional email addresses are encrypted at rest, using a dedicated encryption key generated on activation, and are never exposed to other reviewers.
 
-Feedback is retained indefinitely by default; there is no automatic expiry, and older feedback must be removed manually from the Vifee admin screen. Review sessions expire automatically after 30 days.
+Feedback is retained indefinitely by default; there is no automatic expiry, and older feedback must be removed manually from the Site Feedback screen in wp-admin. Review sessions expire automatically after 30 days. A guest's record that no session, comment, reply or file refers to any more is removed 30 days later.
 
-Go to **Vifee → Settings** to opt in to deleting all Vifee feedback, attachments and reviewer data when the plugin is uninstalled. This is disabled by default, so uninstalling the plugin normally leaves your feedback data in place.
+Go to **Site Feedback → Settings** to opt in to deleting all Vifee feedback, attachments and reviewer data when the plugin is uninstalled. This is disabled by default, so uninstalling the plugin normally leaves your feedback data in place.
 
 This plugin supports the WordPress Tools → Export/Erase Personal Data screens. They find guest reviewers by the email they left and signed-in authors by their WordPress account, and cover the profile, submitted feedback, replies and attachments. Erasure replaces the person's text with a removal notice, clears browser details, deletes their screenshots and ends their review sessions.
 
-Screenshots hide personal data before they leave the reviewer's browser, so nobody has to remember to cover it. Passwords and elements with the `data-vifee-mask` attribute are always hidden; values typed into form fields are hidden by default. On **Vifee → Settings → Privacy** you can list more elements to hide by CSS selector, or hide all page text. The reviewer can cover anything else with the Hide area tool, which paints a solid block into the image: only the finished image is uploaded, never the original.
+Screenshots hide personal data before they leave the reviewer's browser, so nobody has to remember to cover it. Passwords and elements with the `data-vifee-mask` attribute are always hidden; values typed into form fields are hidden by default. On **Site Feedback → Settings → Privacy** you can list more elements to hide by CSS selector, or hide all page text. The reviewer can cover anything else with the Hide area tool, which paints a solid block into the image: only the finished image is uploaded, never the original.
 
-By default each new comment gets a screenshot of the visible part of the page, taken when the reviewer places the pin, with the pin painted on it. The reviewer sees it under the comment and can remove it before sending; it is masked exactly like a screenshot taken by hand. Switch it off on **Vifee → Settings → Privacy**.
+By default each new comment gets a screenshot of the visible part of the page, taken when the reviewer places the pin, with the pin painted on it. The reviewer sees it under the comment and can remove it before sending; it is masked exactly like a screenshot taken by hand. Switch it off on **Site Feedback → Settings → Privacy**.
 
 Screenshots are stored under random file names in a private uploads subdirectory protected by `.htaccess` / `web.config`. On servers that ignore those files (nginx) the random names keep them unguessable; to keep them out of the web root entirely, define `VIFEE_PRIVATE_DIR` in `wp-config.php` with a directory outside it.
 
 == Installation ==
 
 1. Upload the plugin directory to `/wp-content/plugins/`.
-2. Activate Vifee Visual Feedback.
-3. Configure review access and data-retention preferences from the Vifee admin screens.
+2. Activate Vifee.
+3. Configure review access and data-retention preferences under **Site Feedback** in wp-admin.
 
 == Frequently Asked Questions ==
 
@@ -124,17 +124,21 @@ Only Vifee owners, other administrators at the level the owners chose, people gi
 
 Note for agencies serving multiple clients on one installation: reviewers authenticated through any valid review link share ONE feedback space per site - a reviewer for Client A can read threads opened for Client B. Scope installations (or use WordPress multisite) accordingly.
 
+= What language is the widget in? =
+
+The language of the site, unless you pick another on **Settings → General → Widget language**: a fixed language or the language of each visitor's browser. The widget comes in English, German, French, Spanish, Italian, Dutch and Polish; other languages show it in English.
+
 = Can a client with an administrator account be limited in Vifee? =
 
 Yes. On **Settings → Access**, the Administrators list sets each administrator's Vifee level: Owner, Manager, Team, Client or No access, or the default for administrators (Client unless you change it). The administrator who installed Vifee is its owner; until owners are chosen, as on sites that had Vifee before 1.5.1, every administrator is one. Only owners see Settings and Export. This keeps the board tidy; it is not a security boundary, since a WordPress administrator can always deactivate plugins or change the database.
 
 = I am no longer an owner and nobody can give it back. What now? =
 
-Add `define( 'VIFEE_RECOVERY', true );` to `wp-config.php` (your host's file manager or FTP will do). While it is there, every administrator has full access to Vifee and a notice in wp-admin says so; the owners get one e-mail when it starts. Choose owners on **Settings → Access**, then remove the line. If the last owner's account is deleted or stops being an administrator, every administrator becomes an owner by itself.
+Add `define( 'VIFEE_RECOVERY', true );` to `wp-config.php` (your host's file manager or FTP will do). While it is there, every administrator has full access to Vifee and a notice in wp-admin says so; the owners get one e-mail when it starts. Choose owners on **Settings → Access**, then remove the line. If the last owner's account is deleted or stops being an administrator, nobody owns Vifee until you do this.
 
 = What happens to feedback when I uninstall the plugin? =
 
-By default, nothing - your database tables and any stored attachments are left in place so you can reinstall later without losing data. If you want uninstalling to permanently delete everything, enable that under **Vifee → Settings** before you uninstall.
+By default, nothing - your database tables and any stored attachments are left in place so you can reinstall later without losing data. If you want uninstalling to permanently delete everything, enable that under **Site Feedback → Settings** before you uninstall.
 
 = Does Vifee require any particular PHP extensions? =
 
@@ -150,8 +154,54 @@ Yes. Every site keeps its own feedback, review links and settings. Activate Vife
 2. The comment popover: priority, issue type, a reply, and a workflow status, all without leaving the page.
 3. The full comment sidebar, with status/priority/issue-type filters and the reply thread expanded.
 4. The admin kanban board: every review link's feedback triaged by status, with priority and issue-type badges.
+5. A piece of feedback in the admin panel: the comment, its screenshot, replies, assignee, due date and the browser details.
+6. Review links: create a link for a client or tester, choose what it allows, and revoke it at any time.
 
 == Changelog ==
+
+= 1.6.0 =
+
+* [Feature] **Settings → General → Widget language**: the site language (default), the visitor's browser language, or a fixed language. The widget now ships its own translations: English, German, French, Spanish, Italian, Dutch and Polish; other languages show it in English.
+* [Feature] Every comment has a number (`#12`), shown on its pin, in its preview and in the sidebar list.
+* [Changed] The admin panel has a new look: quieter greys, smaller controls and the Instrument Sans typeface. The font files ship with the plugin, so nothing is loaded from another server.
+* [Changed] The wp-admin menu and the admin bar say "Site Feedback". The widget has the same new look as the panel and no longer uses orange.
+* [Changed] Feedback opens in a dialog with the thread on the left and its details on the right, instead of a side panel. Board cards, the list and exports show the comment's number.
+* [Changed] Guest records that no session, comment, reply or file refers to are removed after 30 days.
+* [Fixed] A reviewer who opens a new review link gets that link's access, not the access of a link their browser still remembered.
+* [Fixed] Attachment links in CSV and JSON exports open for signed-in team members. An export no longer repeats a row when feedback arrives while it runs.
+* [Fixed] A guest is asked to confirm their email address only when emails to guests about replies are switched on. A signed-in author of a thread is emailed about replies in the Immediately mode too.
+* [Fixed] An invalid address in the notification recipients is reported instead of being dropped, which used to send mail to every manager.
+* [Fixed] Photos taken with a phone keep their orientation. A file name longer than 255 characters or an attachment that is no longer available gives a clear error instead of a server error.
+* [Fixed] Removing a site's data on a network that shares one storage folder also removes that site's files. A page-limited review link must point at a page of this site.
+* [Fixed] In the panel: an unsent reply is not lost to Escape or a click outside the dialog, due-date filters apply when you leave the field, and dates in the activity list show the right day.
+* [Fixed] Reply counts in the sidebar use the right plural form for the language.
+* [Fixed] Turning off form field masking or the screenshot on new comments now sticks; on a site that never saved them, the setting went back on.
+* [Fixed] Feedback in a status or priority its workflow no longer has, such as a custom status after the PRO licence ended, stays on the board and in counters, exports and the widget, and shows under the default status or priority.
+* [Fixed] Pages on a hash route (`#/pricing`, `#!/pricing`) count as separate pages; a plain anchor (`#faq`) still does not. An empty query pair (`?a=1&`) no longer makes a page different. Pins left earlier on such routes stay on the base page.
+* [Fixed] Uploads and downloads work on hosts where WordPress would use FTP, as long as the uploads folder is writable.
+* [Fixed] Showing the feedback list no longer uses up a guest's write limit.
+* [Fixed] A database upgrade that could not add a column is reported and tried again every 5 minutes, instead of passing as done.
+* [Fixed] Deleting feedback also deletes its history. A removed upload or erased personal file that could not be deleted stays queued for the daily cleanup, including when the storage could not be opened. One unreadable file no longer holds up moving the other files to private names.
+* [Fixed] The `VIFEE_RECOVERY` e-mail reaches the saved owners when none of them is an administrator any more. Uninstalling also removes the widget language setting.
+* [Fixed] Add-ons hear about expired review links removed after 90 days, through `vifee_review_link_deleted`, so they can clean up after them.
+* [Fixed] The first screenshot is saved on a site whose uploads folder did not exist yet, such as a new site of a network. 8-bit (palette) PNG images can be attached.
+* [Fixed] Pages with the widget keep the site's own Content-Security-Policy and X-Frame-Options headers; Vifee adds to them instead of replacing them.
+* [Fixed] Activating Vifee for a whole network no longer sets up every site in one request; each site is set up on its first visit.
+* [Fixed] In the panel: a reply sent again after a lost connection is not posted twice, and a change made right after opening an item no longer fails as "changed by someone else".
+* [Fixed] The unsubscribe and confirm buttons in e-mails work on sites that send `Referrer-Policy: no-referrer`. Two events at the same moment send one confirmation e-mail, not two.
+* [Changed] The daily cleanup of unused guest records is faster on sites with a long history (database version 18).
+* [Security] The check that refuses API calls from other sites also covers routes written in upper case and cookies planted under a look-alike name. A review token in the page address is never passed on in the Referer header.
+* [Security] A person who lost access to Vifee is not e-mailed the feedback when their assignment is cleared. A page address with line breaks is refused.
+* [Fixed] A review link in the View mode is view-only: its reviewers can no longer comment, reply or upload, also when "Allow commenting" was left ticked.
+* [Fixed] On a network with sites in subdirectories, a guest reviewing two sites keeps both sessions. Guests of such networks open their review link once more after this update.
+* [Fixed] People with Client access see the screenshots of archived feedback in the panel.
+* [Changed] "Email guests about replies" is greyed out in the Daily digest and Off modes, where those e-mails were never sent.
+* [Security] When none of the saved owners is an administrator any more, nobody owns Vifee until `VIFEE_RECOVERY` is used, and the owners get an e-mail. Before, every administrator became an owner.
+* [Security] Only the team can archive feedback. Guests and Client-level users can no longer delete feedback that has replies.
+* [Security] Rate limits count without races on sites without an object cache. One holder of a review link can no longer use up the activations or writes of everyone else on that link.
+* [Security] The 200-reply and 1 GB storage limits hold when requests arrive at the same time.
+* [Changed] Reply edits are recorded in the feedback history.
+* [Changed] For add-ons: `GuestActions::portal_actor()` replaces `actor()`, which is removed. New filters `vifee_attachment_source_allowed` and `vifee_guest_can_access_feedback`.
 
 = 1.5.1 =
 
@@ -186,6 +236,12 @@ Older versions are listed in [changelog.txt](https://plugins.trac.wordpress.org/
 
 == Credits ==
 
-**Bundled library**
+**Bundled libraries**
 
 The review widget bundles html2canvas-pro (MIT licence, GPL-compatible: https://github.com/yorickshan/html2canvas-pro), a maintained fork of html2canvas, to render the on-page screenshot capture entirely in the reviewer's browser. No image processing happens server-side and no third-party service is involved.
+
+The widget is built with Preact (MIT licence: https://github.com/preactjs/preact), and the admin panel's guided tour uses driver.js (MIT licence: https://github.com/kamranahmedse/driver.js). The admin panel is set in Instrument Sans (SIL Open Font License 1.1: https://github.com/Instrument/instrument-sans), served from the plugin's own `assets/fonts` folder. The licence texts of these libraries and of the font are in `assets/licenses`.
+
+**Source code**
+
+`build/admin/` is compiled from `admin/src/`, included in this plugin. `build/widget/` is compiled from the widget's source at https://github.com/grzesiekpuszka/vifee-widget (build it with `npm install` and `npm run build:wp`).

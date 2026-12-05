@@ -3,7 +3,7 @@
  * Plugin Name:       Vifee – Bug Tracker & Kanban Board for Client Website Feedback
  * Plugin URI:        https://vifee.app/wordpress
  * Description:       Bug tracker and kanban board for client website feedback, kept on your own server.
- * Version:           1.5.1
+ * Version:           1.6.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Grzegorz Puszka
@@ -17,8 +17,8 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'VIFEE_VERSION', '1.5.1' );
-define( 'VIFEE_DB_VERSION', '17' );
+define( 'VIFEE_VERSION', '1.6.0' );
+define( 'VIFEE_DB_VERSION', '18' );
 define( 'VIFEE_SLUG', 'vifee-visual-feedback' );
 define( 'VIFEE_FILE', __FILE__ );
 define( 'VIFEE_PATH', plugin_dir_path( __FILE__ ) );

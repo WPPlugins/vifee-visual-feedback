@@ -135,7 +135,7 @@ final class NotificationService {
 	 * @param string|null  $thread_author_email Guest address, when they opted in.
 	 * @param string|null  $wp_thread_author_email Registered thread author's
 	 *                                          address, resolved by the caller
-	 *                                          in smart mode only.
+	 *                                          in immediate and smart mode.
 	 * @return int Number of messages handed to the transport.
 	 */
 	public function reply_created(
@@ -167,11 +167,6 @@ final class NotificationService {
 		// revoke it from the message itself. Two explicit lists, each deduplicated
 		// case-insensitively against every other recipient AND the author, so an
 		// address collision can never make someone hear about their own reply.
-		//
-		// Smart mode drops the manager mass-ping on purpose — the digest covers
-		// them — so even a caller handing us addresses cannot turn smart into
-		// immediate. The dispatcher already passes an empty list there; this
-		// keeps the guarantee local to the rules that own it.
 		$manager_list = $this->recipients_excluding_actor(
 			$this->settings->sends_immediately() ? $manager_recipients : array(),
 			$author_email
@@ -298,8 +293,6 @@ final class NotificationService {
 		if ( NotificationSettings::MODE_OFF === $this->settings->mode() ) {
 			return 0;
 		}
-		// Nobody is mailed about their own action, including assigning or
-		// clearing an item on themselves while triaging.
 		if ( $changed_by->is_wp_user() && $changed_by->wp_user_id() === $assignee_user_id ) {
 			return 0;
 		}
@@ -603,8 +596,6 @@ final class NotificationService {
 					++$sent;
 				}
 			} catch ( \Throwable ) {
-				// The feedback is already committed. A failing transport is not
-				// allowed to turn a successful request into an error.
 				continue;
 			}
 		}
@@ -631,8 +622,6 @@ final class NotificationService {
 		// A fenced block becomes one space so neighbouring words stay apart.
 		$plain = (string) preg_replace( '/```.*?```/s', ' ', $text );
 
-		// Tokenise links out first: the flattened replacement is parked in a
-		// NUL-delimited token so the marker pass below cannot touch its URL.
 		$tokens = array();
 		$plain  = (string) preg_replace_callback(
 			'!\[([^\]]*)\]\(([^)\s]+)\)!',

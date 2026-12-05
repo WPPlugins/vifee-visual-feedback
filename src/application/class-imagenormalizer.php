@@ -48,6 +48,16 @@ final class ImageNormalizer implements AttachmentContent {
 		if ( false === $image ) {
 			throw new InvalidArgumentException( __( 'Image could not be decoded.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
+		if ( 'image/jpeg' === $detected_mime ) {
+			// Re-encoding drops the EXIF tag a phone sets instead of rotating the pixels.
+			$image  = $this->oriented( $image, $bytes );
+			$width  = imagesx( $image );
+			$height = imagesy( $image );
+		}
+		// imagewebp() writes nothing for a palette image (8-bit PNG).
+		if ( ! imageistruecolor( $image ) ) {
+			imagepalettetotruecolor( $image );
+		}
 		// Preserve alpha for sources that have it: without blending disabled
 		// and the alpha flag saved, transparent PNGs re-encoded to WebP come
 		// out with black backgrounds.
@@ -63,5 +73,41 @@ final class ImageNormalizer implements AttachmentContent {
 			throw new InvalidArgumentException( __( 'Image could not be normalized.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
 		return new NormalizedImage( $normalized, $mime, $width, $height );
+	}
+
+	private function oriented( \GdImage $image, string $jpeg ): \GdImage {
+		if ( ! function_exists( 'exif_read_data' ) ) {
+			return $image;
+		}
+		$stream = fopen( 'php://memory', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- in-memory stream, no file is touched.
+		if ( false === $stream ) {
+			return $image;
+		}
+		fwrite( $stream, $jpeg ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- in-memory stream.
+		rewind( $stream );
+		$exif = @exif_read_data( $stream, 'IFD0' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- malformed EXIF only warns; the image is then left as it is.
+		fclose( $stream ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- in-memory stream.
+		$orientation = is_array( $exif ) ? (int) ( $exif['Orientation'] ?? 1 ) : 1;
+		// Counter-clockwise degrees (imagerotate) and whether to mirror, per EXIF orientation 2-8.
+		$steps = array(
+			2 => array( 0, true ),
+			3 => array( 180, false ),
+			4 => array( 180, true ),
+			5 => array( 270, true ),
+			6 => array( 270, false ),
+			7 => array( 90, true ),
+			8 => array( 90, false ),
+		)[ $orientation ] ?? null;
+		if ( null === $steps ) {
+			return $image;
+		}
+		if ( 0 !== $steps[0] ) {
+			$rotated = imagerotate( $image, $steps[0], 0 );
+			$image   = false === $rotated ? $image : $rotated;
+		}
+		if ( $steps[1] ) {
+			imageflip( $image, IMG_FLIP_HORIZONTAL );
+		}
+		return $image;
 	}
 }

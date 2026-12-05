@@ -45,8 +45,7 @@ final class ReviewAccessService {
 	 * for an unknown, expired or non-matching secret), and of the actor
 	 * behind each session. A guest mutation validates the CSRF token and
 	 * then resolves the actor for the same secret; a front-end page load does
-	 * it the other way round. Each used to run the session, link and reviewer
-	 * lookups twice.
+	 * it the other way round.
 	 *
 	 * @var array<string, ?ReviewSession>
 	 */
@@ -69,11 +68,10 @@ final class ReviewAccessService {
 	/**
 	 * Mints a review link.
 	 *
-	 * $options carries the v10 link state; unknown enum values fall back
-	 * through the domain whitelists (ReviewLink::normalise_*), and page scope
-	 * without a non-empty binding is rejected so a zero-visibility link can
-	 * never be minted. Omitted keys keep the legacy defaults: full rights,
-	 * comment widget, site-wide scope.
+	 * Unknown enum values in $options fall back through the domain whitelists
+	 * (ReviewLink::normalise_*), and page scope without a non-empty binding is
+	 * rejected so a zero-visibility link can never be minted. Omitted keys
+	 * default to full rights, comment widget, site-wide scope.
 	 *
 	 * @param array<string, mixed> $options can_view:bool, can_comment:bool,
 	 *                                      widget_mode:string, scope:string, page_key:?string, recipient_name:string.
@@ -139,7 +137,11 @@ final class ReviewAccessService {
 			$this->rate_limiter->assert_allowed( 'review_activation', $rate_key, 10, 900 );
 			throw new AccessDeniedException( __( 'Review link is invalid.', 'vifee-visual-feedback' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages here are static literals / __() translations only, never request-derived HTML.
 		}
-		$this->rate_limiter->assert_allowed( 'review_activation_link', $link->uuid()->value(), 10, 900 );
+		// Per address first, so one holder of the link cannot spend the link's
+		// whole budget and lock the other reviewers out; the link-wide cap
+		// still bounds how many sessions a shared link can mint.
+		$this->rate_limiter->assert_allowed( 'review_activation_link_ip', $link->uuid()->value() . '|' . $rate_key, 10, 900 );
+		$this->rate_limiter->assert_allowed( 'review_activation_link', $link->uuid()->value(), 60, 900 );
 
 		return $this->transactions->run(
 			function () use ( $link, $name, $email ): ActivatedSession {
@@ -163,10 +165,8 @@ final class ReviewAccessService {
 
 	/**
 	 * The link a plain activation token currently activates: hash lookup,
-	 * active window, constant-time comparison. Returning the link rather than a
-	 * bare bool lets callers read its rights and mode without a second query,
-	 * which is why the old `can_activate()` predicate was dropped — it had no
-	 * remaining call site and only re-wrapped this result.
+	 * active window, constant-time comparison. Returns the link so callers can
+	 * read its rights and mode without a second query.
 	 */
 	public function link_for_token( string $plain_token ): ?ReviewLink {
 		$link = $this->known_link_for_token( $plain_token );

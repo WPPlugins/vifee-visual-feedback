@@ -19,6 +19,7 @@ use Throwable;
 use Vifee\Application\AccessDeniedException;
 use Vifee\Application\ReviewAccessService;
 use Vifee\Domain\Actor;
+use Vifee\Domain\PageIdentity;
 use Vifee\Domain\ReviewLink;
 use Vifee\Domain\UtcTimestamp;
 use Vifee\Domain\Uuid;
@@ -53,9 +54,7 @@ final class AdminReviewLinkController {
 					// or scope is the caller's mistake and must 400 here rather
 					// than silently degrade inside the domain normalisers.
 					'args'                => array(
-						// Null stays legal: the admin form posts expiresAt:null
-						// for a no-expiry link, exactly as it did before these
-						// args existed.
+						// Null stays legal: the admin form posts expiresAt:null for a no-expiry link.
 						'expiresAt'     => array(
 							'type' => array( 'string', 'null' ),
 						),
@@ -127,6 +126,10 @@ final class AdminReviewLinkController {
 		);
 		$page_key       = $request->get_param( 'pageKey' );
 		if ( is_string( $page_key ) && '' !== $page_key ) {
+			// The link's address is built from this page and carries the token.
+			if ( 'page' === $options['scope'] && ! self::on_site( $page_key ) ) {
+				return $this->error( 'invalid_page', __( 'The page must belong to this site.', 'vifee-visual-feedback' ), 400 );
+			}
 			$options['page_key'] = $page_key;
 		}
 		try {
@@ -157,6 +160,20 @@ final class AdminReviewLinkController {
 		$data['token'] = $plain->value();
 		$data['url']   = add_query_arg( 'vifee_token', rawurlencode( $plain->value() ), $link->landing_url( home_url( '/' ) ) );
 		return $this->success( $data, 201 );
+	}
+
+	private static function on_site( string $page_key ): bool {
+		try {
+			$page = PageIdentity::from_url( 1 === preg_match( '~^https?://~i', $page_key ) ? $page_key : 'https://' . $page_key );
+		} catch ( Throwable ) {
+			return false;
+		}
+		foreach ( SiteHosts::allowed() as $host ) {
+			if ( $page->is_on_host( $host ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public function revoke( \WP_REST_Request $request ): \WP_REST_Response {

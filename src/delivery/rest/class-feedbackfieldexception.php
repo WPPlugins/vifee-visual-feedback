@@ -11,8 +11,8 @@ use RuntimeException;
 
 /**
  * A single invalid/forbidden field in a feedback PATCH body. Carries its own
- * REST error code and HTTP status because these predate — and use codes that
- * fall outside — the shared exception-to-status table in EnvelopeResponse
+ * REST error code and HTTP status because these fall outside the shared
+ * exception-to-status table in EnvelopeResponse
  * (403 vifee_forbidden_field, 422 vifee_invalid_assignee/vifee_invalid_due_date).
  */
 final class FeedbackFieldException extends RuntimeException {

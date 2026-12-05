@@ -27,7 +27,6 @@ final class LocalSessionRepository implements SessionRepository {
 		private readonly ?Clock $clock = null
 	) {}
 
-	/** Injected clock wins; the fallback keeps ad-hoc constructions working. */
 	private function now(): UtcTimestamp {
 		return ( $this->clock ?? new WpClock() )->now();
 	}

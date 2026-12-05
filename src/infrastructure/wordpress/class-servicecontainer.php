@@ -61,7 +61,6 @@ use Vifee\Infrastructure\Local\LocalReviewerRepository;
 use Vifee\Infrastructure\Local\LocalReviewLinkRepository;
 use Vifee\Infrastructure\Local\LocalSessionRepository;
 use Vifee\Infrastructure\Local\PrivateBinaryStorage;
-use Vifee\Infrastructure\Local\PrivateStoragePath;
 use Vifee\Infrastructure\Local\StorageRekeyMigration;
 use Vifee\Infrastructure\Local\TableRegistry;
 use Vifee\Infrastructure\Local\WpdbTransactionManager;
@@ -105,7 +104,12 @@ final class ServiceContainer {
 
 	/** Core sends no-cache headers only to logged-in users; a guest session's responses are just as personal. */
 	public static function nocache_for_guests( bool $send ): bool {
-		return $send || isset( $_COOKIE[ RequestActorResolver::COOKIE ] );
+		return $send || isset( $_COOKIE[ RequestActorResolver::cookie_name() ] );
+	}
+
+	/** Core ignores false on an absent option (it compares with get_option's own false), so a setting could never be turned off; 0 is always written. */
+	public static function save_setting( string $name, $value ): void {
+		update_option( $name, is_bool( $value ) ? (int) $value : $value, true );
 	}
 
 	/**
@@ -117,7 +121,15 @@ final class ServiceContainer {
 	 */
 	public static function drop_site_tables( array $tables, int $site_id ): array {
 		global $wpdb;
-		return array_merge( $tables, array_values( ( new TableRegistry() )->all( $wpdb->get_blog_prefix( $site_id ) ) ) );
+		$site_tables = ( new TableRegistry() )->all( $wpdb->get_blog_prefix( $site_id ) );
+		if ( false !== get_blog_option( $site_id, 'vifee_db_version' ) ) {
+			try {
+				\Vifee\Infrastructure\Local\PrivateStoragePath::delete_files( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT storage_key FROM %i', $site_tables['attachments'] ) ) );
+			} catch ( \Throwable $error ) {
+				error_log( '[vifee] attachment files of deleted site ' . $site_id . ' could not be removed: ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- a site deletion must not stop on leftover files, and no screen would show them.
+			}
+		}
+		return array_merge( $tables, array_values( $site_tables ) );
 	}
 
 	public function run_maintenance(): void {
@@ -161,7 +173,11 @@ final class ServiceContainer {
 	public function rekey_storage(): void {
 		global $wpdb;
 		$tables = ( new TableRegistry() )->all( $wpdb->prefix );
-		$done   = ( new StorageRekeyMigration( $wpdb, $tables['attachments'], $this->storage(), new WpUuidGenerator() ) )->run( time() + 20 );
+		$rekey  = new StorageRekeyMigration( $wpdb, $tables['attachments'], $this->storage(), new WpUuidGenerator() );
+		$done   = $rekey->run( time() + 20 );
+		if ( 0 < $rekey->skipped() ) {
+			error_log( '[vifee] storage rekey skipped ' . $rekey->skipped() . ' unreadable file(s); daily maintenance tries again.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- an unreadable attachment needs the site owner's attention and no screen shows it.
+		}
 		if ( ! $done && ! wp_next_scheduled( StorageRekeyMigration::HOOK ) ) {
 			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, StorageRekeyMigration::HOOK );
 		}
@@ -207,7 +223,8 @@ final class ServiceContainer {
 			$replies,
 			$attachments,
 			new WpdbTransactionManager( $wpdb ),
-			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() ),
+			new LocalActivityWriter( $wpdb, $tables['activity'], $tables['feedback'], $identities, $uuid_gen, $clock )
 		) )->purge( $uuids );
 		$this->forget_open_feedback_count();
 		foreach ( $purged as $uuid ) {
@@ -263,7 +280,8 @@ final class ServiceContainer {
 			 *
 			 * @param int $bytes Storage quota.
 			 */
-			(int) apply_filters( 'vifee_attachment_storage_quota', AttachmentService::DEFAULT_STORAGE_QUOTA )
+			(int) apply_filters( 'vifee_attachment_storage_quota', AttachmentService::DEFAULT_STORAGE_QUOTA ),
+			new LocalStorageCleanupQueue( $wpdb, $this->storage() )
 		);
 		$guests      = new GuestAccessGuard( $review, new WpRateLimiter() );
 		$controllers = array(
@@ -308,7 +326,7 @@ final class ServiceContainer {
 			new AdminSettingsController(
 				new AdminSettingsService(
 					fn ( string $name, $fallback = false ) => get_option( $name, $fallback ),
-					fn ( string $name, $value ) => update_option( $name, $value, true ),
+					static fn ( string $name, $value ) => self::save_setting( $name, $value ),
 					static fn ( string $value ): string => sanitize_textarea_field( $value )
 				)
 			),
@@ -331,7 +349,7 @@ final class ServiceContainer {
 	}
 
 	public function add_admin_bar_node( \WP_Admin_Bar $bar ): void {
-		( new AdminBarIndicator( fn (): int => $this->open_feedback_count()->get(), Branding::current()->name() ) )->add_node( $bar );
+		( new AdminBarIndicator( fn (): int => $this->open_feedback_count()->get() ) )->add_node( $bar );
 	}
 
 	/** Hooked to every feedback change so the admin-bar count never lags. */
@@ -358,7 +376,6 @@ final class ServiceContainer {
 			$this->notification_reviewer_repository(),
 			$domain['attachment_repository'],
 			$this->storage(),
-			new WpUuidGenerator(),
 			WorkflowKeys::from( $this->workflow() ),
 			fn ( string $identity, string $title, array $lines ): int => $this->notification_dispatcher()->send_guest_message( $identity, $title, $lines ),
 			$domain['transactions']
@@ -480,6 +497,21 @@ final class ServiceContainer {
 		return $this->admin_page;
 	}
 
+	/**
+	 * `admin-post.php?action=vifee_attachment&uuid=…`: the address an export
+	 * gives every attachment. The REST route does the work and the checks; a
+	 * link opened in a browser cannot send the nonce REST asks of a cookie.
+	 */
+	public function download_attachment(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read of the user's own attachment, checked by the route's permissions; nothing changes.
+		$uuid = isset( $_GET['uuid'] ) ? sanitize_text_field( wp_unslash( $_GET['uuid'] ) ) : '';
+		if ( 1 === preg_match( '/^[0-9a-f-]{36}$/i', $uuid ) ) {
+			// Streams the file and exits when the user may read it.
+			rest_do_request( new \WP_REST_Request( 'GET', '/vifee/v1/attachments/' . $uuid . '/content' ) );
+		}
+		wp_die( esc_html__( 'This attachment does not exist or you may not open it.', 'vifee-visual-feedback' ), '', array( 'response' => 404 ) );
+	}
+
 	private function export_service(): ExportService {
 		global $wpdb;
 		$tables     = ( new TableRegistry() )->all( $wpdb->prefix );
@@ -489,7 +521,7 @@ final class ServiceContainer {
 		return new ExportService(
 			new LocalAdminFeedbackQuery( $wpdb, $tables['feedback'], $tables['reviewers'], $tables['replies'], $tables['attachments'], $this->workflow() ),
 			new LocalAttachmentRepository( $wpdb, $tables['attachments'], $tables['feedback'], $tables['replies'], $identities, $clock ),
-			static fn ( string $attachment_uuid ): string => rest_url( 'vifee/v1/attachments/' . $attachment_uuid . '/content' )
+			static fn ( string $attachment_uuid ): string => admin_url( 'admin-post.php?action=vifee_attachment&uuid=' . $attachment_uuid )
 		);
 	}
 
@@ -531,16 +563,9 @@ final class ServiceContainer {
 	}
 
 	/**
-	 * Built here rather than left to construct its own repositories, so the
-	 * feedback/reviewer object graph it needs comes from the same composition
-	 * root as every REST controller instead of a second, independent copy
-	 * that could drift out of sync with a future constructor signature change.
-	 *
 	 * `Plugin::boot()` calls this before WordPress has loaded pluggable.php,
-	 * so the repositories are handed over as factories (evaluated the first
-	 * time an actual notification fires, long after boot) rather than built
-	 * eagerly here — building `LocalReviewerRepository` calls `wp_salt()`,
-	 * which is undefined that early and would fatal the whole site.
+	 * so the repositories are handed over as factories, evaluated the first
+	 * time an actual notification fires, long after boot.
 	 */
 	public function notification_dispatcher(): NotificationDispatcher {
 		if ( null === $this->notification_dispatcher ) {
@@ -576,18 +601,6 @@ final class ServiceContainer {
 	}
 
 	private function storage(): LazyBinaryStorage {
-		return $this->storage ??= new LazyBinaryStorage(
-			fn (): PrivateBinaryStorage => new PrivateBinaryStorage( $this->filesystem(), PrivateStoragePath::resolve() )
-		);
-	}
-
-	private function filesystem(): \WP_Filesystem_Base {
-		global $wp_filesystem;
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		WP_Filesystem();
-		if ( ! $wp_filesystem instanceof \WP_Filesystem_Base ) {
-			throw new \RuntimeException( 'WordPress filesystem is unavailable.' );
-		}
-		return $wp_filesystem;
+		return $this->storage ??= new LazyBinaryStorage( PrivateBinaryStorage::open( ... ) );
 	}
 }

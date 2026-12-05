@@ -15,11 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Maps a registered user id to their mail address, mirroring the validation
- * the dispatcher applies to actor addresses: only users that exist and carry
- * an address `is_email()` accepts resolve at all.
- */
+/** Maps a registered user id to their mail address: only users that exist and carry an address `is_email()` accepts resolve at all. */
 final class WpUserDirectory implements UserDirectory {
 	public function email_for( int $user_id ): ?string {
 		$user = get_user_by( 'id', $user_id );

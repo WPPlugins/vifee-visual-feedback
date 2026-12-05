@@ -59,18 +59,6 @@ final class LocalReviewerRepository implements ReviewerRepository {
 		return new Reviewer( Uuid::from_string( $row['uuid'] ), $row['display_name'], $email, null === $row['wp_user_id'] ? null : (int) $row['wp_user_id'] );
 	}
 
-	/** The oldest guest (not a WordPress user) who left this address. */
-	public function find_guest_by_email( string $email ): ?Reviewer {
-		$wpdb = $this->wpdb;
-		$uuid = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT uuid FROM %i WHERE email_hash = %s AND wp_user_id IS NULL ORDER BY id ASC LIMIT 1',
-				$this->table,
-				hash_hmac( 'sha256', strtolower( $email ), $this->email_hash_key )
-			)
-		);
-		return null === $uuid ? null : $this->find( Uuid::from_string( (string) $uuid ) );
-	}
 
 	public function local_id( Uuid $uuid ): int {
 		$wpdb = $this->wpdb;
@@ -98,10 +86,13 @@ final class LocalReviewerRepository implements ReviewerRepository {
 			return null;
 		}
 		$email = $this->decrypt( $address['ciphertext'] );
-		if ( null !== $email ) {
-			$this->wpdb->update( $this->table, array( 'email_confirmation_sent_at_utc' => $now ), array( 'uuid' => $uuid->value() ), array( '%s' ), array( '%s' ) );
+		if ( null === $email ) {
+			return null;
 		}
-		return $email;
+		// Conditional, so of two events handled at once only one sends the mail.
+		$wpdb    = $this->wpdb;
+		$claimed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET email_confirmation_sent_at_utc = %s WHERE uuid = %s AND ( email_confirmation_sent_at_utc IS NULL OR email_confirmation_sent_at_utc < %s )', $this->table, $now, $uuid->value(), $now ) );
+		return 1 === $claimed ? $email : null;
 	}
 
 	public function confirm_email( Uuid $uuid ): void {
